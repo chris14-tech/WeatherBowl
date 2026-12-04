@@ -147,7 +147,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 <body>
 <div class="wrap">
   <h1>Weather Bowl</h1>
-  <p class="sub">Zieh zurück, zieh ab – bevor die Defense dich erwischt.</p>
+  <p class="sub">Zieh zurück, zieh ab – bevor die Defense dich erwischt.</p><small class="appver" style="display:block;opacity:.55;font-size:12px;margin-top:-4px"></small>
   <div class="board">
     <div class="cell"><small id="scoreLbl">Du : Gegner</small><b id="score">0 : 0</b></div>
     <div class="cell"><small id="downLbl">Down</small><b id="down">1st &amp; 10</b></div>
@@ -2429,5 +2429,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;const b=document.createElement('button');b.textContent='📲 Als App installieren';b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:9999;padding:10px 14px;border-radius:12px;border:0;font:600 15px sans-serif;background:#ffd23f;color:#14120c;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer';b.onclick=async()=>{b.remove();ev.prompt();try{await ev.userChoice}catch(_){}ev=null};document.body.append(b);setTimeout(()=>b.remove(),20000)})})();</script>
+<script>/* Versionsanzeige */(()=>{const V='2.0',N=['Karriere über 10 Saisons mit Draft', 'Team-Baukasten, Playbook-Editor, Wiederholung', 'Neues Wetter und 5 Stadien'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+document.querySelectorAll('.appver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:min(92vw,520px);background:#1d2622;color:#fff;padding:12px 16px;border-radius:14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer';t.innerHTML='<b style="color:#ffd23f">Neue Version '+V+' installiert!</b><br>'+N.map(x=>'• '+x).join('<br>')+'<br><small style="opacity:.7">Tippen zum Schließen</small>';t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),12000)}})();</script>
 </body>
 </html>
