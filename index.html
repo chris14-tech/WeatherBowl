@@ -60,6 +60,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .audible:disabled{opacity:.45;cursor:default}.audible[hidden]{display:none}
 .playname:empty{display:none}
 .quitx{position:absolute;left:8px;top:6px;z-index:3;width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:#c8332b;color:#fff;font-size:17px;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)}.quitx[hidden]{display:none}.quitx:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.comm{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);max-width:min(92%,640px);background:rgba(14,23,38,.82);color:#ffe8a3;padding:8px 16px;border-radius:10px;font:600 15px/1.3 Inter,sans-serif;text-align:center;pointer-events:none;z-index:3}
+.rpl{top:auto;bottom:16px;right:auto;left:14px;z-index:4}
+.tbgrid{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:14px}.fl{display:block;margin:6px 0;font-weight:600}.fl input:not([type=color]),.pbin{display:block;width:100%;font:16px Inter,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;margin-top:4px}
+.cols{display:flex;gap:8px;margin-top:4px}.cols input{width:52px;height:40px;border:0;background:none;padding:0}.tbprev{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.tbprev svg{width:150px;height:150px}
+#pbC{position:static;inset:auto;width:100%;max-width:534px;height:auto;display:block;border-radius:10px;touch-action:none;margin:8px auto;background:#2e7d3a}.pbhow{font-size:14px;color:var(--muted)}.pbin{display:inline-block;width:auto;flex:1;margin:0}.pbchk{display:flex;gap:8px;align-items:center;margin:6px 0}
+.ctab{width:100%;border-collapse:collapse;font-size:14px}.ctab td,.ctab th{padding:5px 6px;border-top:1px solid rgba(127,127,127,.25);text-align:right;white-space:nowrap}.ctab td:first-child,.ctab th:first-child,.ctab td:nth-child(2),.ctab th:nth-child(2){text-align:left}.ctab tr.me td{font-weight:700;background:rgba(255,210,63,.15)}
+.ctabs{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.cnext{display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);margin:8px 0}.cnext svg{width:56px;height:56px;flex:none}.scrollx{overflow-x:auto}
+.draft{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.draft button{text-align:left;padding:10px;border-radius:12px;border:2px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:14px Inter,sans-serif;cursor:pointer}.draft button:hover{border-color:var(--yellow)}.stars{color:#e0a91b;letter-spacing:1px}
+.psT{margin-top:10px}
 .playname{position:absolute;left:52px;top:10px;color:#fff;background:rgba(0,0,0,.35);padding:4px 12px;border-radius:999px;font-size:14px;pointer-events:none}
 .ctl{width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:15px}.ctl th,.ctl td{padding:7px 6px;text-align:left;border-bottom:1px solid rgba(127,127,127,.25);vertical-align:top}.ctl td:first-child{font-weight:600;white-space:nowrap}
 @media(max-width:600px){.ctl th:nth-child(2),.ctl td:nth-child(2):not([colspan]){display:none}}
@@ -164,6 +173,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     <div class="fourth pat" id="pat" hidden><span>Nach dem Touchdown:</span><button type="button" id="patKick">EXTRAPUNKT (Kick)</button><button type="button" id="pat2">2-POINT</button></div>
     <div class="kickhint" id="kickhint" hidden></div>
     <div class="toast" id="toast" hidden></div>
+    <div class="comm" id="comm" hidden></div>
+    <button class="audible rpl" id="replayBtn" type="button" hidden>↺ Wiederholung</button>
     <div class="joy" id="joy" aria-label="QB bewegen"><span>QB bewegen</span><i id="knob"></i></div>
     <div class="fourth" id="fourth" hidden><span>4th Down – riskieren oder:</span><button type="button" id="punt">PUNT</button><button type="button" id="fg">FIELD GOAL</button></div>
     <div class="snap" id="snap" hidden><button type="button" id="snapPass">PASS</button><button type="button" id="snapPA"><span class="lg">PLAY-ACTION</span><span class="sm">PA</span></button><button type="button" id="snapOutL" title="RB-Lauf außen links">◀ RB<span class="lg"> AUSSEN</span></button><button type="button" id="snapRun" title="RB-Lauf durch die Mitte">RB<span class="lg"> MITTE</span></button><button type="button" id="snapOutR" title="RB-Lauf außen rechts">RB<span class="lg"> AUSSEN</span> ▶</button><button type="button" id="knee" hidden>KNIE</button></div>
@@ -171,10 +182,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       <div class="card">
         <h2>Weather Bowl</h2>
         <button class="btn kick" id="gameOpen" type="button">Spiel</button>
+        <button class="btn" id="carOpen" type="button" style="margin-top:10px;width:100%">Karriere – 10 Saisons</button>
         <div class="menu2">
           <button type="button" class="btn2" id="scenOpen">Comeback-Szenarien</button>
           <button type="button" class="btn2" id="trOpen">Training</button>
           <button type="button" class="btn2" data-open="teamModal">Teams</button>
+          <button type="button" class="btn2" id="tbOpen">Team-Baukasten</button>
+          <button type="button" class="btn2" id="pbOpen">Playbook</button>
           <button type="button" class="btn2" data-open="hofModal">Bestenliste</button>
           <button type="button" class="btn2" data-open="ctlModal">Steuerung</button>
           <button type="button" class="btn2" data-open="rulesModal">Spielregeln</button>
@@ -262,12 +276,43 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
         <div class="trrows"><div class="trrow"><span>Werfen</span><button type="button" class="tbtn tm" data-m="pass" data-tl="easy">Leicht</button><button type="button" class="tbtn tm" data-m="pass" data-tl="mid">Normal</button><button type="button" class="tbtn tm" data-m="pass" data-tl="hard">Schwer</button></div><div class="trrow"><span>Laufen</span><button type="button" class="tbtn tm" data-m="run" data-tl="easy">Leicht</button><button type="button" class="tbtn tm" data-m="run" data-tl="mid">Normal</button><button type="button" class="tbtn tm" data-m="run" data-tl="hard">Schwer</button></div><div class="trrow"><span>Field Goal</span><button type="button" class="tbtn tm" data-m="fg" data-tl="easy">Leicht</button><button type="button" class="tbtn tm" data-m="fg" data-tl="mid">Normal</button><button type="button" class="tbtn tm" data-m="fg" data-tl="hard">Schwer</button></div></div>
       </div>
     </div>
+    <div class="overlay modal" id="carModal" hidden role="dialog" aria-modal="true" aria-labelledby="carT">
+      <div class="card" style="max-width:760px">
+        <button type="button" class="xbtn" data-close="carModal" aria-label="Schließen">✕</button>
+        <h2 id="carT">Karriere</h2>
+        <div id="carC"></div>
+      </div>
+    </div>
+    <div class="overlay modal" id="tbModal" hidden role="dialog" aria-modal="true" aria-labelledby="tbT">
+      <div class="card" style="max-width:620px">
+        <button type="button" class="xbtn" data-close="tbModal" aria-label="Schließen">✕</button>
+        <h2 id="tbT">Team-Baukasten</h2>
+        <div class="tbgrid"><div><label class="fl">Stadt<input id="tbCity" maxlength="18" value="Hamburg"></label><label class="fl">Name<input id="tbName" maxlength="16" value="Hurricanes"></label>
+          <div class="fl">Farben <span class="cols"><input type="color" id="tbC1" value="#1f5fbf"><input type="color" id="tbC2" value="#ffd23f"><input type="color" id="tbC3" value="#ffffff"></span></div>
+          <div class="fl">Logo-Form<div class="seg" id="tbShape"></div></div><div class="fl">Symbol<div class="seg" id="tbSym"></div></div><div class="fl">Heimstadion<div class="seg" id="tbStad"></div></div></div>
+          <div class="tbprev"><div id="tbLogo"></div><b id="tbPrevN"></b></div></div>
+        <button class="btn kick" id="tbSave" type="button">Team speichern &amp; als dein Team wählen</button>
+      </div>
+    </div>
+    <div class="overlay modal" id="pbModal" hidden role="dialog" aria-modal="true" aria-labelledby="pbT">
+      <div class="card" style="max-width:760px">
+        <button type="button" class="xbtn" data-close="pbModal" aria-label="Schließen">✕</button>
+        <h2 id="pbT">Playbook-Editor</h2>
+        <p class="pbhow">Wähle einen Receiver und tippe aufs Feld, um bis zu 4 Wegpunkte seiner Route zu setzen. Oben ist vorne.</p>
+        <div class="seg" id="pbRoles"></div>
+        <canvas id="pbC" width="534" height="420"></canvas>
+        <div class="seg" style="margin:8px 0"><input id="pbName" maxlength="20" placeholder="Name des Spielzugs" class="pbin"><button type="button" class="tbtn" id="pbClr">Route löschen</button><button type="button" class="tbtn" id="pbSave">Spielzug speichern</button></div>
+        <label class="pbchk"><input type="checkbox" id="pbOnly"> Im Spiel nur eigene Spielzüge verwenden</label>
+        <h3 class="hofh">Eigene Spielzüge</h3><div id="pbList"></div>
+      </div>
+    </div>
     <div class="overlay" id="over" hidden>
       <div class="card">
         <h2 id="overTitle">Spiel vorbei</h2>
         <p id="overText"></p>
         <table class="qt" id="overQ"></table>
         <div class="stats" id="overStats"></div>
+        <div id="overPS"></div>
         <h3 class="hofh" id="hofOverH">Bestenliste</h3><div class="scroll" id="hofOver"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="again" type="button">Neues Spiel</button><button class="btn" id="scenPick" type="button" hidden>Andere Mission</button><button class="btn" id="toMenu" type="button" style="background:transparent;color:inherit;border:2px solid rgba(127,127,127,.5)">Menü</button></div>
       </div>
@@ -292,6 +337,7 @@ const PLAYS = [
   { name: 'Mesh', WR1: [[0, 3], [20, 6]], WR2: [[0, 3], [-20, 5]], TE: [[0, 10], [-3, 22]], RB: [[0, 6]] },
   { name: 'Dig / Go', WR1: [[0, 14], [14, 15]], WR2: 'go', TE: [[0, 6], [5, 12]], RB: [[6, 1], [12, 18]] },
 ];
+let PBONLY = false; try { const pb = JSON.parse(localStorage.getItem('wb-plays') || 'null'); if (pb) { PBONLY = !!pb.only; (pb.plays || []).forEach(x => PLAYS.push({ ...x, custom: 1 })); } } catch (_) {}
 
 let S, P = [], ball, state = 'intro', drag = null, msgTime = 0, pending = null, t = 0, liveT = 0, cam = 30, view = { h: 40, s: 10, w: 53.3 }, play, camX = 0, DPR = 1;
 let best = 0; try { best = +localStorage.getItem('pp-best') || 0; } catch (_) {}
@@ -316,6 +362,7 @@ const TEAMS = [
   ['Stockholm Aurora', '#70E000', '#7209B7', '#FFFFFF'], ['Dublin Drizzle', '#2A9D8F', '#264653', '#E9C46A'],
   ['Warsaw Storm', '#495057', '#FF006E', '#FFFFFF'], ['Helsinki Ice', '#ADE8F4', '#03045E', '#FFFFFF'],
 ];
+let MYT = null; try { MYT = JSON.parse(localStorage.getItem('wb-myteam') || 'null'); } catch (_) {} if (MYT) TEAMS.push([MYT.city + ' ' + MYT.name, MYT.c1, MYT.c2, MYT.c3]);
 const lum = h => { const n = parseInt(h.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const textOn = h => lum(h) > 0.4 ? '#14120c' : '#fff';
 const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
@@ -483,14 +530,18 @@ const WX = {
   rain:  { name: 'Regen', spd: 0.97, catchR: -0.2, drop: 0.12, fum: 1.7, err: 1.15, wind: 1, kick: 1.2 },
   snow:  { name: 'Schnee', spd: 0.88, catchR: -0.1, drop: 0.06, fum: 1.3, err: 1.1, wind: 0.8, kick: 1.15 },
   storm: { name: 'Sturm', spd: 1, catchR: -0.1, drop: 0.05, fum: 1.1, err: 1.35, wind: 1.6, kick: 1.1 },
+  fog:   { name: 'Nebel', spd: 1, catchR: -0.05, drop: 0.02, fum: 1, err: 1.12, wind: 0.5, kick: 1.05 },
+  heat:  { name: 'Hitze', spd: 0.97, catchR: -0.05, drop: 0.05, fum: 1.2, err: 1.05, wind: 0.7, kick: 1 },
+  thunder: { name: 'Gewitter', spd: 0.97, catchR: -0.2, drop: 0.1, fum: 1.6, err: 1.25, wind: 1.4, kick: 1.2 },
+  sand:  { name: 'Sandsturm', spd: 0.93, catchR: -0.15, drop: 0.04, fum: 1.2, err: 1.3, wind: 1.5, kick: 1.25 },
 };
 const wx = () => WX[(S && S.wx) || 'sun'];
 // Jahreszeit bestimmt, welches Wetter vorkommen kann
 const SEASONS = {
-  rand:   { name: 'Zufällig', mix: [['sun', 0.55], ['rain', 0.2], ['snow', 0.12], ['storm', 0.13]] },
-  summer: { name: 'Sommer', mix: [['sun', 0.8], ['storm', 0.2]] },
-  autumn: { name: 'Herbst', mix: [['sun', 0.3], ['rain', 0.45], ['storm', 0.25]] },
-  winter: { name: 'Winter', mix: [['snow', 0.6], ['sun', 0.25], ['storm', 0.15]] },
+  rand:   { name: 'Zufällig', mix: [['sun', 0.45], ['rain', 0.15], ['snow', 0.1], ['storm', 0.1], ['fog', 0.07], ['heat', 0.05], ['thunder', 0.05], ['sand', 0.03]] },
+  summer: { name: 'Sommer', mix: [['sun', 0.55], ['heat', 0.2], ['thunder', 0.15], ['storm', 0.1]] },
+  autumn: { name: 'Herbst', mix: [['sun', 0.25], ['rain', 0.35], ['fog', 0.25], ['storm', 0.15]] },
+  winter: { name: 'Winter', mix: [['snow', 0.55], ['sun', 0.2], ['fog', 0.1], ['storm', 0.15]] },
 };
 let season = 'rand';
 // Weitere Spieloptionen: Viertellänge, Gegnerstärke, wer empfängt den Kickoff, Heim/Auswärts, Tageszeit, Defense selbst spielen
@@ -500,9 +551,10 @@ const GOPTS = [
   { k: 'kick', label: 'Kickoff', items: [['me', 'Du empfängst'], ['opp', 'Gegner empfängt'], ['coin', 'Münzwurf']] },
   { k: 'place', label: 'Ort', items: [['rand', 'Zufällig'], ['home', 'Heim'], ['away', 'Auswärts']] },
   { k: 'time', label: 'Zeit', items: [['rand', 'Zufällig'], ['day', 'Tag'], ['night', 'Flutlicht']] },
+  { k: 'stad', label: 'Stadion', items: [['classic', 'Klassisch'], ['snow', 'Schnee'], ['desert', 'Wüste'], ['coast', 'Küste'], ['dome', 'Kuppel']] },
   { k: 'def', label: 'Defense', items: [[0, 'Aus'], [0.4, 'Manchmal'], [1, 'Immer'], ['only', 'Nur Defense']] },
 ];
-const G = { qlen: 15, oppStr: 'normal', kick: 'coin', place: 'rand', time: 'rand', def: 0 };
+const G = { qlen: 15, oppStr: 'normal', kick: 'coin', place: 'rand', time: 'rand', def: 0, stad: 'classic' };
 try { const g = JSON.parse(localStorage.getItem('pp-gameopts') || 'null'); if (g) { season = g.season || 'rand'; levels.game = g.lvl || 'mid'; Object.assign(G, g.G || {}); if (!g.v2) { G.place = 'rand'; G.time = 'rand'; } if (!g.v3) G.def = 0; } } catch (_) {}
 function pickWeather() {
   let r = Math.random();
@@ -512,13 +564,15 @@ function pickWeather() {
 function newGame(full) {
   $('quitTrain').hidden = false;
   S = { practice: null, lvl: { weak: 'easy', normal: 'mid', strong: 'hard' }[G.oppStr] || 'mid', score: 0, spot: 25, down: 1, line: 35, to: 0, att: 0, comp: 0, yds: 0, td: 0, int: 0, sacks: 0, ra: 0, ry: 0, fum: 0, q: 1, clock: 900, qp: [0, 0, 0, 0], opp: 0, oqp: [0, 0, 0, 0], oppStart: 25, fga: 0, fgm: 0, punts: 0, pyd: 0, ptd: 0, tol: 3, lastRun: 0, conv: false, ptSave: 0, xpa: 0, xpm: 0, tpa: 0, tpm: 0, pt: 0, oob: false, wx: pickWeather(), scen: null };
-  rollOpp();
-  const home = G.place === 'rand' ? Math.random() < 0.5 : G.place === 'home';
+  rollOpp(); const CG = NEXTCAR; NEXTCAR = null; if (CG) { teamMe = CG.me; teamOpp = CG.opp; }
+  const home = CG ? CG.home : G.place === 'rand' ? Math.random() < 0.5 : G.place === 'home';
   const night = G.time === 'rand' ? Math.random() < 0.4 : G.time === 'night';
-  Object.assign(S, { qlen: G.qlen * 60, clock: G.qlen * 60, oppMul: { weak: 0.6, normal: 1, strong: 1.4 }[G.oppStr] * (home ? 0.92 : 1.08),
+  S.stad = CG ? CG.stad : G.stad || 'classic'; S.wx = stadWx(S.stad, CG ? CG.season : season); S.car = CG || null; S.ps = newPS(); RPB = []; LASTREP = null;
+  Object.assign(S, { qlen: G.qlen * 60, clock: G.qlen * 60, oppMul: (CG ? CG.mul : { weak: 0.6, normal: 1, strong: 1.4 }[G.oppStr]) * (home ? 0.92 : 1.08),
     home, night, defFreq: G.def === 'only' ? 1 : G.def, defOnly: G.def === 'only', myInt: 0, myPd: 0, recv2: 'me' });
   $('intro').hidden = true; $('over').hidden = true;
-  const pre = `${home ? 'Heimspiel' : 'Auswärts'}: ${TEAMS[teamMe][0]} gegen ${TEAMS[teamOpp][0]} · ${night ? 'Flutlicht' : 'Tag'} · Wetter: ${wx().name} · `;
+  if (CG) S.lvl = CG.mul < 0.85 ? 'easy' : CG.mul > 1.15 ? 'hard' : 'mid';
+  const pre = (CG ? CG.title + ' · ' : '') + `${home ? 'Heimspiel' : 'Auswärts'}: ${TEAMS[teamMe][0]} gegen ${TEAMS[teamOpp][0]} · ${STADS[S.stad].name} · ${night ? 'Flutlicht' : 'Tag'} · Wetter: ${wx().name} · `;
   if (!full) return startDrive('kickoff', pre);
   const first = G.kick === 'coin' ? (Math.random() < 0.5 ? 'me' : 'opp') : G.kick;
   S.recv2 = first === 'me' ? 'opp' : 'me';
@@ -581,6 +635,7 @@ function startDrive(kind, pre = '', fixed, ftitle) {
   for (const e of list) { r -= e[0]; if (r <= 0) { pick = e; break; } }
   const [spot, title, text] = fixed ? [fixed, ftitle || 'Interception von DIR!', y => `Dein Ball auf ${lbl(y)}`] : pick[1]();
   S.spot = spot; S.down = 1; S.line = Math.min(100, spot + 10);
+  if (S.wx === 'thunder' && !S.practice && !S.thInt && S.q >= 2 && Math.random() < 0.35) { S.thInt = 1; pre = 'GEWITTER-UNTERBRECHUNG! Blitze über dem Stadion – nach 30 Minuten Pause geht es weiter. ' + pre; comm('thunder'); }
   if (S.defOnly && !S.practice && !S.scen) return simOwn(spot, pre + title + ' – ' + text(spot) + ' · ');
   setupPlay(); flash(title, pre + text(spot), 2.8);
 }
@@ -606,7 +661,9 @@ function setupPlay() {
     P[P.length - 1].label = label;
   });
   P.filter(p => p.role === 'DL').forEach(d => d.side = Math.random() < 0.5 ? -1 : 1);
-  play = PLAYS[Math.floor(Math.random() * PLAYS.length)];
+  if (S.car && CAR) P.forEach(p => { if (p.team !== 'o') return; const r = rosterFor(p.role); if (r) { p.ovr = r.ovr; p.pname = r.n; } });
+  { const own = PLAYS.filter(x => x.custom); const pool = PBONLY && own.length ? own : PLAYS; play = pool[Math.floor(Math.random() * pool.length)]; }
+  RPB = [];
   // Go-Route: 18–26 Yards geradeaus, dann schräg zur Feldmitte (links nach rechts, rechts nach links)
   const goRoute = p => { const d = ri(18, 26), inw = p.sx < 26.65 ? 1 : -1; return [[0, d], [inw * 13, d + 5]]; };
   P.forEach(p => { if (play[p.role] === 'go') play = { ...play, [p.role]: goRoute(p) }; });
@@ -1002,6 +1059,7 @@ function resolveKick(good, why) {
     pending = 'td'; S.pt = S.ptSave; endKick(good ? 'EXTRAPUNKT – GUT!' : 'Extrapunkt daneben', good ? '+1 Punkt' : why);
   } else {
     S.fga++; S.pt = rnd(5, 8);
+    comm(good ? 'fg' : 'fgmiss', d);
     if (good) { if (d >= 50) unlockAch('fg50'); if (d >= 60) unlockAch('fg60'); if (d >= 70) unlockAch('fg70'); S.fgm++; S.score += 3; S.qp[S.q - 1] += 3; pending = 'fg'; endKick(newRec ? 'FG-REKORD!' : 'FIELD GOAL – GUT!', `${d} Yards · +3 Punkte`); }
     else { S.oppStart = Math.max(20, 100 - (S.spot - 7)); pending = 'drive'; endKick('Field Goal verschossen', `${d} Yards, ${why} – Gegner übernimmt`); }
   }
@@ -1224,7 +1282,7 @@ function pursue(c, dt, k) {
 
 function moveTo(p, tx, ty, v, dt) {
   const d = Math.hypot(tx - p.x, ty - p.y); if (d < 0.01) return;
-  v *= wx().spd; // Schnee macht alle langsamer
+  v *= wx().spd * (S && S.wx === 'heat' ? 1 - 0.025 * ((S.q || 1) - 1) : 1) * (p.ovr && p.team === 'o' && p.role !== 'OL' && p.role !== 'QB' ? 0.92 + p.ovr / 600 : 1); // Schnee/Hitze/Stärke
   const s = Math.min(d, v * dt); p.x += (tx - p.x) / d * s; p.y += (ty - p.y) / d * s;
 }
 
@@ -1340,7 +1398,7 @@ function step(dt) {
     if (c.x < 0.3 || c.x > FW - 0.3) { S.oob = true; return endPlay('tackle', 'Out of Bounds'); }
     if (t > immune && defense().some(d => dist(d, c) < 1.75)) {
       if (Math.random() < (c.gold ? 0.3 : 0.22)) { immune = t + 0.6; flash('Tackle gebrochen!', '', 0.8); }
-      else if (c.role !== 'QB' && Math.random() < (c.gold ? 0.03 : 0.06) * lv().fum * wx().fum) return startLoose(c);
+      else if (c.role !== 'QB' && Math.random() < (c.gold ? 0.03 : 0.06) * lv().fum * wx().fum * (c.ovr ? 1.3 - c.ovr / 200 : 1)) return startLoose(c);
       else return endPlay('tackle');
     }
   }
@@ -1382,13 +1440,13 @@ function throwBall(fx, fy) {
   const q = Q(), len = Math.hypot(fx, fy); if (len < 0.6) return;
   const d = Math.min(55, len * 2), ux = fx / len, uy = fy / len;
   const press = Math.max(0, 4 - Math.min(...defense().filter(x => x.role === 'DL').map(x => dist(x, q))));
-  const err = (0.5 + d * 0.035 + press * 0.55) * wx().err;
+  const err = (0.5 + d * 0.035 + press * 0.55) * wx().err * (q.ovr ? 1.2 - q.ovr / 250 : 1);
   const tx = Math.max(0, Math.min(FW, q.x + ux * d + gauss() * err)), ty = q.y + uy * d + gauss() * err;
   const target = receivers().reduce((m, r) => dist(r, { x: tx, y: ty }) < dist(m, { x: tx, y: ty }) ? r : m);
   // Verteidiger, die beim Wurf schon hinter dem Receiver sind (weiter vom Zielpunkt weg), sind „geschlagen“
   const tp = { x: tx, y: ty }, rd = dist(target, tp); defense().forEach(x => { x.beaten = dist(x, tp) > rd + 1.0; });
   ball.air = { x0: q.x, y0: q.y, tx, ty, t: 0, dur: 0.3 + d / 21, peak: 1 + d / 9, target };
-  ball.holder = null; state = 'air'; S.att++;
+  ball.holder = null; state = 'air'; S.att++; if (S.ps) S.ps.QB.att++;
 }
 function aimInfo() {
   const q = Q(), fx = drag.fx, fy = drag.fy, len = Math.hypot(fx, fy); if (len < 0.6) return null;
@@ -1411,11 +1469,11 @@ function land() {
   if (dd < 1.3 && dd < dr) return Math.random() < 0.55 * lv().int ? endPlay('int') : endPlay('inc', 'Pass abgewehrt');
   // Tight End: größer, sichere Hände – größerer Fangradius, seltener abgewehrt oder abgefangen
   const te = r.role === 'TE';
-  if (dr < (r.gold ? 2.0 : 1.7) + lv().catchR + (te ? 0.3 : 0) + wx().catchR) {
+  if (dr < (r.gold ? 2.0 : 1.7) + lv().catchR + (te ? 0.3 : 0) + wx().catchR + (r.ovr ? (r.ovr - 60) / 200 : 0)) {
     if (dd < 1.6) { const k = Math.random(), gi = (r.gold ? 0.08 : 0.15) * lv().int * (te ? 0.55 : 1), gc = gi + (r.gold ? 0.24 : 0.35) * (lv().int > 1 ? 1.15 : lv().int < 1 ? 0.6 : 1) * (te ? 0.6 : 1); if (k < gi) return endPlay('int'); if (k < gc) return endPlay('inc', 'Pass abgewehrt'); }
     if (trail && Math.random() < 0.1) return endPlay('inc', 'Von hinten gerade noch weggeschlagen');
     if (Math.random() < wx().drop * (te ? 0.5 : 1)) return endPlay('inc', 'Fallen gelassen – der Ball ist nass!');
-    S.comp++; ball.holder = r; if (S.practice) S.tr.caught = (S.tr.caught || 0) + 1;
+    S.comp++; ball.holder = r; if (S.ps) { S.ps.QB.comp++; psr(r.role).rec++; } if (S.practice) S.tr.caught = (S.tr.caught || 0) + 1;
     if (r.y >= 100) return endPlay('td');
     state = 'run'; assignBlocks(r);
     // Nach dem Fang: kurz unantastbar, Verteidiger in der Nähe brauchen einen Moment zum Umdrehen
@@ -1440,6 +1498,8 @@ function endPlay(kind, note) {
   S.pt = { td: rnd(5, 9), inc: rnd(5, 9), dpi: rnd(5, 9), sack: rnd(28, 38), int: rnd(5, 12), fumble: rnd(6, 12) }[kind] ?? (S.oob ? rnd(6, 11) : rnd(25, 40));
   // Die Uhr lief während des Spielzugs schon sichtbar mit – mindestens so viel Zeit geht auch wirklich weg
   S.pt = Math.max(S.pt, S.playT || 0); S.ptLive = true;
+  psPlay(kind);
+  if (kind === 'td') S.cheer = t;
   if (kind === 'td') { unlockAch('td1'); title = 'TOUCHDOWN!'; sub = '+6 Punkte'; S.score += 6; S.qp[S.q - 1] += 6; S.td++; S.yds += 100 - S.spot; if (rush) S.ry += 100 - S.spot; else { S.pyd += 100 - S.spot; S.ptd++; } pending = 'pat'; if (recordPlay(100 - S.spot)) sub += ` · ${100 - S.spot}-Yard-Rekord!`; }
   else if (kind === 'fumble') {
     const g = Math.round(ball.holder.y) - S.spot; S.yds += g; if (rush) S.ry += g; else S.pyd += g;
@@ -1468,7 +1528,7 @@ function endPlay(kind, note) {
     else { S.down++; pending = 'next'; }
   }
   if (S.newRec) { sub = (sub ? sub + ' · ' : '') + 'NEUER REKORD!'; S.newRec = false; }
-  flash(title, sub, 1.8); msgTime = 1.8; S.oob = false; hud();
+  flash(title, sub, 1.8); msgTime = 1.8; S.oob = false; hud(); comm(kind, gain); LASTREP = RPB.length > 30 ? RPB : null; RPB = []; $('replayBtn').hidden = !LASTREP;
 }
 // Spieluhr: zieht Sekunden ab, wechselt das Viertel. Rückgabe: 'end' (Abpfiff), 'half' (Halbzeit), 'q' (neues Viertel) oder ''.
 // Unentschieden nach 4 Vierteln: Overtime statt Abpfiff
@@ -1634,6 +1694,9 @@ function gameOver(benched) {
   $('overStats').innerHTML = [['Extrapunkte', `${S.xpm}/${S.xpa}`], ['2-Point', `${S.tpm}/${S.tpa}`], ['QB-Rating', rating(S.comp, S.att, S.pyd, S.ptd, S.int).toFixed(1)], ['Field Goals', `${S.fgm}/${S.fga}`], ['Punts', S.punts], ['Pass Interference', S.dpi || 0], ['Punkte', S.score], ['Touchdowns', S.td], ['Pässe', `${S.comp}/${S.att}`], ['Quote', pct + ' %'], ['Yards gesamt', S.yds], ['Läufe / Yards', `${S.ra} / ${S.ry}`], ['INT / Fumbles', `${S.int} / ${S.fum}`], ['Sacks', S.sacks]]
     .map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
   if (S.defOnly) $('overStats').innerHTML = [['Deine Tackles', S.myTk || 0], ['Sacks der D-Line', S.defSk || 0], ['Deine Interceptions', S.myInt || 0], ['Pässe abgewehrt', S.myPd || 0], ['Endstand', `${S.score} : ${S.opp}`]].map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
+  $('overPS').innerHTML = psTable(S.ps);
+  $('again').textContent = S.car ? 'Weiter zur Karriere' : 'Neues Spiel';
+  if (S.car) carAfterGame(benched); $('replayBtn').hidden = true;
   $('over').hidden = false; $('snap').hidden = true; $('quitTrain').hidden = true; hud();
 }
 
@@ -1705,7 +1768,7 @@ const sx = x => (x - camX) * view.s, sy = y => (cam + view.h * 0.72 - y) * view.
 function drawField() {
   const top = cam + view.h * 0.72, bot = top - view.h;
   ctx.fillStyle = '#2e7d3a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#245f2e'; ctx.fillRect(0, 0, Math.max(0, sx(0)), canvas.height); ctx.fillRect(sx(FW), 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#245f2e'; ctx.fillRect(0, 0, Math.max(0, sx(0)), canvas.height); ctx.fillRect(sx(FW), 0, canvas.width, canvas.height); drawStadium(top, bot);
   for (let y = Math.floor(bot / 5) * 5; y < top; y += 5) {
     if (y < 0 || y >= 100) continue;
     if ((y / 5) % 2 === 0) { ctx.fillStyle = '#338a40'; ctx.fillRect(0, sy(y + 5), canvas.width, 5 * view.s); }
@@ -1731,6 +1794,7 @@ function drawField() {
 const FLAKES = Array.from({ length: 140 }, () => [Math.random(), Math.random(), Math.random()]);
 function drawWeather() {
   const k = S && S.wx; if (!k || k === 'sun') return;
+  if (k === 'fog' || k === 'heat' || k === 'sand' || k === 'thunder') return drawWx2(k);
   const W = canvas.width, H = canvas.height, D = DPR;
   if (k === 'snow') { ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(0, 0, W, H); }
   ctx.save();
@@ -1873,7 +1937,7 @@ function draw() {
   }
   drawBall();
   if ((state === 'kickfly' || state === 'dead') && kick && ball.y > 110) drawPosts();
-  drawWeather();
+  drawStadTint(); drawWeather(); if (S && S.stad === 'dome') drawDome();
   if (S && S.night) {
     // Flutlicht: Rand abgedunkelt, Mitte hell
     const W = canvas.width, H = canvas.height, g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.2, W / 2, H / 2, Math.max(W, H) * 0.75);
@@ -2019,7 +2083,7 @@ $('hofIntro').innerHTML = hofBoth();
 }
 const showRecs = () => { $('recIntro').textContent = `Längster Lauf: ${recTxt(REC.run)} · Längster Pass: ${recTxt(REC.pass)} · Längstes FG: ${recTxt(REC.fg)} · Defense (ein Spiel): meiste INT ${REC.defInt.yd}, meiste Tackles ${REC.defTk.yd}`; };
 showRecs();
-$('again').addEventListener('click', () => (S && S.scen ? newScenario(lastScen) : newGame(true)));
+$('again').addEventListener('click', () => (S && S.car ? (toMenu(), openCareer()) : S && S.scen ? newScenario(lastScen) : newGame(true)));
 function toMenu() {
   state = 'intro'; ['over', 'snap', 'audible', 'timeout', 'spike', 'slide', 'fourth', 'kickhint', 'pat', 'quitTrain', 'toast'].forEach(id => $(id).hidden = true);
   S = null; P = []; $('intro').hidden = false; showRecs(); renderScens();
@@ -2036,6 +2100,295 @@ addEventListener('keydown', e => { if (e.code === 'Escape') ['teamModal', 'hofMo
 $('scenOpen').addEventListener('click', () => { $('scenModal').hidden = false; $('scenList').querySelector('button').focus(); });
 $('scenModal').addEventListener('click', e => { if (e.target.id === 'scenModal') $('scenModal').hidden = true; });
 addEventListener('keydown', e => { if (e.code === 'Escape') { if (!$('quitModal').hidden) { $('quitModal').hidden = true; paused = false; } $('scenModal').hidden = true; $('trModal').hidden = true; $('gameModal').hidden = true; } });
+
+// ================= Erweiterungen: Stadien, Wetter, Statistik, Kommentator, Wiederholung, Karriere, Team-Baukasten, Playbook =================
+const STADS = { classic: { name: 'Klassisches Stadion' }, snow: { name: 'Schneestadion' }, desert: { name: 'Wüstenstadion' }, coast: { name: 'Küstenstadion' }, dome: { name: 'Kuppelstadion' } };
+const STAD_MIX = { desert: [['heat', 0.4], ['sun', 0.35], ['sand', 0.25]], snow: [['snow', 0.5], ['storm', 0.2], ['sun', 0.2], ['fog', 0.1]], coast: [['fog', 0.35], ['rain', 0.3], ['sun', 0.25], ['storm', 0.1]] };
+function stadWx(st, sea) {
+  if (st === 'dome') return 'sun';
+  const mix = STAD_MIX[st] || SEASONS[sea || 'rand'].mix; let r = Math.random();
+  for (const [k, w] of mix) { r -= w; if (r <= 0) return k; } return 'sun';
+}
+function teamStad(i) {
+  if (MYT && i === TEAMS.length - 1) return MYT.stad || 'classic';
+  const n = TEAMS[i][0];
+  if (/Oslo|Reykjavik|Zurich|Stockholm|Helsinki|Warsaw/.test(n)) return 'snow';
+  if (/Cairo|Dubai|Nairobi|Mexico/.test(n)) return 'desert';
+  if (/London|Sydney|Lisbon|Amsterdam|Cape Town|Dublin|Rio|Hong Kong|Mumbai/.test(n)) return 'coast';
+  if (/Tokyo|Singapore|Seoul|Beijing|Bangkok/.test(n)) return 'dome';
+  return 'classic';
+}
+const hsh = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function drawStadium(top, bot) {
+  if (!S) return; const st = S.stad || 'classic', W = canvas.width;
+  const bg = { classic: '#3a3f47', snow: '#e6ecf0', desert: '#d6b066', coast: '#3a3f47', dome: '#2b2f35' }[st];
+  const tmA = TEAMS[teamMe], tmB = TEAMS[teamOpp], crowd = st === 'desert' || st === 'snow' ? 0.4 : 0.85, cols = [tmA[1], tmA[2], tmB[1], tmB[2], st === 'snow' ? '#3a3f47' : '#d9d4c7'];
+  const band = (y0, y1) => { if (y1 <= y0) return; ctx.fillStyle = st === 'coast' && y0 > 50 ? '#2f7fd6' : bg; ctx.fillRect(0, sy(y1), W, sy(y0) - sy(y1));
+    if (st === 'coast' && y0 > 50) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = DPR * 1.5; for (let y = Math.ceil(y0); y < y1; y += 2) for (let x = 2; x < FW; x += 7) { const x0 = sx(x + (y % 3)) + Math.sin(t * 1.5 + y + x) * view.s; ctx.beginPath(); ctx.moveTo(x0, sy(y)); ctx.quadraticCurveTo(x0 + view.s * 1.5, sy(y) - view.s * .6, x0 + view.s * 3, sy(y)); ctx.stroke(); } return; }
+    if (st === 'snow') { ctx.fillStyle = '#fff'; for (let x = 0; x < FW; x += 2) { ctx.beginPath(); ctx.arc(sx(x), sy(y0 > 50 ? y0 + 0.8 : y1 - 0.8), view.s * (0.9 + hsh(x, 3) * 0.7), 0, 7); ctx.fill(); } }
+    if (st === 'desert') { ctx.strokeStyle = 'rgba(160,110,40,.4)'; ctx.lineWidth = DPR * 2; for (let x = 4; x < FW; x += 9) { ctx.beginPath(); ctx.arc(sx(x), sy(y0 > 50 ? y0 + 4 : y1 - 1), view.s * 3, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); } }
+    for (let y = y0 + 1.6; y < y1; y += 1.15) for (let x = 0.8; x < FW; x += 1.15) { const h = hsh(Math.round(y * 10), Math.round(x * 10)); if (h > crowd) continue; const jump = S.cheer && t - S.cheer < 2 ? Math.abs(Math.sin(t * 14 + h * 30)) * 0.35 : 0; ctx.fillStyle = cols[Math.floor(h * 97) % cols.length]; ctx.beginPath(); ctx.arc(sx(x), sy(y + jump), view.s * 0.42, 0, 7); ctx.fill(); } };
+  if (top > 110.5) band(110.5, top + 1); if (bot < -10.5) band(bot - 1, -10.5);
+}
+function drawStadTint() { if (!S) return; const c = { snow: 'rgba(235,245,255,.07)', desert: 'rgba(220,180,90,.1)', coast: 'rgba(120,170,200,.04)' }[S.stad]; if (c) { ctx.fillStyle = c; ctx.fillRect(0, 0, canvas.width, canvas.height); } }
+function drawDome() { const W = canvas.width, H = canvas.height; ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 18 * DPR;
+  for (let k = -4; k < 12; k++) { ctx.beginPath(); ctx.moveTo(k * W / 6, 0); ctx.lineTo(k * W / 6 + H * .4, H); ctx.stroke(); }
+  const g = ctx.createLinearGradient(0, 0, 0, H * .3); g.addColorStop(0, 'rgba(10,12,18,.45)'); g.addColorStop(1, 'rgba(10,12,18,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .3); ctx.restore(); }
+function drawWx2(k) {
+  const W = canvas.width, H = canvas.height, D = DPR; ctx.save();
+  if (k === 'fog') {
+    const g = ctx.createLinearGradient(0, 0, 0, H * .62); g.addColorStop(0, 'rgba(225,230,235,.86)'); g.addColorStop(1, 'rgba(225,230,235,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(225,230,235,.13)'; ctx.fillRect(0, 0, W, H);
+    FLAKES.slice(0, 10).forEach(([a, b, c]) => { const x = (a * W + t * 12 * D * (c + .5)) % (W + 300 * D) - 150 * D, y = b * H * .8; ctx.fillStyle = 'rgba(235,238,242,.12)'; ctx.beginPath(); ctx.ellipse(x, y, 160 * D, 50 * D, 0, 0, 7); ctx.fill(); });
+  } else if (k === 'heat') {
+    ctx.fillStyle = 'rgba(255,150,40,.07)'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 3 * D;
+    for (let i = 0; i < 9; i++) { const y = (H - ((t * 40 * D + i * H / 9) % H)); ctx.beginPath(); for (let x = 0; x <= W; x += 20 * D) { const yy = y + Math.sin(x / (40 * D) + t * 3 + i) * 4 * D; x ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); } ctx.stroke(); }
+  } else if (k === 'sand') {
+    ctx.fillStyle = 'rgba(205,160,90,.28)'; ctx.fillRect(0, 0, W, H);
+    FLAKES.forEach(([a, b, c]) => { const x = ((a * W + t * (380 + c * 300) * D) % (W + 200 * D)) - 100 * D, y = b * H; ctx.strokeStyle = 'rgba(170,120,60,.35)'; ctx.lineWidth = (1 + c * 2) * D; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (25 + c * 35) * D, y + 3 * D); ctx.stroke(); });
+  } else if (k === 'thunder') {
+    ctx.fillStyle = 'rgba(20,25,45,.18)'; ctx.fillRect(0, 0, W, H);
+    FLAKES.forEach(([a, b, c]) => { const x = ((a * W + t * 90 * D) % W), y = ((b * H + t * (600 + c * 200) * D) % H); ctx.strokeStyle = 'rgba(200,220,255,.4)'; ctx.lineWidth = 1.3 * D; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6 * D, y + 16 * D); ctx.stroke(); });
+    const ph = t % 7.3; if (ph < 0.18 || (ph > 0.3 && ph < 0.36)) {
+      ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = 'rgba(255,255,240,.95)'; ctx.lineWidth = 3 * D;
+      let x = W * (0.2 + (Math.floor(t / 7.3) * 0.37) % 0.6), y = 0; ctx.beginPath(); ctx.moveTo(x, y); while (y < H * 0.45) { x += (hsh(Math.floor(y), Math.floor(t / 7.3)) - .5) * 60 * D; y += 30 * D; ctx.lineTo(x, y); } ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+// ---------- Spieler-Statistik ----------
+const blankPS = () => ({ att: 0, comp: 0, pyd: 0, ptd: 0, int: 0, car: 0, ry: 0, rtd: 0, rec: 0, recy: 0, rectd: 0 });
+const newPS = () => ({ QB: blankPS(), RB: blankPS(), FB: blankPS(), WR1: blankPS(), WR2: blankPS(), TE: blankPS() });
+const psr = role => { if (!S.ps) S.ps = newPS(); return S.ps[role] || (S.ps[role] = blankPS()); };
+function psPlay(kind) {
+  if (!S || !S.ps || S.practice) return;
+  if (kind === 'int') { S.ps.QB.int++; return; }
+  if (!['td', 'tackle', 'fumble'].includes(kind) || !ball.holder || ball.holder.team !== 'o') return;
+  const h = ball.holder, g = kind === 'td' ? 100 - S.spot : Math.max(1, Math.round(h.y)) - S.spot, r = psr(h.role);
+  if (rush || h.role === 'QB') { r.car++; r.ry += g; if (kind === 'td') r.rtd++; }
+  else { r.recy += g; S.ps.QB.pyd += g; if (kind === 'td') { r.rectd++; S.ps.QB.ptd++; } }
+}
+const ROLEN = { QB: 'Quarterback', RB: 'Running Back', FB: 'Fullback', WR1: 'Receiver 1', WR2: 'Receiver 2', TE: 'Tight End' };
+const pname = role => (S && S.car && CAR && rosterFor(role) ? rosterFor(role).n : ROLEN[role] || role);
+function psTable(ps) {
+  if (!ps) return ''; const q = ps.QB, rows = [];
+  rows.push(`<tr><td>${pname('QB')}</td><td>QB</td><td>${q.comp}/${q.att} Pässe · ${q.pyd} Yds · ${q.ptd} TD · ${q.int} INT${q.car ? ` · ${q.car} Läufe ${q.ry} Yds` : ''}</td></tr>`);
+  for (const r of ['RB', 'FB', 'WR1', 'WR2', 'TE']) { const x = ps[r]; if (!x || !(x.car || x.rec || x.recy)) continue; const parts = []; if (x.car) parts.push(`${x.car} Läufe · ${x.ry} Yds${x.rtd ? ` · ${x.rtd} TD` : ''}`); if (x.rec) parts.push(`${x.rec} Fänge · ${x.recy} Yds${x.rectd ? ` · ${x.rectd} TD` : ''}`); rows.push(`<tr><td>${pname(r)}</td><td>${r.replace(/\d/, '')}</td><td>${parts.join(' · ')}</td></tr>`); }
+  return `<h3 class="hofh psT">Spielerstatistik</h3><div class="scrollx"><table class="ctab">${rows.join('')}</table></div>`;
+}
+// ---------- Kommentator ----------
+const WXS = { sun: '', rain: ' auf nassem Rasen', snow: ' durch den Schnee', storm: ' gegen den Wind', fog: ' aus dem Nebel heraus', heat: ' in der brütenden Hitze', thunder: ' im Gewitterregen', sand: ' im Sandsturm' };
+const COMM = {
+  td: ['TOUCHDOWN! {who} trägt den Ball in die Endzone{wx}!', 'Was für ein Spielzug – {who} punktet{wx}!', 'Die Fans springen auf: Touchdown durch {who}!', 'Unhaltbar! {who} tanzt in die Endzone!'],
+  big: ['Riesen-Raumgewinn! {g} Yards für {who}{wx}!', '{who} ist kaum zu halten – {g} Yards!', 'Ab geht die Post: {who} rennt {g} Yards weit!'],
+  gain: ['Solider Gewinn: {g} Yards durch {who}.', '{who} holt {g} Yards raus.', 'Das bringt {g} Yards – gut gemacht.'],
+  small: ['Kaum Raumgewinn – die Defense steht.', 'Die Mauer hält, nur {g} Yards.', 'Mühsam erkämpft.'],
+  loss: ['Raumverlust! Die Defense war schneller.', 'Zurückgeworfen – das war nichts.'],
+  inc: ['Der Pass findet keinen Abnehmer{wx}.', 'Incomplete – knapp daneben.', 'Zu weit! Der Ball segelt ins Leere.'],
+  int: ['Abgefangen! Das tut weh.', 'Interception! Die Defense hat den Wurf gelesen.', 'Oh nein – direkt in die falschen Hände!'],
+  sack: ['Gesackt! Die Defense ist durch.', 'Der Quarterback geht zu Boden – kein Durchkommen.'],
+  fumble: ['Fumble! Der Ball ist los{wx}!', 'Ballverlust! Da war die Hand nicht sicher.'],
+  fg: ['Das Field Goal aus {g} Yards ist drin!', 'Mitten durch – {g} Yards, perfekt getreten!'], fgmiss: ['Daneben! Der Kick aus {g} Yards geht vorbei.', 'Kein Glück aus {g} Yards.'],
+  thunder: ['Blitz und Donner – das Spiel wird unterbrochen!'], dpi: ['Flagge! Pass Interference gegen die Defense.'],
+};
+let commT = 0;
+function comm(kind, g) {
+  if (!S || S.practice) return; let key = kind;
+  if (kind === 'tackle') key = g >= 20 ? 'big' : g >= 4 ? 'gain' : g >= 0 ? 'small' : 'loss';
+  const L = COMM[key]; if (!L) return; const h = ball && ball.holder, who = h ? (h.pname || ROLEN[h.role] || 'der Ballträger') : 'der Ballträger';
+  const txt = L[Math.floor(Math.random() * L.length)].replace('{who}', who).replace('{g}', Math.abs(g || 0)).replace('{wx}', WXS[S.wx] || '');
+  const el = $('comm'); el.textContent = '🎙 ' + txt; el.hidden = false; const my = ++commT; setTimeout(() => { if (my === commT) el.hidden = true; }, 3800);
+}
+// ---------- Wiederholung ----------
+let RPB = [], LASTREP = null, REPLAY = null;
+function recFrame() { if (RPB.length > 1200) return; const arr = P.map(p => ({ ...p, trail: null })), hi = P.indexOf(ball.holder);
+  RPB.push({ P: arr, b: { ...ball, holder: hi >= 0 ? arr[hi] : null, air: ball.air ? { ...ball.air } : null }, cam }); }
+function replayTick(dt) { REPLAY.i += dt * 60 * 0.45; const k = Math.floor(REPLAY.i);
+  if (!LASTREP || k >= LASTREP.length) { P = REPLAY.P; ball = REPLAY.ball; cam = REPLAY.cam; REPLAY = null; return; }
+  const f = LASTREP[k]; P = f.P; ball = f.b; cam = f.cam; }
+function drawReplayBadge() { ctx.setTransform(1, 0, 0, 1, 0, 0); const s = DPR; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(12 * s, 48 * s, 190 * s, 34 * s);
+  ctx.fillStyle = t % 1 < .5 ? '#ff3b30' : '#a5221b'; ctx.beginPath(); ctx.arc(30 * s, 65 * s, 7 * s, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `700 ${17 * s}px Oswald, sans-serif`; ctx.textAlign = 'left'; ctx.fillText('WIEDERHOLUNG', 46 * s, 71 * s); }
+$('replayBtn').addEventListener('click', () => { if (!LASTREP || REPLAY || state !== 'dead') return; REPLAY = { i: 0, P, ball, cam }; $('replayBtn').hidden = true; $('toast').hidden = true; });
+// ---------- Logos ----------
+const SYMS = { bolt: '<path d="M54 14 30 54h16l-6 32 26-42H50z"/>', flake: '<g stroke-width="7" stroke-linecap="round" fill="none"><path d="M50 18v64M22 34l56 32M78 34 22 66"/></g>', sun: '<circle cx="50" cy="50" r="15"/><g stroke-width="6" stroke-linecap="round"><path d="M50 18v10M50 72v10M18 50h10M72 50h10M27 27l7 7M66 66l7 7M73 27l-7 7M34 66l-7 7"/></g>',
+  wave: '<path d="M18 58c10-14 20-14 30 0s20 14 34-2v14c-14 16-24 16-34 2s-20-14-30 0z"/><path d="M18 40c10-14 20-14 30 0s20 14 34-2v10c-14 16-24 16-34 2s-20-14-30 0z" opacity=".7"/>', storm: '<path d="M50 20a30 30 0 1 1-28 40 20 20 0 1 0 28-24 10 10 0 1 1-6 14" fill="none" stroke-width="7" stroke-linecap="round"/>', cloud: '<path d="M30 66a14 14 0 0 1 2-28 18 18 0 0 1 34-4 14 14 0 0 1 6 32z"/>' };
+const SHAPES = { circle: '<circle cx="50" cy="50" r="46"/>', shield: '<path d="M50 4 90 16v30c0 26-18 42-40 50C28 88 10 72 10 46V16z"/>', diamond: '<path d="M50 3 97 50 50 97 3 50z"/>', star: '<path d="m50 4 11 26 28 2-21 18 7 28-25-15-25 15 7-28-21-18 28-2z"/>' };
+function logoSVG(i) {
+  const tm = TEAMS[i] || TEAMS[0], my = MYT && i === TEAMS.length - 1;
+  const shape = my ? MYT.shape : ['circle', 'shield', 'diamond', 'circle'][i % 4], sym = my ? MYT.sym : null;
+  const ini = tm[0].split(' ').map(w => w[0]).join('').slice(0, 2);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${tm[1]}" stroke="${tm[2]}" stroke-width="5">${SHAPES[shape] || SHAPES.circle}</g>${sym ? `<g fill="${tm[3]}" stroke="${tm[3]}">${SYMS[sym]}</g>` : `<text x="50" y="62" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="34" fill="${labelOn(tm)}">${ini}</text>`}</svg>`;
+}
+// ---------- Team-Baukasten ----------
+const TB = { shape: (MYT && MYT.shape) || 'shield', sym: (MYT && MYT.sym) || 'bolt', stad: (MYT && MYT.stad) || 'classic' };
+if (MYT) { $('tbCity').value = MYT.city; $('tbName').value = MYT.name; $('tbC1').value = MYT.c1; $('tbC2').value = MYT.c2; $('tbC3').value = MYT.c3; }
+function tbRender() {
+  const seg = (id, obj, key, lab) => { $(id).innerHTML = Object.keys(obj).map(k => `<button type="button" class="tbtn${TB[key] === k ? ' on' : ''}" data-k="${key}" data-v="${k}">${lab(k)}</button>`).join(''); };
+  seg('tbShape', SHAPES, 'shape', k => ({ circle: 'Kreis', shield: 'Schild', diamond: 'Raute', star: 'Stern' })[k]);
+  seg('tbSym', SYMS, 'sym', k => ({ bolt: 'Blitz', flake: 'Schnee', sun: 'Sonne', wave: 'Welle', storm: 'Wirbel', cloud: 'Wolke' })[k]);
+  seg('tbStad', STADS, 'stad', k => ({ classic: 'Klassisch', snow: 'Schnee', desert: 'Wüste', coast: 'Küste', dome: 'Kuppel' })[k]);
+  const tm = [($('tbCity').value.trim() || 'Stadt') + ' ' + ($('tbName').value.trim() || 'Team'), $('tbC1').value, $('tbC2').value, $('tbC3').value];
+  $('tbLogo').innerHTML = `<svg viewBox="0 0 100 100"><g fill="${tm[1]}" stroke="${tm[2]}" stroke-width="5">${SHAPES[TB.shape]}</g><g fill="${tm[3]}" stroke="${tm[3]}">${SYMS[TB.sym]}</g></svg>`; $('tbPrevN').textContent = tm[0];
+}
+['tbShape', 'tbSym', 'tbStad'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; TB[b.dataset.k] = b.dataset.v; tbRender(); }));
+['tbCity', 'tbName', 'tbC1', 'tbC2', 'tbC3'].forEach(id => $(id).addEventListener('input', tbRender));
+$('tbOpen').addEventListener('click', () => { tbRender(); $('tbModal').hidden = false; });
+$('tbSave').addEventListener('click', () => {
+  const had = !!MYT; MYT = { city: $('tbCity').value.trim() || 'Stadt', name: $('tbName').value.trim() || 'Team', c1: $('tbC1').value, c2: $('tbC2').value, c3: $('tbC3').value, ...TB };
+  const row = [MYT.city + ' ' + MYT.name, MYT.c1, MYT.c2, MYT.c3]; if (had) TEAMS[TEAMS.length - 1] = row; else TEAMS.push(row);
+  try { localStorage.setItem('wb-myteam', JSON.stringify(MYT)); } catch (_) {}
+  teamMeSel = TEAMS.length - 1; if (teamOppSel === teamMeSel) teamOppSel = -1; rollOpp(); try { localStorage.setItem('pp-teams2', JSON.stringify([teamMeSel, teamOppSel])); } catch (_) {}
+  $('tbModal').hidden = true; flashMenu(row[0] + ' ist jetzt dein Team!');
+});
+function flashMenu(txt) { const el = $('comm'); el.textContent = txt; el.hidden = false; const my = ++commT; setTimeout(() => { if (my === commT) el.hidden = true; }, 2600); }
+// ---------- Playbook-Editor ----------
+const PB = { role: 'WR1', routes: { WR1: [], WR2: [], TE: [], RB: [] } }, PBSTART = { WR1: [5, -0.8], WR2: [48.3, -0.8], TE: [33.2, -1], RB: [29.25, -6] }, PBCOL = { WR1: '#ffd23f', WR2: '#4cc9f0', TE: '#ff8fb0', RB: '#b8f27c' };
+const pbX = x => x * 10, pbY = y => (34 - y) * 10;
+function pbDraw() {
+  const c = $('pbC'), g = c.getContext('2d'); g.fillStyle = '#2e7d3a'; g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1; for (let y = -5; y <= 30; y += 5) { g.beginPath(); g.moveTo(0, pbY(y)); g.lineTo(c.width, pbY(y)); g.stroke(); }
+  g.strokeStyle = '#4da3ff'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, pbY(0)); g.lineTo(c.width, pbY(0)); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '600 13px Inter'; for (let y = 5; y <= 30; y += 5) g.fillText('+' + y, 4, pbY(y) - 3);
+  const dot = (x, y, col, lab) => { g.fillStyle = col; g.beginPath(); g.arc(pbX(x), pbY(y), 11, 0, 7); g.fill(); g.fillStyle = '#14120c'; g.font = '700 11px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(lab, pbX(x), pbY(y) + 1); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; };
+  [22.6, 24.6, 26.65, 28.7, 30.7].forEach(x => dot(x, -0.8, '#9aa5b1', 'OL')); dot(26.65, -6, '#e9e4d8', 'QB');
+  for (const r of Object.keys(PBSTART)) { const [sx0, sy0] = PBSTART[r], pts = PB.routes[r]; g.strokeStyle = PBCOL[r]; g.lineWidth = r === PB.role ? 4 : 2.5; g.setLineDash(r === PB.role ? [] : [6, 5]);
+    g.beginPath(); g.moveTo(pbX(sx0), pbY(sy0)); pts.forEach(([dx, dy]) => g.lineTo(pbX(sx0 + dx), pbY(sy0 + dy))); g.stroke(); g.setLineDash([]);
+    if (pts.length) { const [dx, dy] = pts[pts.length - 1]; g.fillStyle = PBCOL[r]; g.beginPath(); g.arc(pbX(sx0 + dx), pbY(sy0 + dy), 5, 0, 7); g.fill(); }
+    dot(sx0, sy0, PBCOL[r], r.replace('WR', 'W')); }
+  $('pbRoles').innerHTML = Object.keys(PBSTART).map(r => `<button type="button" class="tbtn${r === PB.role ? ' on' : ''}" data-r="${r}" style="border-color:${PBCOL[r]}">${ROLEN[r]}</button>`).join('');
+  const own = PLAYS.filter(x => x.custom); $('pbList').innerHTML = own.length ? own.map((x, k) => `<div class="cnext" style="padding:6px 10px;margin:4px 0"><b style="flex:1">${x.name.replace(/[<>&]/g, '')}</b><button type="button" class="tbtn" data-del="${k}">Löschen</button></div>`).join('') : '<p class="pbhow">Noch keine eigenen Spielzüge.</p>';
+  $('pbOnly').checked = PBONLY;
+}
+$('pbRoles').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) { PB.role = b.dataset.r; pbDraw(); } });
+$('pbC').addEventListener('pointerdown', e => { const c = $('pbC'), r = c.getBoundingClientRect(), k = c.width / r.width, x = (e.clientX - r.left) * k / 10, y = 34 - (e.clientY - r.top) * k / 10;
+  const pts = PB.routes[PB.role]; if (pts.length >= 4) pts.shift(); const [sx0, sy0] = PBSTART[PB.role]; pts.push([Math.round((Math.max(1.5, Math.min(FW - 1.5, x)) - sx0) * 2) / 2, Math.round((Math.max(-6, y) - sy0) * 2) / 2]); pbDraw(); });
+$('pbClr').addEventListener('click', () => { PB.routes[PB.role] = []; pbDraw(); });
+$('pbSave').addEventListener('click', () => { const n = $('pbName').value.trim(); if (!n) { $('pbName').focus(); return; } if (!Object.values(PB.routes).some(r => r.length)) return;
+  const pl = { name: n, custom: 1 }; for (const r of Object.keys(PBSTART)) pl[r] = PB.routes[r].length ? PB.routes[r].map(q => [...q]) : [[0, 4]];
+  PLAYS.push(pl); pbStore(); PB.routes = { WR1: [], WR2: [], TE: [], RB: [] }; $('pbName').value = ''; pbDraw(); flashMenu('Spielzug „' + n + '“ gespeichert!'); });
+$('pbList').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; const own = PLAYS.filter(x => x.custom), pl = own[+b.dataset.del]; PLAYS.splice(PLAYS.indexOf(pl), 1); pbStore(); pbDraw(); });
+$('pbOnly').addEventListener('change', e => { PBONLY = e.target.checked; pbStore(); });
+function pbStore() { try { localStorage.setItem('wb-plays', JSON.stringify({ only: PBONLY, plays: PLAYS.filter(x => x.custom) })); } catch (_) {} }
+$('pbOpen').addEventListener('click', () => { pbDraw(); $('pbModal').hidden = false; });
+// ---------- Karriere ----------
+let CAR = null, NEXTCAR = null; try { CAR = JSON.parse(localStorage.getItem('wb-career') || 'null'); } catch (_) {}
+const carSave = () => { try { localStorage.setItem('wb-career', JSON.stringify(CAR)); } catch (_) {} };
+const FN = ['Alex', 'Ben', 'Chris', 'Dario', 'Elias', 'Finn', 'Gabriel', 'Hugo', 'Ivan', 'Jonas', 'Kai', 'Leon', 'Malik', 'Nico', 'Oskar', 'Paul', 'Rafael', 'Samuel', 'Theo', 'Victor', 'Yannick', 'Zane', 'Mateo', 'Luca', 'Noah', 'Emil', 'Jasper', 'Milo', 'Ruben', 'Tariq'];
+const LN = ['Becker', 'Costa', 'Dubois', 'Eriksen', 'Fischer', 'Garcia', 'Hansen', 'Ito', 'Jensen', 'Kowalski', 'Larsen', 'Moreau', 'Novak', 'Okafor', 'Petrov', 'Quinn', 'Rossi', 'Silva', 'Tanaka', 'Ueda', 'Vargas', 'Weber', 'Young', 'Zeller', 'Brandt', 'Lindqvist', 'Haddad', 'Mensah', 'Nakamura', 'Ortega'];
+const POS = ['QB', 'RB', 'WR1', 'WR2', 'TE'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function genPlayer(pos, age, lo, hi) { const ovr = ri(lo, hi); CAR.nid = (CAR.nid || 0) + 1; return { id: CAR.nid, n: pick(FN) + ' ' + pick(LN), pos, age, ovr, pot: Math.min(99, ovr + ri(2, 16)), st: {} }; }
+const rosterFor = role => CAR && CAR.roster && CAR.roster[role];
+const teamOvr = () => Math.round(POS.reduce((a, p) => a + CAR.roster[p].ovr, 0) / POS.length);
+function newCareer(me) {
+  const others = TEAMS.map((_, i) => i).filter(i => i !== me).sort(() => Math.random() - .5).slice(0, 11);
+  CAR = { v: 1, team: me, league: [me, ...others], R: {}, season: 1, week: 0, phase: 'reg', hist: [], titles: 0, nid: 0, log: [] };
+  for (const i of CAR.league) CAR.R[i] = ri(64, 86);
+  CAR.roster = {}; for (const p of POS) CAR.roster[p] = genPlayer(p, ri(23, 29), 62, 72);
+  newSeason(); carSave();
+}
+function newSeason() { CAR.sched = CAR.league.filter(i => i !== CAR.team).sort(() => Math.random() - .5); CAR.week = 0; CAR.phase = 'reg'; CAR.tbl = {}; for (const i of CAR.league) CAR.tbl[i] = { w: 0, l: 0, t: 0, pf: 0, pa: 0 }; CAR.po = null; CAR.res = []; }
+const seaOf = w => w < 4 ? 'summer' : w < 8 ? 'autumn' : 'winter';
+function nextGame() {
+  if (CAR.phase === 'reg') { const opp = CAR.sched[CAR.week], home = CAR.week % 2 === 0; return { opp, home, title: `Saison ${CAR.season} · Woche ${CAR.week + 1}/11`, sea: seaOf(CAR.week) }; }
+  if (CAR.phase === 'po') { const m = CAR.po.mine; return { opp: m.opp, home: m.home, title: CAR.po.stage === 'final' ? `Saison ${CAR.season} · WEATHER BOWL – Finale` : `Saison ${CAR.season} · Halbfinale`, sea: 'winter' }; }
+  return null;
+}
+function oppMul(o) { const d = (CAR.R[o] || 75) - teamOvr(); return Math.max(0.6, Math.min(1.45, 1 + d / 30)); }
+function startCarGame() {
+  const ng = nextGame(); if (!ng) return; const me = CAR.team, st = ng.home ? teamStad(me) : teamStad(ng.opp);
+  NEXTCAR = { me, opp: ng.opp, home: ng.home, stad: st, season: ng.sea, mul: oppMul(ng.opp), title: ng.title };
+  teamMe = me; teamOpp = ng.opp; $('carModal').hidden = true; $('intro').hidden = true; newGame(true);
+}
+function simGame(a, b, homeA) { const pa = 1 / (1 + Math.exp(-((CAR.R[a] - CAR.R[b]) + (homeA ? 2 : -2)) / 7)), aw = Math.random() < pa, hi = ri(17, 38), lo = ri(3, hi - 3); return aw ? [a, hi, lo] : [b, lo, hi]; }
+function addRes(a, b, sa, sb) { const A = CAR.tbl[a], B = CAR.tbl[b]; A.pf += sa; A.pa += sb; B.pf += sb; B.pa += sa; if (sa > sb) { A.w++; B.l++; } else if (sa < sb) { A.l++; B.w++; } else { A.t++; B.t++; } }
+function standings() { return CAR.league.slice().sort((x, y) => { const X = CAR.tbl[x], Y = CAR.tbl[y]; return (Y.w + Y.t / 2) - (X.w + X.t / 2) || (Y.pf - Y.pa) - (X.pf - X.pa); }); }
+function carAfterGame(benched) {
+  if (!CAR) return; const me = CAR.team, ng = nextGame(), my = S.score, op = S.opp, win = !benched && my > op, tie = !benched && my === op;
+  for (const r of POS) { const pl = CAR.roster[r], x = S.ps[r]; if (!pl || !x) continue; const s0 = pl.st[CAR.season] || (pl.st[CAR.season] = blankPS()); for (const k in x) s0[k] += x[k]; s0.g = (s0.g || 0) + 1; }
+  const txt = `${win ? 'Sieg' : tie ? 'Unentschieden' : 'Niederlage'} gegen ${TEAMS[ng.opp][0]} – ${my} : ${op}`; CAR.log.unshift(ng.title + ': ' + txt); CAR.log = CAR.log.slice(0, 12);
+  if (CAR.phase === 'reg') {
+    { let sa = my, sb = op; if (benched) { sa = Math.min(my, Math.max(0, op - 1)); sb = Math.max(op, sa + 1); } addRes(me, ng.opp, sa, sb); }
+    const rest = CAR.league.filter(i => i !== me && i !== ng.opp).sort(() => Math.random() - .5);
+    for (let k = 0; k + 1 < rest.length; k += 2) { const [, sa, sb] = simGame(rest[k], rest[k + 1], true); addRes(rest[k], rest[k + 1], sa, sb); }
+    CAR.week++; if (CAR.week >= 11) startPlayoffs();
+  } else if (CAR.phase === 'po') {
+    if (CAR.po.stage === 'semi') { if (win) { CAR.po.stage = 'final'; CAR.po.mine = { opp: CAR.po.other, home: Math.random() < .5 }; } else { const [w] = simGame(ng.opp, CAR.po.other, true); seasonEnd(w); } }
+    else seasonEnd(win ? me : ng.opp);
+  }
+  carSave();
+}
+function startPlayoffs() {
+  const st = standings(), top = st.slice(0, 4), me = CAR.team, semi = [[top[0], top[3]], [top[1], top[2]]];
+  CAR.place = st.indexOf(me) + 1;
+  const mi = semi.findIndex(p => p.includes(me));
+  if (mi < 0) { const w1 = simGame(semi[0][0], semi[0][1], true)[0], w2 = simGame(semi[1][0], semi[1][1], true)[0]; CAR.log.unshift(`Saison ${CAR.season}: Platz ${CAR.place} – Playoffs verpasst.`); return seasonEnd(simGame(w1, w2, Math.random() < .5)[0]); }
+  const o = semi[1 - mi], other = simGame(o[0], o[1], true)[0], m = semi[mi], opp = m[0] === me ? m[1] : m[0];
+  CAR.phase = 'po'; CAR.po = { stage: 'semi', other, mine: { opp, home: m[0] === me } }; CAR.log.unshift(`Saison ${CAR.season}: Platz ${CAR.place} – ab in die Playoffs!`);
+}
+function seasonEnd(champ) {
+  const me = CAR.team, T0 = CAR.tbl[me], mine = champ === me; if (mine) CAR.titles++;
+  CAR.place = CAR.place || standings().indexOf(me) + 1;
+  CAR.hist.push({ s: CAR.season, w: T0.w, l: T0.l, t: T0.t, place: CAR.place, champ: TEAMS[champ][0], mine });
+  CAR.log.unshift(mine ? `Saison ${CAR.season}: WEATHER-BOWL-SIEGER! 🏆` : `Saison ${CAR.season}: Meister wurde ${TEAMS[champ][0]}.`);
+  const notes = [];
+  for (const p of POS) { const pl = CAR.roster[p]; pl.age++; const old = pl.ovr;
+    if (pl.age <= 26) pl.ovr = Math.min(pl.pot, pl.ovr + ri(1, 4) + Math.round((pl.pot - pl.ovr) * 0.15)); else if (pl.age <= 30) pl.ovr = Math.min(99, Math.max(40, pl.ovr + ri(-1, 2))); else pl.ovr = Math.max(40, pl.ovr - ri(1, 4));
+    if (pl.ovr !== old) notes.push(`${pl.n} (${p.replace(/\d/, '')}): ${old} → ${pl.ovr}`);
+    if (pl.age >= 35) { notes.push(`${pl.n} beendet mit ${pl.age} seine Karriere.`); CAR.retired = (CAR.retired || []).concat([pl]); CAR.roster[p] = genPlayer(p, ri(24, 28), 58, 66); notes.push(`Neu im Kader: ${CAR.roster[p].n} (${CAR.roster[p].ovr}).`); } }
+  for (const i of CAR.league) if (i !== me) CAR.R[i] = Math.max(60, Math.min(92, CAR.R[i] + ri(-3, 3)));
+  CAR.devNotes = notes; CAR.phase = 'draft'; CAR.draft = { round: 1, pros: genPros() }; CAR.place = 0;
+}
+function genPros() { const a = []; for (let k = 0; k < 4; k++) { const pos = pick(['QB', 'RB', 'WR', 'WR', 'TE']), p = genPlayer(pos, ri(21, 23), 54, 76); p.pot = Math.min(99, p.ovr + ri(6, 24)); a.push(p); } return a; }
+function draftPick(k) {
+  const d = CAR.draft; if (k >= 0) { const p = d.pros[k]; let slot = p.pos; if (p.pos === 'WR') slot = CAR.roster.WR1.ovr <= CAR.roster.WR2.ovr ? 'WR1' : 'WR2'; const old = CAR.roster[slot]; p.pos = slot; CAR.roster[slot] = p; CAR.log.unshift(`Draft Runde ${d.round}: ${p.n} (${slot.replace(/\d/, '')}, ${p.ovr}) ersetzt ${old.n}.`); }
+  d.round++; if (d.round > 3) { CAR.draft = null; CAR.season++; if (CAR.season > 10) CAR.phase = 'done'; else newSeason(); } else d.pros = genPros();
+  carSave(); openCareer();
+}
+const stars = p => '★'.repeat(Math.max(1, Math.round((p.pot - 50) / 10))) ;
+let carTab = 'hub';
+function openCareer() {
+  $('carModal').hidden = false; const C = $('carC'); $('carT').textContent = 'Karriere';
+  if (!CAR) { C.innerHTML = `<p>Führe ein Team durch 10 Saisons: 11 Spiele pro Saison, die besten 4 kommen in die Playoffs, das Finale ist der <b>Weather Bowl</b>. Deine Spieler entwickeln sich, ältere lassen nach – und nach jeder Saison draftest du Talente.</p>
+      <p class="pbhow">Wähle dein Team (eigene Teams baust du im Team-Baukasten):</p><div class="tgrid">${TEAMS.map((tm, i) => `<button type="button" class="tc" data-car="${i}"><span style="width:30px;height:30px;display:inline-block">${logoSVG(i)}</span><span>${tm[0]}</span></button>`).join('')}</div>`; return; }
+  const me = CAR.team, esc = x => String(x).replace(/[<>&]/g, '');
+  const tabs = `<div class="ctabs">${[['hub', 'Übersicht'], ['roster', 'Kader'], ['stats', 'Statistik'], ['opt', 'Optionen']].map(([k, l]) => `<button type="button" class="tbtn${carTab === k ? ' on' : ''}" data-ctab="${k}">${l}</button>`).join('')}</div>`;
+  let body = '';
+  if (CAR.phase === 'draft' && carTab === 'hub') {
+    const d = CAR.draft; body = `<h3 class="hofh">Saison ${CAR.season} vorbei – Draft Runde ${d.round} von 3</h3>${d.round === 1 && CAR.devNotes && CAR.devNotes.length ? `<p class="pbhow">Entwicklung: ${CAR.devNotes.map(esc).join(' · ')}</p>` : ''}
+      <p class="pbhow">Wähle ein Talent. Es ersetzt den Spieler auf seiner Position (bei WR den schwächeren). Sterne = Potenzial.</p>
+      <div class="draft">${d.pros.map((p, k) => { const cur = p.pos === 'WR' ? (CAR.roster.WR1.ovr <= CAR.roster.WR2.ovr ? CAR.roster.WR1 : CAR.roster.WR2) : CAR.roster[p.pos]; return `<button type="button" data-draft="${k}"><b>${esc(p.n)}</b><br>${p.pos} · ${p.age} Jahre<br>Stärke <b>${p.ovr}</b> <span class="stars">${stars(p)}</span><br><small>statt ${esc(cur.n)} (${cur.ovr}, ${cur.age} J.)</small></button>`; }).join('')}</div>
+      <button type="button" class="btn2" data-draft="-1" style="margin-top:10px">Diese Runde passen</button>`;
+  } else if (CAR.phase === 'done' && carTab === 'hub') {
+    body = `<h3 class="hofh">Karriere beendet!</h3><p>10 Saisons mit ${esc(TEAMS[me][0])}: <b>${CAR.titles}× Weather-Bowl-Sieger</b>.</p>${histTable()}<button type="button" class="btn kick" data-carnew="1">Neue Karriere</button>`;
+  } else if (carTab === 'hub') {
+    const ng = nextGame(), st = ng ? (ng.home ? teamStad(me) : teamStad(ng.opp)) : 'classic';
+    body = (ng ? `<div class="cnext">${logoSVG(me)}<div style="flex:1"><small>${esc(ng.title)}</small><br><b>${esc(TEAMS[me][0])} ${ng.home ? 'vs' : '@'} ${esc(TEAMS[ng.opp][0])}</b><br><small>${STADS[st].name} · Gegnerstärke ${CAR.R[ng.opp]} · dein Team ${teamOvr()}</small></div>${logoSVG(ng.opp)}</div><button class="btn kick" type="button" id="carPlay">Spiel starten</button>` : '')
+      + `<h3 class="hofh">Tabelle Saison ${CAR.season}</h3><div class="scrollx"><table class="ctab"><tr><th>#</th><th>Team</th><th>S</th><th>N</th><th>U</th><th>Punkte</th></tr>${standings().map((i, k) => { const x = CAR.tbl[i]; return `<tr class="${i === me ? 'me' : ''}"><td>${k + 1}</td><td>${esc(TEAMS[i][0])}</td><td>${x.w}</td><td>${x.l}</td><td>${x.t}</td><td>${x.pf}:${x.pa}</td></tr>`; }).join('')}</table></div>
+      ${CAR.log.length ? `<h3 class="hofh">Zuletzt</h3><p class="pbhow">${CAR.log.slice(0, 5).map(esc).join('<br>')}</p>` : ''}<p class="pbhow">Titel: ${CAR.titles} · Saison ${Math.min(10, CAR.season)} von 10</p>`;
+  } else if (carTab === 'roster') {
+    body = `<div class="scrollx"><table class="ctab"><tr><th>Pos</th><th>Name</th><th>Alter</th><th>Stärke</th><th>Potenzial</th></tr>${POS.map(p => { const x = CAR.roster[p]; return `<tr><td>${p.replace(/\d/, '')}</td><td>${esc(x.n)}</td><td>${x.age}</td><td><b>${x.ovr}</b></td><td class="stars">${stars(x)}</td></tr>`; }).join('')}</table></div><p class="pbhow">Stärke wirkt im Spiel: Quarterback = genauere Würfe, Läufer und Receiver = schneller, sicherere Hände, weniger Fumbles. Teamstärke: <b>${teamOvr()}</b></p>`;
+  } else if (carTab === 'stats') {
+    const tot = (x, f) => Object.values(x.st).reduce((a, s0) => a + (s0[f] || 0), 0), cur = x => x.st[CAR.season] || blankPS();
+    body = `<h3 class="hofh">Spieler – Saison ${Math.min(10, CAR.season)} / Karriere</h3><div class="scrollx"><table class="ctab"><tr><th>Pos</th><th>Name</th><th>Spiele</th><th>Yards</th><th>TD</th><th>INT</th><th>Karriere-Yards</th><th>Karriere-TD</th></tr>${POS.map(p => { const x = CAR.roster[p], c = cur(x), y = c.pyd + c.ry + c.recy, td = c.ptd + c.rtd + c.rectd, ty = tot(x, 'pyd') + tot(x, 'ry') + tot(x, 'recy'), ttd = tot(x, 'ptd') + tot(x, 'rtd') + tot(x, 'rectd'); return `<tr><td>${p.replace(/\d/, '')}</td><td>${esc(x.n)}</td><td>${c.g || 0}</td><td>${y}</td><td>${td}</td><td>${p === 'QB' ? c.int : '–'}</td><td>${ty}</td><td>${ttd}</td></tr>`; }).join('')}</table></div>
+      <p class="pbhow">QB: ${CAR.roster.QB.st[CAR.season] ? `${cur(CAR.roster.QB).comp}/${cur(CAR.roster.QB).att} Pässe diese Saison` : 'noch keine Pässe diese Saison'}</p><h3 class="hofh">Bisherige Saisons</h3>${histTable()}`;
+  } else if (carTab === 'opt') {
+    body = `<p>Die Karriere wird automatisch gespeichert. Spieloptionen wie Viertellänge und Defense stellst du unter „Spiel“ ein.</p><button type="button" class="btn2" data-carnew="1">Karriere löschen und neu beginnen</button>`;
+  }
+  C.innerHTML = tabs + body;
+}
+function histTable() { if (!CAR.hist.length) return '<p class="pbhow">Noch keine abgeschlossene Saison.</p>'; return `<div class="scrollx"><table class="ctab"><tr><th>Saison</th><th>Bilanz</th><th>Platz</th><th>Meister</th></tr>${CAR.hist.map(h => `<tr class="${h.mine ? 'me' : ''}"><td>${h.s}</td><td>${h.w}-${h.l}-${h.t}</td><td>${h.place}.</td><td>${h.mine ? '🏆 ' : ''}${String(h.champ).replace(/[<>&]/g, '')}</td></tr>`).join('')}</table></div>`; }
+let carArm = 0;
+$('carC').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.car) { newCareer(+b.dataset.car); carTab = 'hub'; openCareer(); }
+  else if (b.dataset.ctab) { carTab = b.dataset.ctab; openCareer(); }
+  else if (b.id === 'carPlay') startCarGame();
+  else if (b.dataset.draft) draftPick(+b.dataset.draft);
+  else if (b.dataset.carnew) { if (Date.now() - carArm > 3000) { carArm = Date.now(); b.textContent = 'Wirklich? Nochmal tippen'; return; } CAR = null; try { localStorage.removeItem('wb-career'); } catch (_) {} carTab = 'hub'; openCareer(); }
+});
+$('carOpen').addEventListener('click', () => { carTab = 'hub'; openCareer(); });
+$('carModal').addEventListener('click', e => { if (e.target.id === 'carModal') $('carModal').hidden = true; });
 
 let last = performance.now();
 // Laufende Spieluhr: tickt während des Spielzugs live herunter, danach läuft die restliche Zeit (Huddle) kurz nach
@@ -2060,8 +2413,9 @@ function frame(now) {
     const ct = mmss(clockShown()); if (ct !== lastClockTxt) { lastClockTxt = ct; $('clock').textContent = ct; }
     const sl = !(state === 'run' && ball.holder && ball.holder.team === 'o'); if ($('slide').hidden !== sl) $('slide').hidden = sl;
   }
-  if (S && !paused && state !== 'over' && state !== 'dead') step(dt);
-  if (state === 'dead' && !paused) { msgTime -= dt; if (msgTime <= 0) afterPlay(); }
+  if (REPLAY) { replayTick(dt); draw(); drawReplayBadge(); requestAnimationFrame(frame); return; }
+  if (S && !paused && state !== 'over' && state !== 'dead') { step(dt); if (LIVE_ST.has(state) && !S.practice) recFrame(); }
+  if (state === 'dead' && !paused) { msgTime -= dt; if (msgTime <= 0) { afterPlay(); $('replayBtn').hidden = true; } }
   const showJoy = (state === 'live' || state === 'loose' || state === 'defair' || state === 'defrun' || (state === 'run' && ball.holder && ball.holder.role === 'QB')) && (touch.matches || narrow());
   joyEl.classList.toggle('show', showJoy); if (!showJoy && joy.id !== null) joyEnd();
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').hidden = true; }
