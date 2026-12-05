@@ -192,6 +192,11 @@ h1,.sub,.help,.appver{display:none!important}
 /* Training: Stufen-Buttons passen auch schmal in die Reihe */
 .tm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:480px){.trrow .tm{padding:6px 2px;font-size:14px}}
+.slot{flex-wrap:wrap}.sinfo{flex:1 1 150px}.sbtns{flex:0 0 auto}
+@media(max-width:520px){.sbtns{flex:1 1 100%;justify-content:stretch}.sbtns .tbtn{flex:1}}
+@media(max-width:600px){.ctl{table-layout:fixed;font-size:14px}.ctl td,.ctl th{word-break:break-word;overflow-wrap:anywhere}.ctl td:first-child{white-space:normal;width:38%}}
+@media(max-width:600px){.ctab{font-size:12.5px}.ctab td,.ctab th{padding:4px 3px}.ctab th{white-space:normal}.ctab td:nth-child(2){white-space:normal}.stars{letter-spacing:-1px}}
+@media(max-width:360px){.trrow .tm{font-size:12.5px;padding:6px 1px}.cst td:nth-child(3),.cst th:nth-child(3){display:none}}
 </style>
 </head>
 <body>
@@ -2666,7 +2671,7 @@ function openCareer() {
     }
   } else if (carTab === 'stats') {
     const tot = (x, f) => Object.values(x.st).reduce((a, s0) => a + (s0[f] || 0), 0), cur = x => x.st[CAR.season] || blankPS();
-    body = `<h3 class="hofh">Spieler – Saison ${Math.min(10, CAR.season)} / Karriere</h3><div class="scrollx"><table class="ctab"><tr><th>Pos</th><th>Name</th><th>Spiele</th><th>Yards</th><th>TD</th><th>INT</th><th>Karriere-Yards</th><th>Karriere-TD</th></tr>${POS.map(p => { const x = CAR.roster[p], c = cur(x), y = c.pyd + c.ry + c.recy, td = c.ptd + c.rtd + c.rectd, ty = tot(x, 'pyd') + tot(x, 'ry') + tot(x, 'recy'), ttd = tot(x, 'ptd') + tot(x, 'rtd') + tot(x, 'rectd'); return `<tr><td>${p.replace(/\d/, '')}</td><td>${esc(x.n)}</td><td>${c.g || 0}</td><td>${y}</td><td>${td}</td><td>${p === 'QB' ? c.int : '–'}</td><td>${ty}</td><td>${ttd}</td></tr>`; }).join('')}</table></div>
+    body = `<h3 class="hofh">Spieler – Saison ${Math.min(10, CAR.season)} / Karriere</h3><div class="scrollx"><table class="ctab cst"><tr><th>Pos</th><th>Name</th><th>Spiele</th><th>Yards</th><th>TD</th><th>INT</th><th>Ges. Yds</th><th>Ges. TD</th></tr>${POS.map(p => { const x = CAR.roster[p], c = cur(x), y = c.pyd + c.ry + c.recy, td = c.ptd + c.rtd + c.rectd, ty = tot(x, 'pyd') + tot(x, 'ry') + tot(x, 'recy'), ttd = tot(x, 'ptd') + tot(x, 'rtd') + tot(x, 'rectd'); return `<tr><td>${p.replace(/\d/, '')}</td><td>${esc(x.n)}</td><td>${c.g || 0}</td><td>${y}</td><td>${td}</td><td>${p === 'QB' ? c.int : '–'}</td><td>${ty}</td><td>${ttd}</td></tr>`; }).join('')}</table></div>
       <p class="pbhow">QB: ${CAR.roster.QB.st[CAR.season] ? `${cur(CAR.roster.QB).comp}/${cur(CAR.roster.QB).att} Pässe diese Saison` : 'noch keine Pässe diese Saison'}</p><h3 class="hofh">Bisherige Saisons</h3>${histTable()}`;
   } else if (carTab === 'opt') {
     const co = CAR.opt || (CAR.opt = { qlen: G.qlen, def: G.def, kick: G.kick, time: G.time });
@@ -2859,7 +2864,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='2.5.1',N=['Team-Baukasten: 3 Buttons pro Reihe', 'Training: Buttons und Rekord passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='2.5.2',N=['Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:min(92vw,520px);background:#1d2622;color:#fff;padding:12px 16px;border-radius:14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer';t.innerHTML='<b style="color:#ffd23f">Neue Version '+V+' installiert!</b><br>'+N.map(x=>'• '+x).join('<br>')+'<br><small style="opacity:.7">Tippen zum Schließen</small>';t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),12000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
