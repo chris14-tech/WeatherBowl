@@ -291,6 +291,7 @@ h1,.sub,.help,.appver{display:none!important}
           <tr><td>Timeout (3 pro Halbzeit)</td><td>Taste T</td><td>Button oben rechts</td></tr>
           <tr><td>Knien (letzte 2 Min. Q2/Q4)</td><td>Taste K</td><td>Button KNIE</td></tr>
           <tr><td>Spike (letzte 2 Min.)</td><td>Taste G</td><td>Button oben rechts</td></tr>
+          <tr><td>Sprung nach vorn (ca. 3 Yards, in der Luft kein Tackle)</td><td>Taste J beim Laufen</td><td>Schnell nach vorn wischen</td></tr>
           <tr><td>Slide (freiwillig zu Boden)</td><td>Taste F oder Leertaste beim Laufen</td><td>Runder Button SLIDE rechts unten</td></tr>
           <tr><td>Spielzug ändern (2x)</td><td>Taste C</td><td>Button oben rechts</td></tr>
           <tr><td>Werfen</td><td colspan="2">Nach hinten ziehen, loslassen – je weiter, desto weiter der Wurf</td></tr>
@@ -1071,6 +1072,20 @@ function spike() {
   S.clock = Math.min(S.qlen || 900, S.clock + back); S.lastRun = 0; S.att++; S.down++;
   flash('SPIKE', `Ball auf den Boden – Uhr gestoppt (+${mmss(back)}) · jetzt ${S.down}. Down`, 1.4); hud(); updAudible(); unlockAch('spike');
 }
+// Sprung nach vorn (schnell nach vorn wischen oder Taste J): ca. 3 Yards durch die Luft,
+// in der Luft kann er nicht getackelt werden. Danach ist der Schwung weg; erneut springen erst nach 2,5 s.
+function doLeap() {
+  const c = ball.holder;
+  if (state !== 'run' || !c || c.team !== 'o' || c.leap || (c.leapCD || 0) > t) return;
+  c.leap = { t0: t, dur: 0.45, dist: 3, x0: c.x, y0: c.y, dx: c.pdir ? Math.max(-0.4, Math.min(0.4, c.pdir.x)) : 0 };
+  c.leapCD = t + 2.5; c.trail = []; flash('Sprung!', '', 0.5);
+}
+function leapStep(c) {
+  const L = c.leap, k = (t - L.t0) / L.dur;
+  if (k >= 1) { c.y = L.y0 + L.dist; c.x = L.x0 + L.dx * L.dist; c.h = 0; c.leap = null; c.straight = 0; c.pdir = null; return false; }
+  c.y = L.y0 + L.dist * k; c.x = L.x0 + L.dx * L.dist * k; c.h = Math.sin(k * Math.PI) * 1.4;
+  return true;
+}
 // Slide: Ballträger geht freiwillig zu Boden – kein Fumble-Risiko, Spielzug endet hier
 function doSlide() {
   if (state !== 'run' || !ball.holder || ball.holder.team !== 'o') return;
@@ -1488,6 +1503,8 @@ function step(dt) {
   }
   if (state === 'run') {
     liveT += dt; const c = ball.holder;
+    const inAir = !!c.leap && leapStep(c);
+    if (!inAir) {
     let dir = { x: 0, y: 1 };
     if (drag && Math.hypot(drag.dx, drag.dy) > 0.25) {
       const l = Math.hypot(drag.dx, drag.dy); dir = { x: drag.dx / l, y: drag.dy / l };
@@ -1509,11 +1526,12 @@ function step(dt) {
     c.boost = boost; c.curV = (c.role === 'RB' ? 7.6 : c.role === 'QB' ? 6.6 : c.role === 'TE' ? 6.2 : /^WR/.test(c.role) ? 7.8 : 7.3) * (c.gold ? 1.08 : 1) * (c.form || 1) * boost;
     moveTo(c, c.x + dir.x * 3, c.y + dir.y * 3, c.curV, dt);
     if (boost > 1.12) { c.trail = c.trail || []; c.trail.push({ x: c.x, y: c.y, l: 1 }); }
+    }
     pursue(c, dt, 1);
     ball.x = c.x; ball.y = c.y;
     if (c.y >= 100) return endPlay('td');
     if (c.x < 0.3 || c.x > FW - 0.3) { S.oob = true; return endPlay('tackle', 'Out of Bounds'); }
-    if (t > immune && defense().some(d => dist(d, c) < 1.75)) {
+    if (!inAir && t > immune && defense().some(d => dist(d, c) < 1.75)) {
       if (Math.random() < (c.gold ? 0.3 : 0.22)) { immune = t + 0.6; flash('Tackle gebrochen!', '', 0.8); }
       else if (c.role !== 'QB' && Math.random() < (c.gold ? 0.03 : 0.06) * lv().fum * wx().fum * (c.ovr ? 1.3 - c.ovr / 200 : 1)) return startLoose(c);
       else return endPlay('tackle');
@@ -1979,8 +1997,8 @@ function drawFlagMark() {
 function drawPlayer(p) {
   if (p.fall) return drawFallen(p);
   drawTrail(p);
-  const r = Math.max(view.s * 0.85, 9 * DPR), x = sx(p.x), y = sy(p.y);
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x + r * .25, y + r * .35, r, r * .8, 0, 0, 7); ctx.fill();
+  const ph = p.h || 0, r = Math.max(view.s * 0.85, 9 * DPR) * (1 + ph * 0.15), x = sx(p.x), gy = sy(p.y), y = gy - ph * view.s * 0.6;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x + r * .25, gy + r * .35, r, r * .8, 0, 0, 7); ctx.fill();
   if (p.gold) {
     const pulse = 1.9 + Math.sin(t * 5) * 0.25, g = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * pulse * 1.4);
     g.addColorStop(0, 'rgba(255,214,90,.75)'); g.addColorStop(1, 'rgba(255,214,90,0)');
@@ -2032,7 +2050,7 @@ function drawSteer() {
 }
 function drawBall() {
   let x, y, h = 0;
-  if (ball.holder) { x = ball.holder.x + 0.6; y = ball.holder.y + 0.3; } else { x = ball.x; y = ball.y; h = ball.h || 0; }
+  if (ball.holder) { x = ball.holder.x + 0.6; y = ball.holder.y + 0.3; h = ball.holder.h || 0; } else { x = ball.x; y = ball.y; h = ball.h || 0; }
   const s = 1 + h * 0.08;
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(sx(x), sy(y), view.s * .45, view.s * .25, 0, 0, 7); ctx.fill();
   ctx.save(); ctx.translate(sx(x), sy(y) - h * view.s * 0.6); ctx.rotate(-0.6);
@@ -2084,7 +2102,7 @@ function draw() {
 const pos = e => { const r = canvas.getBoundingClientRect(), k = canvas.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
 canvas.addEventListener('pointerdown', e => {
   if (!['live', 'run', 'handoff', 'loose', 'kick', 'defplay', 'defair', 'defrun'].includes(state) || drag) return;
-  const p = pos(e); drag = { id: e.pointerId, x0: p.x, y0: p.y, x1: p.x, y1: p.y, fx: 0, fy: 0, dx: 0, dy: 0 };
+  const p = pos(e); drag = { id: e.pointerId, x0: p.x, y0: p.y, x1: p.x, y1: p.y, fx: 0, fy: 0, dx: 0, dy: 0, ts: performance.now() };
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
 canvas.addEventListener('pointermove', e => {
@@ -2095,6 +2113,8 @@ canvas.addEventListener('pointermove', e => {
 canvas.addEventListener('pointerup', e => {
   if (!drag || e.pointerId !== drag.id) return;
   if (state === 'kick') shootKick();
+  // Schnell nach vorn wischen = Sprung (kurz, deutlich nach oben, mehr vor als seitlich)
+  else if (state === 'run') { if (performance.now() - drag.ts < 300 && drag.dy > 2.5 && drag.dy > Math.abs(drag.dx) * 1.5) doLeap(); }
   else if (state === 'live') { if (pa && liveT < 0.5) flash('Erst den Fake!', '', 0.6); else throwBall(drag.fx, drag.fy); }
   drag = null;
 });
@@ -2145,7 +2165,7 @@ $('audible').addEventListener('click', audible);
 $('timeout').addEventListener('click', callTimeout);
 $('spike').addEventListener('click', spike);
 $('slide').addEventListener('click', doSlide);
-addEventListener('keydown', e => { if (state === 'run' && (e.code === 'KeyF' || e.code === 'Space')) { e.preventDefault(); doSlide(); } if (state === 'pre' && e.code === 'KeyG') spike(); });
+addEventListener('keydown', e => { if (state === 'run' && (e.code === 'KeyF' || e.code === 'Space')) { e.preventDefault(); doSlide(); } if (state === 'run' && e.code === 'KeyJ') { e.preventDefault(); doLeap(); } if (state === 'pre' && e.code === 'KeyG') spike(); });
 $('snapPA').addEventListener('click', () => snap('pa'));
 $('patKick').addEventListener('click', () => choosePat(false));
 $('pat2').addEventListener('click', () => choosePat(true));
@@ -2868,7 +2888,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='2.5.3',N=['Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='2.5.4',N=['Neu: Sprung nach vorn – beim Laufen schnell nach vorn wischen (oder Taste J)', 'Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:min(92vw,520px);background:#1d2622;color:#fff;padding:12px 16px;border-radius:14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer';t.innerHTML='<b style="color:#ffd23f">Neue Version '+V+' installiert!</b><br>'+N.map(x=>'• '+x).join('<br>')+'<br><small style="opacity:.7">Tippen zum Schließen</small>';t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),12000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
