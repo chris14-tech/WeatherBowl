@@ -56,7 +56,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 @media(max-width:600px){.snap{gap:5px;bottom:10px;left:8px;right:8px;transform:none;max-width:none}.snap button{flex:1 1 0;min-width:0;padding:6px 2px;font-size:17px;min-height:54px;border-radius:14px}.snap .lg{display:none}.snap .sm{display:inline}}
 .snap button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .fourth{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(14,23,38,.88);color:#fff;padding:6px 8px 6px 14px;border-radius:999px;white-space:nowrap;font-size:14px}
-.fourth[hidden]{display:none}
+.fourth[hidden],.fourth button[hidden]{display:none}
 .fourth button{font:700 15px Oswald,sans-serif;border:0;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;background:#4da3ff;color:#06182e}
 .fourth button:disabled{opacity:.45;cursor:default}
 @media(max-width:600px){.fourth{bottom:62px;font-size:12px;padding:5px 6px 5px 10px}.fourth button{padding:7px 10px;font-size:14px}}
@@ -239,7 +239,7 @@ h1,.sub,.help,.appver{display:none!important}
     <button class="rpl" id="replayBtn" type="button" hidden title="Wiederholung ansehen" aria-label="Wiederholung ansehen">↺</button>
     <button class="rplStop" id="rplStop" type="button" hidden>✕ Wiederholung beenden</button>
     <div class="joy" id="joy" aria-label="QB bewegen"><span>QB bewegen</span><i id="knob"></i></div>
-    <div class="fourth" id="fourth" hidden><span>4th Down – riskieren oder:</span><button type="button" id="punt">PUNT</button><button type="button" id="fg">FIELD GOAL</button></div>
+    <div class="fourth" id="fourth" hidden><span id="fourthLbl">4th Down – riskieren oder:</span><button type="button" id="punt">PUNT</button><button type="button" id="fg">FIELD GOAL</button></div>
     <div class="snap" id="snap" hidden><button type="button" id="snapPass">PASS</button><button type="button" id="snapPA"><span class="lg">PLAY-ACTION</span><span class="sm">PA</span></button><button type="button" id="snapOutL" title="RB-Lauf außen links">◀ RB<span class="lg"> AUSSEN</span></button><button type="button" id="snapRun" title="RB-Lauf durch die Mitte">RB<span class="lg"> MITTE</span></button><button type="button" id="snapOutR" title="RB-Lauf außen rechts">RB<span class="lg"> AUSSEN</span> ▶</button><button type="button" id="knee" hidden>KNIE</button></div>
     <div class="overlay" id="intro">
       <div class="card">
@@ -285,7 +285,7 @@ h1,.sub,.help,.appver{display:none!important}
         <table class="ctl">
           <tr><th></th><th>PC</th><th>Handy</th></tr>
           <tr><td>Spielzug wählen</td><td>Leertaste = Pass · ↑ = RB Mitte · ← / → = RB außen</td><td>Buttons unten (RB = Lauf mit dem Running Back)</td></tr>
-          <tr><td>4th Down</td><td>U = Punt · F = Field Goal</td><td>Buttons über der Auswahl</td></tr>
+          <tr><td>4th Down (FG auch in den letzten 2 Min. Q2/Q4)</td><td>U = Punt · F = Field Goal</td><td>Buttons über der Auswahl</td></tr>
           <tr><td>Play-Action</td><td>Taste X</td><td>Button PLAY-ACTION</td></tr>
           <tr><td>Field Goal / Extra Point</td><td colspan="2">Wie eine Steinschleuder: nach unten ziehen = Kraft · Maus/Finger nach rechts = Schuss nach links (und umgekehrt) · loslassen = Schuss</td></tr>
           <tr><td>Timeout (3 pro Halbzeit)</td><td>Taste T</td><td>Button oben rechts</td></tr>
@@ -805,6 +805,7 @@ function audible() {
 }
 const fgDist = () => 100 - S.spot + 17;
 const canKneel = () => (S.q === 2 || S.q === 4) && S.clock <= 120;
+const canFG = () => S.down === 4 || canKneel();
 // Victory Formation: QB kniet ab, -1 Yard, die Uhr läuft ca. 40 Sekunden weiter
 function doKnee() {
   if (state !== 'pre' || !canKneel()) return;
@@ -815,7 +816,10 @@ function doKnee() {
 function showFourth() {
   if (S.conv) { $('fourth').hidden = true; $('knee').hidden = true; return; }
   $('knee').hidden = !canKneel();
-  const on = S.down === 4; $('fourth').hidden = !on; if (!on) return;
+  const on = canFG(); $('fourth').hidden = !on; if (!on) return;
+  // Punt nur beim 4th Down; in den letzten 2 Min. von Q2/Q4 ist das Field Goal bei jedem Down möglich
+  $('punt').hidden = S.down !== 4;
+  $('fourthLbl').textContent = S.down === 4 ? '4th Down – riskieren oder:' : 'Letzte 2 Min.:';
   const d = fgDist(), b = $('fg'); b.disabled = d > FG_MAX; b.textContent = d > FG_MAX ? 'FG zu weit' : `FIELD GOAL ${d} Yd`;
 }
 // Punt: Ball weit in die Hälfte des Gegners – er startet schlechter und punktet seltener
@@ -828,7 +832,7 @@ function doPunt() {
   endKick('Punt', sub);
 }
 function doFG() {
-  if (state !== 'pre' || S.down !== 4 || fgDist() > FG_MAX) return;
+  if (state !== 'pre' || !canFG() || fgDist() > FG_MAX) return;
   setupKick('fg');
 }
 let pa = false;
@@ -2864,7 +2868,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='2.5.2',N=['Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='2.5.3',N=['Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:min(92vw,520px);background:#1d2622;color:#fff;padding:12px 16px;border-radius:14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer';t.innerHTML='<b style="color:#ffd23f">Neue Version '+V+' installiert!</b><br>'+N.map(x=>'• '+x).join('<br>')+'<br><small style="opacity:.7">Tippen zum Schließen</small>';t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),12000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
