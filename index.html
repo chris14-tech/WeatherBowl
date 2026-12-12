@@ -316,7 +316,7 @@ h1,.sub,.help,.appver{display:none!important}
           <tr><td>Timeout (3 pro Halbzeit)</td><td>Taste T</td><td>Button oben rechts</td></tr>
           <tr><td>Knien (letzte 2 Min. Q2/Q4)</td><td>Taste K</td><td>Button KNIE</td></tr>
           <tr><td>Spike (letzte 2 Min.)</td><td>Taste G</td><td>Button oben rechts</td></tr>
-          <tr><td>Hechtsprung nach vorn (+1 Yard, dann ist der Spielzug zu Ende)</td><td>Taste J beim Laufen</td><td>Schnell nach vorn wischen</td></tr>
+          <tr><td>Hechtsprung nach vorn (+3 Yards im freien Raum, gegen einen Verteidiger direkt davor nur 1 oder 0 Yards – dann ist der Spielzug zu Ende)</td><td>Taste J beim Laufen</td><td>Schnell nach vorn wischen</td></tr>
           <tr><td>Slide (freiwillig zu Boden)</td><td>Taste F oder Leertaste beim Laufen</td><td>Runder Button SLIDE rechts unten</td></tr>
           <tr><td>Spielzug ändern (2x)</td><td>Taste C</td><td>Button oben rechts</td></tr>
           <tr><td>Werfen</td><td colspan="2">Nach hinten ziehen, loslassen – je weiter, desto weiter der Wurf</td></tr>
@@ -1103,18 +1103,21 @@ function spike() {
   S.clock = Math.min(S.qlen || 900, S.clock + back); S.lastRun = 0; S.att++; S.down++;
   flash('SPIKE', `Ball auf den Boden – Uhr gestoppt (+${mmss(back)}) · jetzt ${S.down}. Down`, 1.4); hud(); updAudible(); unlockAch('spike');
 }
-// Hechtsprung nach vorn (schnell nach vorn wischen oder Taste J): 1 Yard durch die Luft,
-// in der Luft kann er nicht getackelt werden. Er landet auf dem Feld – der Spielzug ist zu Ende.
+// Hechtsprung nach vorn (schnell nach vorn wischen oder Taste J): im freien Raum 3 Yards durch die Luft,
+// steht ein Verteidiger direkt davor, nur 1 oder 0 Yards. Er landet auf dem Feld – der Spielzug ist zu Ende.
 function doLeap() {
   const c = ball.holder;
   if (state !== 'run' || !c || c.team !== 'o' || c.leap) return;
-  c.leap = { t0: t, dur: 0.3, dist: 1, x0: c.x, y0: c.y, dx: c.pdir ? Math.max(-0.4, Math.min(0.4, c.pdir.x)) : 0 };
+  const dx = c.pdir ? Math.max(-0.4, Math.min(0.4, c.pdir.x)) : 0;
+  const blk = defense().filter(d => d.y > c.y - 0.3 && d.y - c.y < 3.2 && Math.abs(d.x - (c.x + dx * 1.5)) < 1.8);
+  const dist = !blk.length ? 3 : blk.some(d => d.y - c.y < 1.6) ? (Math.random() < 0.5 ? 0 : 1) : 1;
+  c.leap = { t0: t, dur: 0.25 + dist * 0.07, dist, x0: c.x, y0: c.y, dx };
   c.trail = [];
 }
 function leapStep(c) {
   const L = c.leap, k = (t - L.t0) / L.dur;
-  if (k >= 1) { c.y = L.y0 + L.dist; c.x = L.x0 + L.dx * L.dist; c.h = 0; c.leap = null; c.dove = true; return false; }
-  c.y = L.y0 + L.dist * k; c.x = L.x0 + L.dx * L.dist * k; c.h = Math.sin(k * Math.PI) * 1;
+  if (k >= 1) { c.y = L.y0 + L.dist; c.x = L.x0 + L.dx * L.dist; c.h = 0; c.diveYd = L.dist; c.leap = null; c.dove = true; return false; }
+  c.y = L.y0 + L.dist * k; c.x = L.x0 + L.dx * L.dist * k; c.h = Math.sin(k * Math.PI) * (L.dist ? 1 : 0.4);
   return true;
 }
 // Slide: Ballträger geht freiwillig zu Boden – kein Fumble-Risiko, Spielzug endet hier
@@ -1567,7 +1570,7 @@ function step(dt) {
     ball.x = c.x; ball.y = c.y;
     if (c.y >= 100) return endPlay('td');
     if (c.x < 0.3 || c.x > FW - 0.3) { S.oob = true; return endPlay('tackle', 'Out of Bounds'); }
-    if (c.dove) { c.dove = false; return endPlay('tackle', 'Hechtsprung nach vorn – +1 Yard'); }
+    if (c.dove) { c.dove = false; return endPlay('tackle', c.diveYd >= 3 ? 'Hechtsprung nach vorn – +3 Yards' : c.diveYd === 1 ? 'Hechtsprung in den Verteidiger – nur +1 Yard' : 'Hechtsprung gestoppt – kein Raumgewinn'); }
     if (!inAir && t > immune && defense().some(d => dist(d, c) < 1.75)) {
       if (Math.random() < (c.gold ? 0.3 : 0.22)) { immune = t + 0.6; flash('Tackle gebrochen!', '', 0.8); }
       else if (c.role !== 'QB' && Math.random() < (c.gold ? 0.03 : 0.06) * lv().fum * wx().fum * (c.ovr ? 1.3 - c.ovr / 200 : 1)) return startLoose(c);
@@ -3229,7 +3232,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='3.0.0',N=['NFL-Kader mit 53 Spielern und allen Positionen (O-Line, Kicker, Punter, Long Snapper)', 'Salary Cap (301,2 Mio. $), Gehälter mit Marktwert und Ø-Gehalt je Position, Vertragslaufzeiten', 'Offseason: Verträge verlängern → Free Agency → Draft mit 7 Runden → Kader auf 53 reduzieren', 'Head Coach mit 1–5 Sternen: schnellere Spielerentwicklung, aber teuer und kann abgeworben werden', 'Läufe realistischer: weniger lange TD-Läufe, TE etwas langsamer', 'Verletzungen: Starter fallen ein paar Wochen aus – die Bank springt ein', 'Free Agency nach dem Draft: erfahrene Spieler mit 12 Mio. $ Budget verpflichten', 'Auszeichnungen am Saisonende: MVP, Rookie und Defense-Spieler des Jahres', 'Kader: Aufstellung selbst wählen (Tauschen) oder per Klick automatisch – bleibt von Woche zu Woche', 'Draft: sieh, welche Talente die anderen Teams vor dir gepickt haben', 'Statistik: Tackles, Sacks und INTs für deine Defense-Spieler', 'Neuer Draft: Potenzial-Sterne (auch halbe), Filter nach Position, Sortierung nach Wert mit Top-Talenten', 'Defense-Spieler im Kader (DL, LB, CB, S) – ihre Stärke wirkt im Spiel', 'Picks tauschen oder aufheben statt passen · Ersatzbank für junge Talente', 'Hechtsprung: nach vorn wischen – 1 Yard nach vorn auf den Boden, Spielzug zu Ende', 'Hinweis auf neue Version erscheint nur noch im Menü, nicht während des Spiels', 'Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='3.0.1',N=['Hechtsprung: 3 Yards im freien Raum, gegen einen Verteidiger direkt davor nur 1 oder 0 Yards', 'NFL-Kader mit 53 Spielern und allen Positionen (O-Line, Kicker, Punter, Long Snapper)', 'Salary Cap (301,2 Mio. $), Gehälter mit Marktwert und Ø-Gehalt je Position, Vertragslaufzeiten', 'Offseason: Verträge verlängern → Free Agency → Draft mit 7 Runden → Kader auf 53 reduzieren', 'Head Coach mit 1–5 Sternen: schnellere Spielerentwicklung, aber teuer und kann abgeworben werden', 'Läufe realistischer: weniger lange TD-Läufe, TE etwas langsamer', 'Verletzungen: Starter fallen ein paar Wochen aus – die Bank springt ein', 'Free Agency nach dem Draft: erfahrene Spieler mit 12 Mio. $ Budget verpflichten', 'Auszeichnungen am Saisonende: MVP, Rookie und Defense-Spieler des Jahres', 'Kader: Aufstellung selbst wählen (Tauschen) oder per Klick automatisch – bleibt von Woche zu Woche', 'Draft: sieh, welche Talente die anderen Teams vor dir gepickt haben', 'Statistik: Tackles, Sacks und INTs für deine Defense-Spieler', 'Neuer Draft: Potenzial-Sterne (auch halbe), Filter nach Position, Sortierung nach Wert mit Top-Talenten', 'Defense-Spieler im Kader (DL, LB, CB, S) – ihre Stärke wirkt im Spiel', 'Picks tauschen oder aufheben statt passen · Ersatzbank für junge Talente', 'Hechtsprung: nach vorn wischen – 1 Yard nach vorn auf den Boden, Spielzug zu Ende', 'Hinweis auf neue Version erscheint nur noch im Menü, nicht während des Spiels', 'Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:min(92vw,520px);background:#1d2622;color:#fff;padding:12px 16px;border-radius:14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer';t.innerHTML='<b style="color:#ffd23f">Neue Version '+V+' installiert!</b><br>'+N.map(x=>'• '+x).join('<br>')+'<br><small style="opacity:.7">Tippen zum Schließen</small>';t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),12000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
