@@ -78,9 +78,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .sr{display:inline-flex;gap:1px;white-space:nowrap;vertical-align:middle;line-height:1}.sr .st{position:relative;display:inline-block;color:transparent;font-size:15px}.sr .st i{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;font-style:normal}.sr .st i.p{color:#e0a91b;opacity:.32}.sr .st i.c{color:#e0a91b}
 .dhead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin:4px 0 6px}.dpicks{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}.dpicks span{font:600 12px Inter,sans-serif;padding:3px 8px;border-radius:999px;border:1.5px solid rgba(127,127,127,.4)}.dpicks span.cur{background:#ffd23f;border-color:#ffd23f;color:#1a1400}.dpicks span.done{opacity:.45;text-decoration:line-through}
 .dbrd{margin:0 0 8px;border-radius:12px;background:rgba(127,127,127,.1);padding:7px 10px}.dbrd summary{cursor:pointer;font:600 13.5px Inter,sans-serif}.dbl{max-height:220px;overflow-y:auto;margin-top:6px;display:flex;flex-direction:column;gap:3px}.dbl div{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:1px 7px;align-items:center;font-size:13px;padding:4px 0;border-top:1px solid rgba(127,127,127,.2)}.dbl i{font-style:normal;opacity:.7;white-space:nowrap}.dbl b{overflow-wrap:anywhere}.dbl em{grid-column:2/-1;font-style:normal;font-size:12px;opacity:.75}.dbl .pb{margin:0}
+.kinj{font:700 10.5px Inter,sans-serif;padding:1px 5px;border-radius:6px;background:rgba(217,83,79,.18);white-space:nowrap}
+.awd{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:4px 0 8px}.awd div{padding:8px 10px;border-radius:12px;background:rgba(255,210,63,.14);display:flex;flex-direction:column;gap:2px}.awd small{opacity:.8;font-size:12px}
+.fabud{font:600 15px Inter,sans-serif;margin:2px 0 4px}.fabud span{display:block;height:8px;border-radius:9px;background:rgba(127,127,127,.25);margin-top:4px;position:relative;overflow:hidden}.fabud span::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--w);background:#2fae5b;border-radius:9px}.facost{font-weight:700;color:#2fae5b}.drow:disabled{opacity:.45;cursor:default}.drow.top:disabled{opacity:1}
 .kline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:4px 0}.kline span small{display:block;opacity:.75;font-size:12.5px}.kbt{font:600 14px Inter,sans-serif;border-radius:999px;padding:0;width:34px;height:34px;min-height:34px;background:transparent;color:inherit;cursor:pointer}.kbt.sw{background:#2fae5b;color:#fff}.kbt.on{background:#ffd23f;color:#1a1400}.crs tr.ksel td{background:rgba(255,210,63,.22)}.crs tr.kok td{background:rgba(47,174,91,.1)}.kup{font:700 10.5px Inter,sans-serif;padding:1px 5px;border-radius:6px;background:#2fae5b;color:#fff;vertical-align:1px}
 .dfil{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}.dfil .tbtn{min-height:32px;padding:3px 10px;font-size:13px}
-.dlist{display:flex;flex-direction:column;gap:6px}.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-align:left;padding:9px 11px;border-radius:12px;border:2px solid rgba(127,127,127,.3);background:transparent;color:inherit;font:14px Inter,sans-serif;cursor:pointer;width:100%}.drow:hover{border-color:#ffd23f}.drow.top{background:rgba(255,210,63,.2);box-shadow:inset 5px 0 0 #e0a91b}
+.dlist{display:flex;flex-direction:column;gap:6px}.drow{display:grid;grid-template-columns:minmax(min-content,1fr) auto;gap:4px 10px;align-items:center;text-align:left;padding:9px 11px;border-radius:12px;border:2px solid rgba(127,127,127,.3);background:transparent;color:inherit;font:14px Inter,sans-serif;cursor:pointer;width:100%}.drow:hover{border-color:#ffd23f}.drow.top{background:rgba(255,210,63,.2);box-shadow:inset 5px 0 0 #e0a91b}
 .drow .dn{min-width:0;overflow-wrap:anywhere}.drow .dn small{white-space:nowrap}.drow .dv{display:flex;gap:10px;justify-content:flex-end;white-space:nowrap}.drow .dv b.hi{color:#e0a91b;font-size:16px}.drow .dc{font-size:12.5px;opacity:.8;text-align:right}.drow .dc .up{color:#2fae5b;font-weight:700}.drow .dc .dn2{color:#d9534f;font-weight:700}.drow .dc .eq{font-weight:700}
 .pb{display:inline-block;font:700 11px Inter,sans-serif;padding:1px 6px;border-radius:6px;background:rgba(80,140,230,.22);margin-left:4px;vertical-align:1px}.pb.d{background:rgba(220,90,70,.22)}.ttag{display:inline-block;font:700 10.5px Inter,sans-serif;padding:1px 6px;border-radius:6px;background:#e0a91b;color:#1a1400;margin-left:4px;vertical-align:1px}
 .dpass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.dpass button{text-align:left;padding:9px 11px;border-radius:12px;border:2px dashed rgba(127,127,127,.45);background:transparent;color:inherit;font:600 14px Inter,sans-serif;cursor:pointer}.dpass button small{display:block;font-weight:400;opacity:.8;margin-top:2px}.dpass button:disabled{opacity:.4;cursor:default}
@@ -2497,10 +2500,25 @@ function lineFix() {
   CAR.bench.sort((x, y) => (y.ovr + y.pot) - (x.ovr + x.pot)); const cut = CAR.bench.slice(7); CAR.bench = CAR.bench.slice(0, 7); return cut;
 }
 const lineup = () => CAR.manual ? lineFix() : assignStarters();
+// Verletzungen: nach jedem eigenen Spiel kann ein Starter ein paar Wochen ausfallen – dann ist die Bank gefragt
+const squadAll = () => POS.map(p => CAR.roster[p]).concat(CAR.bench || []);
+const isStarter = x => POS.some(p => CAR.roster[p] === x);
+function injTick(played) {
+  const notes = [];
+  squadAll().forEach(x => { if (!x.inj) return; x.inj--; if (!x.inj) { delete x.inj; notes.push(`${x.n} (${baseP(x.pos)}) ist wieder fit${CAR.manual && !isStarter(x) ? ' – im Kader einwechseln' : ''}`); } });
+  if (played) for (const sl of POS) { const x = CAR.roster[sl]; if (x.inj || Math.random() > 0.025) continue; x.inj = Math.random() < 0.12 ? ri(5, 8) : ri(1, 4); notes.push(`🩹 Verletzung: ${x.n} (${baseP(sl)}) fällt ${x.inj} ${x.inj === 1 ? 'Woche' : 'Wochen'} aus`); }
+  // Für jede Position genug gesunde Spieler – sonst eine Notverpflichtung auf die Bank
+  for (const b of ['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'CB', 'S']) { const need = b === 'WR' ? 2 : 1;
+    while (squadAll().filter(x => baseP(x.pos) === b && !x.inj).length < need) { const p = genPlayer(b, ri(27, 31), 52, 60); p.pot = p.ovr; CAR.bench.push(p); notes.push(`Notverpflichtung: ${p.n} (${b}, ${p.ovr})`); } }
+  if (!CAR.manual) { const before = POS.map(p => CAR.roster[p].id).join(); assignStarters(); POS.forEach(p => { if (!before.split(',').includes(String(CAR.roster[p].id))) notes.push(`${CAR.roster[p].n} spielt jetzt als ${baseP(p)}`); }); }
+  else for (const sl of POS) { const x = CAR.roster[sl]; if (!x.inj) continue; const b = baseP(sl), g = CAR.bench.filter(y => y.pos === b && !y.inj).sort((p, q) => q.ovr - p.ovr)[0];
+    if (g) { lineSwap(x.id, g.id); notes.push(`${g.n} ersetzt ${x.n} als ${b}`); } }
+  if (notes.length) { CAR.log.unshift(`Saison ${CAR.season}: ${notes.join(' · ')}`); CAR.log = CAR.log.slice(0, 12); }
+}
 function lineSwap(a, b) {
   const loc = id => { const sl = POS.find(p => CAR.roster[p].id === id); return sl ? { sl } : { bi: CAR.bench.findIndex(x => x.id === id) }; };
   const A = loc(a), B = loc(b), get = L => L.sl ? CAR.roster[L.sl] : CAR.bench[L.bi], pa = get(A), pb = get(B);
-  if (!pa || !pb || baseP(pa.pos) !== baseP(pb.pos)) return;
+  if (!pa || !pb || baseP(pa.pos) !== baseP(pb.pos) || (A.sl && pb.inj && !pa.inj) || (B.sl && pa.inj && !pb.inj)) return;
   const put = (L, x) => { if (L.sl) { x.pos = L.sl; CAR.roster[L.sl] = x; } else { x.pos = baseP(x.pos); CAR.bench[L.bi] = x; } };
   put(A, pb); put(B, pa); CAR.manual = true;
 }
@@ -2508,7 +2526,7 @@ function lineSwap(a, b) {
 function assignStarters() {
   const all = POS.map(p => CAR.roster[p]).concat(CAR.bench), out = [];
   for (const b of ['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'CB', 'S']) {
-    const g = all.filter(x => baseP(x.pos) === b).sort((x, y) => y.ovr - x.ovr || y.pot - x.pot), slots = b === 'WR' ? ['WR1', 'WR2'] : [b];
+    const g = all.filter(x => baseP(x.pos) === b).sort((x, y) => (x.inj ? 1 : 0) - (y.inj ? 1 : 0) || y.ovr - x.ovr || y.pot - x.pot), slots = b === 'WR' ? ['WR1', 'WR2'] : [b];
     slots.forEach((sl, k) => { const x = g[k] || genPlayer(sl, ri(24, 28), 58, 66); x.pos = sl; CAR.roster[sl] = x; });
     g.slice(slots.length).forEach(x => { x.pos = b; out.push(x); });
   }
@@ -2590,7 +2608,7 @@ function skipBye() {
   while (CAR.phase === 'reg' && CAR.week < REG_WEEKS && !CAR.weeks[CAR.week].some(g => g.includes(me))) {
     const wk = []; for (const [a, b] of CAR.weeks[CAR.week]) { const [, sa, sb] = simGame(a, b, true); addRes(a, b, sa, sb); wk.push([a, b, sa, sb]); }
     CAR.wres = { week: CAR.week + 1, g: wk, bye: true };
-    CAR.log.unshift(`Saison ${CAR.season} · Woche ${CAR.week + 1}: Bye Week – dein Team hat spielfrei.`); CAR.week++; carSave();
+    CAR.log.unshift(`Saison ${CAR.season} · Woche ${CAR.week + 1}: Bye Week – dein Team hat spielfrei.`); injTick(false); CAR.week++; carSave();
   }
   if (CAR.phase === 'reg' && CAR.week >= REG_WEEKS) startPlayoffs();
 }
@@ -2616,7 +2634,7 @@ function standings() { return CAR.league.slice().sort((x, y) => { const X = CAR.
 function carAfterGame(benched) {
   if (!CAR) return; const me = CAR.team, ng = nextGame(), my = S.score, op = S.opp, win = !benched && my > op, tie = !benched && my === op;
   for (const r of POS) { const pl = CAR.roster[r], x = S.ps[r] || (isDef(r) ? blankPS() : null); if (!pl || !x) continue; const s0 = pl.st[CAR.season] || (pl.st[CAR.season] = blankPS()); for (const k in x) s0[k] += x[k]; s0.g = (s0.g || 0) + 1; }
-  const txt = `${win ? 'Sieg' : tie ? 'Unentschieden' : 'Niederlage'} gegen ${TEAMS[ng.opp][0]} – ${my} : ${op}`; CAR.log.unshift(ng.title + ': ' + txt); CAR.log = CAR.log.slice(0, 12);
+  const txt = `${win ? 'Sieg' : tie ? 'Unentschieden' : 'Niederlage'} gegen ${TEAMS[ng.opp][0]} – ${my} : ${op}`; CAR.log.unshift(ng.title + ': ' + txt); CAR.log = CAR.log.slice(0, 12); injTick(true);
   if (CAR.phase === 'reg') {
     const wk = [];
     { let sa = my, sb = op; if (benched) { sa = Math.min(my, Math.max(0, op - 1)); sb = Math.max(op, sa + 1); } addRes(me, ng.opp, sa, sb); wk.push(ng.home ? [me, ng.opp, sa, sb] : [ng.opp, me, sb, sa]); }
@@ -2669,7 +2687,8 @@ function seasonEnd(champ) {
   CAR.place = CAR.place || standings().indexOf(me) + 1;
   CAR.hist.push({ s: CAR.season, w: T0.w, l: T0.l, t: T0.t, place: CAR.place, placeTxt: CAR.placeTxt, champ: TEAMS[champ][0], mine }); CAR.placeTxt = '';
   CAR.log.unshift(mine ? `Saison ${CAR.season}: WEATHER-BOWL-SIEGER! 🏆` : `Saison ${CAR.season}: Meister wurde ${TEAMS[champ][0]}.`);
-  const notes = [], squad = POS.map(p => CAR.roster[p]).concat(CAR.bench || []);
+  seasonAwards();
+  const notes = [], squad = POS.map(p => CAR.roster[p]).concat(CAR.bench || []); squad.forEach(x => { delete x.inj; });
   for (const pl of squad) { pl.age++; const old = pl.ovr, p = pl.pos;
     if (pl.age <= 26) pl.ovr = Math.min(pl.pot, pl.ovr + ri(1, 4) + Math.round((pl.pot - pl.ovr) * 0.15)); else if (pl.age <= 30) pl.ovr = Math.min(99, Math.max(40, pl.ovr + ri(-1, 2))); else pl.ovr = Math.max(40, pl.ovr - ri(1, 4));
     if (pl.ovr !== old) notes.push(`${pl.n} (${baseP(p)}): ${old} → ${pl.ovr}`);
@@ -2683,6 +2702,19 @@ function seasonEnd(champ) {
   const picks = [1, 2, 3].map(r => ({ r, no, src: '' })).concat((CAR.futPicks || []).map(x => ({ r: x.r, no, src: x.src }))).sort((a, b) => a.r - b.r || a.no - b.no); CAR.futPicks = [];
   CAR.devNotes = notes; CAR.phase = 'draft'; CAR.draft = { picks, i: 0, order, board: [], gi: 0, tr: {} }; draftSetup(); CAR.place = 0;
 }
+// Auszeichnungen deines Teams am Saisonende: MVP, bester Rookie, bester Defense-Spieler
+const offSc = c => (c.pyd || 0) * 0.04 + (c.ptd || 0) * 4 - (c.int || 0) * 2 + ((c.ry || 0) + (c.recy || 0)) * 0.1 + ((c.rtd || 0) + (c.rectd || 0)) * 6;
+const defSc = c => (c.tk || 0) + (c.sk || 0) * 3 + (c.dint || 0) * 4;
+const awLine = (c, def) => def ? `${c.tk || 0} Tackles · ${c.sk || 0} Sacks · ${c.dint || 0} INT` : c.att ? `${c.comp}/${c.att} Pässe · ${c.pyd} Yds · ${c.ptd} TD` : `${(c.ry || 0) + (c.recy || 0)} Yds · ${(c.rtd || 0) + (c.rectd || 0)} TD`;
+function seasonAwards() {
+  const sea = CAR.season, L = squadAll().map(x => ({ x, c: x.st[sea] || blankPS() }));
+  const best = (f, ok = () => true) => { const b = L.filter(o => ok(o.x) && f(o) > 0).sort((p, q) => f(q) - f(p))[0]; return b ? { n: b.x.n, pos: baseP(b.x.pos), t: awLine(b.c, isDef(b.x.pos)) } : null; };
+  const a = { s: sea, mvp: best(o => isDef(o.x.pos) ? 0 : offSc(o.c)), dpoy: best(o => isDef(o.x.pos) ? defSc(o.c) : 0), roy: best(o => isDef(o.x.pos) ? defSc(o.c) : offSc(o.c), x => x.rk === sea) };
+  CAR.awards = (CAR.awards || []).concat([a]);
+  const parts = [['MVP', a.mvp], ['Rookie des Jahres', a.roy], ['Defense-Spieler des Jahres', a.dpoy]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v.n} (${v.pos})`);
+  if (parts.length) CAR.log.unshift(`🏅 Saison ${sea}: ${parts.join(' · ')}`);
+}
+const awHtml = (a, esc) => `<div class="awd">${[['🏅 MVP', a.mvp], ['🌱 Rookie des Jahres', a.roy], ['🛡️ Defense-Spieler', a.dpoy]].map(([k, v]) => `<div><small>${k}</small>${v ? `<b>${esc(v.n)} <span class="pb${['DL', 'LB', 'CB', 'S'].includes(v.pos) ? ' d' : ''}">${v.pos}</span></b><small>${esc(v.t)}</small>` : `<b>–</b><small>${k.includes('Rookie') ? 'kein Rookie mit Einsätzen' : 'keine Werte'}</small>`}</div>`).join('')}</div>`;
 // Talente für den aktuellen Pick: frühe Picks und frühe Runden bekommen den stärkeren Talente-Pool
 function genPros(r, no) {
   const hi = Math.round(79 - (r - 1) * 5 - (no - 1) / 31 * 7), a = [];
@@ -2702,10 +2734,30 @@ function draftSetup() {
   const nn = Math.min(32, pk.no + ri(5, 9)); d.offer = pk.no <= 26 ? { no: nn, r3: pk.r < 3 } : null;
 }
 const draftTop = () => { const c = $('carC').closest('.card'); if (c) c.scrollTop = 0; };
-function draftNext() { const d = CAR.draft; d.i++; if (d.i >= d.picks.length) { CAR.draft = null; CAR.season++; if (CAR.season > 10) CAR.phase = 'done'; else newSeason(); } else draftSetup(); carSave(); openCareer(); draftTop(); }
+function draftNext() { const d = CAR.draft; d.i++; if (d.i >= d.picks.length) { CAR.draft = null; if (CAR.season >= 10) { CAR.season++; CAR.phase = 'done'; } else { CAR.phase = 'fa'; CAR.fa = { budget: 12, pool: genFA() }; } } else draftSetup(); carSave(); openCareer(); draftTop(); }
+// Free Agency: erfahrene Spieler (27–32 Jahre) für ein Budget von 12 Mio. $ pro Offseason – sie wachsen nicht mehr
+function genFA() { const a = []; ['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'CB', 'S', pick(POS_D), pick(['RB', 'WR', 'TE']), pick(['WR', 'CB', 'DL'])].forEach(pos => {
+  const p = genPlayer(pos, ri(27, 32), 66, 86); p.pot = p.ovr; p.cost = Math.max(1, Math.round((p.ovr - 62) / 3 - (p.age - 28) * 0.6)); a.push(p); }); return a.sort((x, y) => y.ovr - x.ovr); }
+function faSign(k) { const F = CAR.fa, p = F.pool[k]; if (!p || p.signed || p.cost > F.budget) return; F.budget -= p.cost; p.signed = true;
+  const q = { ...p }; delete q.cost; delete q.signed; CAR.bench.push(q); const cut = lineup(), st = isStarter(q);
+  CAR.log.unshift(`Free Agency: ${q.n} (${q.pos}, ${q.ovr}, ${q.age} J.) für ${p.cost} Mio. $ – ${st ? 'spielt sofort' : 'auf der Bank'}.${cut.length ? ' Entlassen: ' + cut.map(x => x.n).join(', ') + '.' : ''}`); carSave(); openCareer(); }
+function faDone() { CAR.fa = null; CAR.season++; newSeason(); carSave(); openCareer(); draftTop(); }
+function faHtml(esc) {
+  const F = CAR.fa, R = CAR.roster, cmpTo = p => p.pos === 'WR' ? (R.WR1.ovr <= R.WR2.ovr ? R.WR1 : R.WR2) : R[p.pos];
+  const list = F.pool.map((p, k) => ({ p, k })).filter(({ p }) => draftFil === 'all' || (draftFil === 'off' ? !isDef(p.pos) : draftFil === 'def' ? isDef(p.pos) : p.pos === draftFil));
+  return `<div class="dhead"><h3 class="hofh" style="margin:0">Free Agency vor Saison ${CAR.season + 1}</h3></div>
+    <div class="fabud">Budget: <b>${F.budget} Mio. $</b> von 12 <span style="--w:${F.budget / 12 * 100}%"></span></div>
+    <p class="pbhow">Erfahrene Spieler verstärken dich sofort, entwickeln sich aber nicht mehr und lassen ab 31 nach. Unverbrauchtes Budget verfällt.</p>
+    <div class="dfil">${DFIL.map(([k, l]) => `<button type="button" class="tbtn${draftFil === k ? ' on' : ''}" data-dfil="${k}">${l || k}</button>`).join('')}</div>
+    <div class="dlist">${list.map(({ p, k }) => { const c = cmpTo(p), df = p.ovr - c.ovr, no = p.signed || p.cost > F.budget;
+      return `<button type="button" class="drow${p.signed ? ' top' : ''}" data-fa="${k}"${no ? ' disabled' : ''}><span class="dn"><b>${esc(p.n)}</b><span class="pb${isDef(p.pos) ? ' d' : ''}">${p.pos}</span> <small>${p.age} J.</small>${p.signed ? '<span class="ttag">Verpflichtet</span>' : ''}</span>
+        <span class="dv"><span>Stärke <b>${p.ovr}</b></span><span class="facost">${p.cost} Mio.${!p.signed && p.cost > F.budget ? ' · zu teuer' : ''}</span></span>
+        <span>${stars(p)}</span><span class="dc">statt ${esc(c.n)} (${c.ovr}) <span class="${df > 0 ? 'up' : df < 0 ? 'dn2' : 'eq'}">${df > 0 ? '+' + df : df < 0 ? df : '±0'}</span></span></button>`; }).join('') || '<p class="pbhow">Kein Spieler auf dieser Position.</p>'}</div>
+    <button type="button" class="btn kick" data-fadone="1" style="width:100%;margin-top:10px">Fertig – Saison ${CAR.season + 1} starten</button>`;
+}
 function draftPick(k) {
   const d = CAR.draft, pk = d.picks[d.i], p = d.pros[k]; if (!p) return; const b = p.pos;
-  CAR.bench.push(p); const cut = lineup(), st = POS.some(q => CAR.roster[q] === p);
+  p.rk = CAR.season + 1; CAR.bench.push(p); const cut = lineup(), st = POS.some(q => CAR.roster[q] === p);
   CAR.log.unshift(`Draft R${pk.r} Nr. ${pk.no}: ${p.n} (${b}, ${p.ovr}/${p.pot}) – ${st ? 'spielt sofort' : CAR.manual ? 'kommt auf die Bank (im Kader einwechseln)' : 'kommt auf die Bank und entwickelt sich'}.${cut.length ? ' Entlassen: ' + cut.map(x => x.n).join(', ') + '.' : ''}`);
   draftNext();
 }
@@ -2732,6 +2784,7 @@ function draftHtml(esc) {
   const pTxt = x => `R${x.r} · Nr. ${x.no}${x.src ? ' (' + x.src + ')' : ''}`;
   return `<div class="dhead"><h3 class="hofh" style="margin:0">Draft · Runde ${pk.r} · dein Pick: Nr. ${pk.no}</h3><small>Saison ${CAR.season} vorbei</small></div>
     <div class="dpicks">${d.picks.map((x, k) => `<span class="${k === d.i ? 'cur' : k < d.i ? 'done' : ''}">${pTxt(x)}</span>`).join('')}</div>
+    ${d.i === 0 && CAR.awards && CAR.awards.length && CAR.awards[CAR.awards.length - 1].s === CAR.season ? `<h3 class="hofh">Auszeichnungen Saison ${CAR.season}</h3>${awHtml(CAR.awards[CAR.awards.length - 1], esc)}` : ''}
     ${d.i === 0 && CAR.devNotes && CAR.devNotes.length ? `<p class="pbhow">Entwicklung: ${CAR.devNotes.map(esc).join(' · ')}</p>` : ''}
     ${d.board && d.board.length ? `<details class="dbrd"><summary>📋 Vor dir gepickt: ${d.board.length} Spieler · zuletzt ${esc(d.board[d.board.length - 1].n)} (${d.board[d.board.length - 1].pos}) zu ${esc(TEAMS[d.board[d.board.length - 1].t][0])}</summary><div class="dbl">${d.board.slice().reverse().map(x => `<div><i>R${x.r}·${x.no}</i><b>${esc(x.n)}</b><span class="pb${isDef(x.pos) ? ' d' : ''}">${x.pos}</span><small>${x.ovr}/${x.pot}</small><em>${esc(TEAMS[x.t][0])}</em></div>`).join('')}</div></details>` : ''}
     <div class="dfil">${DFIL.map(([k, l]) => `<button type="button" class="tbtn${draftFil === k ? ' on' : ''}" data-dfil="${k}">${l || k}</button>`).join('')}</div>
@@ -2769,19 +2822,22 @@ function openCareer() {
   let body = '';
   if (CAR.phase === 'draft' && carTab === 'hub') {
     body = draftHtml(esc);
+  } else if (CAR.phase === 'fa' && carTab === 'hub') {
+    body = faHtml(esc);
   } else if (CAR.phase === 'done' && carTab === 'hub') {
     body = `<h3 class="hofh">Karriere beendet!</h3><p>10 Saisons mit ${esc(TEAMS[me][0])}: <b>${CAR.titles}× Weather-Bowl-Sieger</b>.</p>${histTable()}<button type="button" class="btn kick" data-carnew="1">Neue Karriere</button>`;
   } else if (carTab === 'hub') {
     const ng = nextGame(), st = ng ? (ng.home ? teamStad(me) : teamStad(ng.opp)) : 'classic';
     body = (ng ? `<div class="cnext">${logoSVG(me)}<div style="flex:1"><small>${esc(ng.title)}</small><br><b>${esc(TEAMS[me][0])} ${ng.home ? 'vs' : '@'} ${esc(TEAMS[ng.opp][0])}</b>${ng.rival ? '<br><span class="rival">🔥 Rivalen-Duell – der Gegner ist besonders motiviert</span>' : ''}<br><small>${STADS[st].name} · Gegnerstärke ${CAR.R[ng.opp]} · dein Team ${teamOvr()} (Off. ${unitOvr(POS_O)} · Def. ${unitOvr(POS_D)})</small></div>${logoSVG(ng.opp)}</div><button class="btn kick" type="button" id="carPlay">Spiel starten</button>` : '')
+      + (() => { const inj = squadAll().filter(x => x.inj); return inj.length ? `<p class="pbhow">🩹 Verletzt: ${inj.map(x => `${esc(x.n)} (${baseP(x.pos)}, noch ${x.inj} Wo.)`).join(' · ')}</p>` : ''; })()
       + `<h3 class="hofh">Tabellen Saison ${CAR.season}</h3>${CAR.phase === 'po' ? `<p class="pbhow">Playoffs: ${PO_TXT[CAR.po.stage]} · Setzliste ${confTag(0)}: ${CAR.po.seeds[0].map((t, k) => (k + 1) + '. ' + esc(TEAMS[t][0])).join(', ')} · ${confTag(1)}: ${CAR.po.seeds[1].map((t, k) => (k + 1) + '. ' + esc(TEAMS[t][0])).join(', ')}</p>` : ''}<div class="divs">${(() => { const md = divOf(me); const order = [md, ...[0, 1, 2, 3, 4, 5, 6, 7].filter(d => d !== md)]; return order.map(d => `<div class="divbox cfb${d >> 2}${d === md ? ' mine' : ''}"><b>${divHtml(d)}</b><table class="ctab"><tr><th>Team</th><th>S</th><th>N</th><th>U</th><th>Pkt.</th></tr>${divTable(d).map((i, k) => { const x = CAR.tbl[i]; return `<tr class="${i === me ? 'me' : ''}"><td>${k === 0 ? '★ ' : ''}${esc(TEAMS[i][0])}</td><td>${x.w}</td><td>${x.l}</td><td>${x.t}</td><td>${x.pf}:${x.pa}</td></tr>`; }).join('')}</table></div>`).join(''); })()}</div>
       <p class="pbhow">★ = Divisionsführer. Playoffs wie in der NFL: je Conference die 4 Divisionssieger und 3 Wildcards (beste übrige Bilanz). Setzplatz 1 hat in der Wild Card Round frei. Die Conference-Sieger spielen den Weather Bowl.</p>
       ${CAR.log.length ? `<h3 class="hofh">Zuletzt</h3><p class="pbhow">${CAR.log.slice(0, 5).map(esc).join('<br>')}</p>` : ''}<p class="pbhow">Titel: ${CAR.titles} · Saison ${Math.min(10, CAR.season)} von 10 · Stufe ${CLV[CAR.lvl] || 'automatisch'}</p>`;
   } else if (carTab === 'roster') {
     const sel = kSel != null ? [...POS.map(p => CAR.roster[p]), ...CAR.bench].find(x => x.id === kSel) : null;
     const weak = b => Math.min(...POS.filter(p => baseP(p) === b).map(p => CAR.roster[p].ovr));
-    const act = x => sel ? (x === sel ? `<button type="button" class="kbt on" data-ksel="">✕</button>` : baseP(x.pos) === baseP(sel.pos) ? `<button type="button" class="kbt sw" data-kswap="${x.id}" aria-label="mit ${esc(x.n)} tauschen">↔</button>` : '') : `<button type="button" class="kbt" data-ksel="${x.id}" aria-label="${esc(x.n)} tauschen">⇄</button>`;
-    const row = (x, bench) => `<tr class="${sel && x === sel ? 'ksel' : sel && baseP(x.pos) === baseP(sel.pos) ? 'kok' : ''}"><td><span class="pb${isDef(x.pos) ? ' d' : ''}">${baseP(x.pos)}</span></td><td>${esc(x.n)}${bench && x.ovr > weak(baseP(x.pos)) ? ' <span class="kup">stärker</span>' : ''}</td><td>${x.age}</td><td><b>${x.ovr}</b></td><td>${x.pot}</td><td>${stars(x)}</td><td>${act(x)}</td></tr>`, th = '<tr><th>Pos</th><th>Name</th><th>Alter</th><th>Stärke</th><th>Pot</th><th>Sterne</th><th></th></tr>';
+    const act = x => sel ? (x === sel ? `<button type="button" class="kbt on" data-ksel="">✕</button>` : baseP(x.pos) === baseP(sel.pos) && !((isStarter(sel) && x.inj && !sel.inj) || (isStarter(x) && sel.inj && !x.inj)) ? `<button type="button" class="kbt sw" data-kswap="${x.id}" aria-label="mit ${esc(x.n)} tauschen">↔</button>` : '') : `<button type="button" class="kbt" data-ksel="${x.id}" aria-label="${esc(x.n)} tauschen">⇄</button>`;
+    const row = (x, bench) => `<tr class="${sel && x === sel ? 'ksel' : sel && baseP(x.pos) === baseP(sel.pos) ? 'kok' : ''}"><td><span class="pb${isDef(x.pos) ? ' d' : ''}">${baseP(x.pos)}</span></td><td>${esc(x.n)}${x.inj ? ` <span class="kinj">🩹 ${x.inj} Wo.</span>` : ''}${bench && !x.inj && x.ovr > weak(baseP(x.pos)) ? ' <span class="kup">stärker</span>' : ''}</td><td>${x.age}</td><td><b>${x.ovr}</b></td><td>${x.pot}</td><td>${stars(x)}</td><td>${act(x)}</td></tr>`, th = '<tr><th>Pos</th><th>Name</th><th>Alter</th><th>Stärke</th><th>Pot</th><th>Sterne</th><th></th></tr>';
     body = `<div class="kline"><span>Aufstellung: <b>${CAR.manual ? 'selbst gewählt' : 'automatisch'}</b><small>${CAR.manual ? 'bleibt von Woche zu Woche gleich' : 'die Stärksten spielen'}</small></span><button type="button" class="tbtn${CAR.manual ? '' : ' on'}" data-kauto="1">⚡ Automatisch aufstellen</button></div>
       <p class="pbhow">${sel ? `<b>${esc(sel.n)}</b> (${baseP(sel.pos)}) gewählt – tippe das grüne ↔ bei einem Spieler der gleichen Position (✕ = abbrechen).` : 'Selbst aufstellen: tippe ⇄ bei einem Spieler und dann das grüne ↔ bei einem Spieler der gleichen Position.'}</p>
       <h3 class="hofh">Offense · ${unitOvr(POS_O)}</h3><div class="scrollx"><table class="ctab crs">${th}${POS_O.map(p => row(CAR.roster[p])).join('')}</table></div>
@@ -2819,7 +2875,7 @@ function openCareer() {
     body = `<h3 class="hofh">Offense – Saison ${Math.min(10, CAR.season)} / Karriere</h3><div class="scrollx"><table class="ctab cst"><tr><th>Pos</th><th>Name</th><th>Spiele</th><th>Yards</th><th>TD</th><th>INT</th><th>Ges. Yds</th><th>Ges. TD</th></tr>${POS_O.map(p => { const x = CAR.roster[p], c = cur(x), y = c.pyd + c.ry + c.recy, td = c.ptd + c.rtd + c.rectd, ty = tot(x, 'pyd') + tot(x, 'ry') + tot(x, 'recy'), ttd = tot(x, 'ptd') + tot(x, 'rtd') + tot(x, 'rectd'); return `<tr><td>${p.replace(/\d/, '')}</td><td>${esc(x.n)}</td><td>${c.g || 0}</td><td>${y}</td><td>${td}</td><td>${p === 'QB' ? c.int : '–'}</td><td>${ty}</td><td>${ttd}</td></tr>`; }).join('')}</table></div>
       <h3 class="hofh">Defense – Saison ${Math.min(10, CAR.season)} / Karriere</h3><div class="scrollx"><table class="ctab cst"><tr><th>Pos</th><th>Name</th><th>Spiele</th><th>Tk</th><th>Sk</th><th>INT</th><th>Ges. Tk</th><th>Ges. Sk</th></tr>${POS_D.map(p => { const x = CAR.roster[p], c = cur(x); return `<tr><td>${p}</td><td>${esc(x.n)}</td><td>${c.g || 0}</td><td>${c.tk || 0}</td><td>${c.sk || 0}</td><td>${c.dint || 0}</td><td>${tot(x, 'tk')}</td><td>${tot(x, 'sk')}</td></tr>`; }).join('')}</table></div>
       <p class="pbhow">Tk = Tackles, Sk = Sacks. Defense-Werte zählen in den Spielzügen, die du selbst verteidigst (Tackles und INTs von dir und deinen Mitspielern, Sacks der D-Line).</p>
-      <p class="pbhow">QB: ${CAR.roster.QB.st[CAR.season] ? `${cur(CAR.roster.QB).comp}/${cur(CAR.roster.QB).att} Pässe diese Saison` : 'noch keine Pässe diese Saison'}</p><h3 class="hofh">Bisherige Saisons</h3>${histTable()}`;
+      <p class="pbhow">QB: ${CAR.roster.QB.st[CAR.season] ? `${cur(CAR.roster.QB).comp}/${cur(CAR.roster.QB).att} Pässe diese Saison` : 'noch keine Pässe diese Saison'}</p><h3 class="hofh">Bisherige Saisons</h3>${histTable()}${CAR.awards && CAR.awards.length ? `<h3 class="hofh">Auszeichnungen</h3>${CAR.awards.slice().reverse().map(a => `<p class="pbhow" style="margin:6px 0 2px"><b>Saison ${a.s}</b></p>${awHtml(a, esc)}`).join('')}` : ''}`;
   } else if (carTab === 'opt') {
     const co = CAR.opt || (CAR.opt = { qlen: G.qlen, def: G.def, kick: G.kick, time: G.time });
     body = `<h3 class="hofh">Spieloptionen</h3>${carOptHtml(co, 'data-coset')}<p>Schwierigkeitsstufe der Karriere:</p><div class="clv">${Object.entries(CLV).map(([k, n]) => `<button type="button" data-carset="${k}" class="${CAR.lvl === k ? 'on' : ''}"><b>${n}</b></button>`).join('')}</div>
@@ -2848,6 +2904,8 @@ $('carC').addEventListener('click', e => {
   else if (b.dataset.kswap) { lineSwap(kSel, +b.dataset.kswap); kSel = null; carSave(); openCareer(); }
   else if (b.dataset.kauto) { CAR.manual = false; kSel = null; assignStarters(); carSave(); openCareer(); }
   else if (b.dataset.dtrade) draftTrade();
+  else if (b.dataset.fa) faSign(+b.dataset.fa);
+  else if (b.dataset.fadone) faDone();
   else if (b.dataset.dkeep) draftKeep();
   else if (b.dataset.carnew) { if (Date.now() - carArm > 3000) { carArm = Date.now(); b.textContent = 'Wirklich? Nochmal tippen'; return; } const sl = loadSlots(); if (carSlot >= 0) { sl[carSlot] = null; saveSlots(sl); } CAR = null; carLvlPick = null; carTab = 'hub'; openCareer(); }
 });
@@ -3017,7 +3075,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='2.7.0',N=['Kader: Aufstellung selbst wählen (Tauschen) oder per Klick automatisch – bleibt von Woche zu Woche', 'Draft: sieh, welche Talente die anderen Teams vor dir gepickt haben', 'Statistik: Tackles, Sacks und INTs für deine Defense-Spieler', 'Neuer Draft: Potenzial-Sterne (auch halbe), Filter nach Position, Sortierung nach Wert mit Top-Talenten', 'Defense-Spieler im Kader (DL, LB, CB, S) – ihre Stärke wirkt im Spiel', 'Picks tauschen oder aufheben statt passen · Ersatzbank für junge Talente', 'Hechtsprung: nach vorn wischen – 1 Yard nach vorn auf den Boden, Spielzug zu Ende', 'Hinweis auf neue Version erscheint nur noch im Menü, nicht während des Spiels', 'Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='2.8.0',N=['Verletzungen: Starter fallen ein paar Wochen aus – die Bank springt ein', 'Free Agency nach dem Draft: erfahrene Spieler mit 12 Mio. $ Budget verpflichten', 'Auszeichnungen am Saisonende: MVP, Rookie und Defense-Spieler des Jahres', 'Kader: Aufstellung selbst wählen (Tauschen) oder per Klick automatisch – bleibt von Woche zu Woche', 'Draft: sieh, welche Talente die anderen Teams vor dir gepickt haben', 'Statistik: Tackles, Sacks und INTs für deine Defense-Spieler', 'Neuer Draft: Potenzial-Sterne (auch halbe), Filter nach Position, Sortierung nach Wert mit Top-Talenten', 'Defense-Spieler im Kader (DL, LB, CB, S) – ihre Stärke wirkt im Spiel', 'Picks tauschen oder aufheben statt passen · Ersatzbank für junge Talente', 'Hechtsprung: nach vorn wischen – 1 Yard nach vorn auf den Boden, Spielzug zu Ende', 'Hinweis auf neue Version erscheint nur noch im Menü, nicht während des Spiels', 'Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:min(92vw,520px);background:#1d2622;color:#fff;padding:12px 16px;border-radius:14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer';t.innerHTML='<b style="color:#ffd23f">Neue Version '+V+' installiert!</b><br>'+N.map(x=>'• '+x).join('<br>')+'<br><small style="opacity:.7">Tippen zum Schließen</small>';t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),12000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
