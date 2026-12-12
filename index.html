@@ -78,15 +78,25 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .sr{display:inline-flex;gap:1px;white-space:nowrap;vertical-align:middle;line-height:1}.sr .st{position:relative;display:inline-block;color:transparent;font-size:15px}.sr .st i{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;font-style:normal}.sr .st i.p{color:#e0a91b;opacity:.32}.sr .st i.c{color:#e0a91b}
 .dhead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin:4px 0 6px}.dpicks{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}.dpicks span{font:600 12px Inter,sans-serif;padding:3px 8px;border-radius:999px;border:1.5px solid rgba(127,127,127,.4)}.dpicks span.cur{background:#ffd23f;border-color:#ffd23f;color:#1a1400}.dpicks span.done{opacity:.45;text-decoration:line-through}
 .dbrd{margin:0 0 8px;border-radius:12px;background:rgba(127,127,127,.1);padding:7px 10px}.dbrd summary{cursor:pointer;font:600 13.5px Inter,sans-serif}.dbl{max-height:220px;overflow-y:auto;margin-top:6px;display:flex;flex-direction:column;gap:3px}.dbl div{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:1px 7px;align-items:center;font-size:13px;padding:4px 0;border-top:1px solid rgba(127,127,127,.2)}.dbl i{font-style:normal;opacity:.7;white-space:nowrap}.dbl b{overflow-wrap:anywhere}.dbl em{grid-column:2/-1;font-style:normal;font-size:12px;opacity:.75}.dbl .pb{margin:0}
+.offbar{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px}.offbar span{font:600 12px Inter,sans-serif;padding:3px 9px;border-radius:999px;border:1.5px solid rgba(127,127,127,.35)}.offbar span.cur{background:#ffd23f;border-color:#ffd23f;color:#1a1400}.offbar span.done{opacity:.5}
+.capbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 10px;border-radius:12px;background:rgba(127,127,127,.1);margin:6px 0}.capbox div{display:flex;flex-direction:column;min-width:0}.capbox small{font-size:11.5px;opacity:.75;line-height:1.2}.capbox b{font-size:15px;white-space:nowrap}.capbox .capbar{grid-column:1/-1;height:7px;border-radius:9px;background:rgba(127,127,127,.25);overflow:hidden;display:block}.capbar i{display:block;height:100%;background:#2fae5b;border-radius:9px}.neg{color:#d9534f}.pos{color:#2fae5b}
+@media(max-width:420px){.capbox{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.coachb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:12px;background:rgba(255,210,63,.12);margin:6px 0}.coachb>div{display:flex;flex-direction:column;min-width:0}.coachb small{font-size:12px;opacity:.8}.cst{color:#e0a91b;letter-spacing:1px;white-space:nowrap}.clist{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.rlist{display:flex;flex-direction:column}.rrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:6px 2px;border-top:1px solid rgba(127,127,127,.2)}.rrow .rn{min-width:0;display:flex;flex-wrap:wrap;gap:2px 5px;align-items:center}.rrow .rn small{flex-basis:100%;font-size:12px;opacity:.8}.rrow .ro b{font-size:16px}.rrow .rs{text-align:right;font-weight:600;font-size:13.5px;white-space:nowrap}.rrow .rs small{display:block;font-weight:400;font-size:11.5px;opacity:.85}
+.rsl{font:700 11px Inter,sans-serif;padding:2px 6px;border-radius:6px;background:rgba(127,127,127,.18);min-width:38px;text-align:center}.rsl.on{background:#ffd23f;color:#1a1400}.rrow.ksel{background:rgba(255,210,63,.22)}.rrow.kok{background:rgba(47,174,91,.1)}.rrow.rcut{background:rgba(217,83,79,.12)}.rrow.rcut .rn b{text-decoration:line-through}.kbt0{width:34px}
+.rrow:not(:has(.rsl)){grid-template-columns:minmax(0,1fr) auto auto auto}.cg{color:#2fae5b;font-style:normal;font-weight:700}.ct{color:#d9534f;font-style:normal;font-weight:700}.cfa{font-style:normal}
+.rsrow{cursor:default}.rsrow .rsb{grid-column:1/-1;display:flex;gap:6px}.rsrow .rsb .tbtn{flex:1;min-height:34px;padding:3px 8px;font-size:13.5px}.cutsum{padding:7px 10px;border-radius:10px;background:rgba(217,83,79,.12);margin:4px 0;font-size:14px}.cutsum.ok{background:rgba(47,174,91,.14)}.pb.s{background:rgba(150,110,220,.22)}
+@media(max-width:360px){.rrow{gap:5px}.rsl{min-width:32px}}
 .kinj{font:700 10.5px Inter,sans-serif;padding:1px 5px;border-radius:6px;background:rgba(217,83,79,.18);white-space:nowrap}
 .awd{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:4px 0 8px}.awd div{padding:8px 10px;border-radius:12px;background:rgba(255,210,63,.14);display:flex;flex-direction:column;gap:2px}.awd small{opacity:.8;font-size:12px}
 .fabud{font:600 15px Inter,sans-serif;margin:2px 0 4px}.fabud span{display:block;height:8px;border-radius:9px;background:rgba(127,127,127,.25);margin-top:4px;position:relative;overflow:hidden}.fabud span::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--w);background:#2fae5b;border-radius:9px}.facost{font-weight:700;color:#2fae5b}.drow:disabled{opacity:.45;cursor:default}.drow.top:disabled{opacity:1}
 .kline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:4px 0}.kline span small{display:block;opacity:.75;font-size:12.5px}.kbt{font:600 14px Inter,sans-serif;border-radius:999px;padding:0;width:34px;height:34px;min-height:34px;background:transparent;color:inherit;cursor:pointer}.kbt.sw{background:#2fae5b;color:#fff}.kbt.on{background:#ffd23f;color:#1a1400}.crs tr.ksel td{background:rgba(255,210,63,.22)}.crs tr.kok td{background:rgba(47,174,91,.1)}.kup{font:700 10.5px Inter,sans-serif;padding:1px 5px;border-radius:6px;background:#2fae5b;color:#fff;vertical-align:1px}
 .dfil{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}.dfil .tbtn{min-height:32px;padding:3px 10px;font-size:13px}
-.dlist{display:flex;flex-direction:column;gap:6px}.drow{display:grid;grid-template-columns:minmax(min-content,1fr) auto;gap:4px 10px;align-items:center;text-align:left;padding:9px 11px;border-radius:12px;border:2px solid rgba(127,127,127,.3);background:transparent;color:inherit;font:14px Inter,sans-serif;cursor:pointer;width:100%}.drow:hover{border-color:#ffd23f}.drow.top{background:rgba(255,210,63,.2);box-shadow:inset 5px 0 0 #e0a91b}
+.dlist{display:flex;flex-direction:column;gap:6px}.drow{display:grid;grid-template-columns:minmax(min(45%,max-content),1fr) auto;gap:4px 10px;align-items:center;text-align:left;padding:9px 11px;border-radius:12px;border:2px solid rgba(127,127,127,.3);background:transparent;color:inherit;font:14px Inter,sans-serif;cursor:pointer;width:100%}.drow:hover{border-color:#ffd23f}.drow.top{background:rgba(255,210,63,.2);box-shadow:inset 5px 0 0 #e0a91b}
 .drow .dn{min-width:0;overflow-wrap:anywhere}.drow .dn small{white-space:nowrap}.drow .dv{display:flex;gap:10px;justify-content:flex-end;white-space:nowrap}.drow .dv b.hi{color:#e0a91b;font-size:16px}.drow .dc{font-size:12.5px;opacity:.8;text-align:right}.drow .dc .up{color:#2fae5b;font-weight:700}.drow .dc .dn2{color:#d9534f;font-weight:700}.drow .dc .eq{font-weight:700}
 .pb{display:inline-block;font:700 11px Inter,sans-serif;padding:1px 6px;border-radius:6px;background:rgba(80,140,230,.22);margin-left:4px;vertical-align:1px}.pb.d{background:rgba(220,90,70,.22)}.ttag{display:inline-block;font:700 10.5px Inter,sans-serif;padding:1px 6px;border-radius:6px;background:#e0a91b;color:#1a1400;margin-left:4px;vertical-align:1px}
 .dpass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.dpass button{text-align:left;padding:9px 11px;border-radius:12px;border:2px dashed rgba(127,127,127,.45);background:transparent;color:inherit;font:600 14px Inter,sans-serif;cursor:pointer}.dpass button small{display:block;font-weight:400;opacity:.8;margin-top:2px}.dpass button:disabled{opacity:.4;cursor:default}
+@media(max-width:400px){.drow .dv{flex-direction:column;align-items:flex-end;gap:0}}
 @media(max-width:420px){.dpass{grid-template-columns:1fr}.drow{padding:8px 9px}.drow .dv{gap:7px}}
 .psT{margin-top:10px}
 .playname{position:absolute;left:52px;top:10px;color:#fff;background:rgba(0,0,0,.35);padding:4px 12px;border-radius:999px;font-size:14px;pointer-events:none}
@@ -773,7 +783,7 @@ function setupPlay() {
   // Tief in der eigenen Hälfte (Own 1–6) steht der QB unter Center, damit er nicht schon in der Endzone startet
   const qOff = L >= 7 ? -6 : -Math.max(1.5, L - 1), rOff = L >= 7 ? -6 : -Math.max(3, L + 1);
   add('o', 'QB', 26.65, qOff, 0); add('o', 'RB', 26.65 + rbSide * 2.6, rOff, 7); add('o', 'FB', 26.65 - rbSide * 2.4, -4, 2);
-  add('o', 'TE', 33.2, -1, 5.9); const nw = narrow(); add('o', 'WR1', nw ? 8 : 5, -0.8, 8.2); add('o', 'WR2', nw ? 45.3 : 48.3, -0.8, 8.2);
+  add('o', 'TE', 33.2, -1, 5.6); const nw = narrow(); add('o', 'WR1', nw ? 8 : 5, -0.8, 8.2); add('o', 'WR2', nw ? 45.3 : 48.3, -0.8, 8.2);
   // Defensive Formation auslosen (Rolle, Beschriftung, x, Tiefe, Tempo)
   defFront = DEFENSES[Math.floor(Math.random() * DEFENSES.length)];
   const flip = Math.random() < 0.5, cbx = [nw ? 8 : 5, nw ? 45.3 : 48.3];
@@ -864,7 +874,7 @@ function startDefPlay(start, ev, note, ser) {
   const rbSide = Math.random() < 0.5 ? -1 : 1;
   const oq = add('d', 'QB', 26.65, Ly + 6, 0, 'QB'), orb = add('d', 'RB', 26.65 + rbSide * 2.5, Ly + 6, 7.2, 'RB');
   const inw = x => x < 26.65 ? 1 : -1, R = [];
-  [[8, 7.6, 'WR'], [45.3, 7.6, 'WR'], [33.2, 6.1, 'TE'], [16, 7.2, 'WR']].forEach(([x, v, lab]) => {
+  [[8, 7.6, 'WR'], [45.3, 7.6, 'WR'], [33.2, 5.8, 'TE'], [16, 7.2, 'WR']].forEach(([x, v, lab]) => {
     const r = add('d', 'TGT', x, Ly + 0.8, v, lab), d = ri(6, 20), opt = Math.random();
     r.route = (opt < 0.33 ? [[0, -d]] : opt < 0.66 ? [[0, -d], [inw(x) * 9, -d - 4]] : [[0, -d], [-inw(x) * 7, -d - 3]]).map(([dx, dy]) => ({ x: Math.max(2, Math.min(FW - 2, x + dx)), y: Math.max(-8, Ly + 0.8 + dy) }));
     R.push(r);
@@ -874,7 +884,10 @@ function startDefPlay(start, ev, note, ser) {
   R.forEach((r, i) => add('o', 'COV', r.x, Ly - (i < 2 ? 6 : 5), [6.7, 6.7, 6.4, 6.6][i], ['CB', 'CB', 'LB', 'NB'][i]).mark = r);
   add('o', 'LB', 26.65, Ly - 5, 6.4, 'LB'); add('o', 'SS', 36, Ly - 11, 6.7, 'SS'); add('o', 'FS', 20, Ly - 13, 6.8, 'FS');
   // Karriere: Stärke deiner Defense-Spieler macht sie schneller (DL, LB, CB/Nickel, Safeties)
-  if (S.car && CAR && CAR.roster && CAR.roster.CB) P.forEach(p => { if (p.team !== 'o') return; const r = CAR.roster[{ DL: 'DL', LB: 'LB', CB: 'CB', NB: 'CB', SS: 'S', FS: 'S' }[p.label]]; if (r) { p.ovr = r.ovr; p.pname = r.n; p.v *= 1 + (r.ovr - 70) * 0.004; } });
+  // Karriere: deine Defense-Starter (D-Line, Linebacker, Cornerbacks, Safeties) – ihre Stärke macht sie schneller
+  if (S.car && CAR && CAR.roster && CAR.roster.CB1) { const cnt = {}; P.forEach(p => { if (p.team !== 'o') return; const b = { DL: 'DL', LB: 'LB', CB: 'CB', NB: 'CB', SS: 'S', FS: 'S' }[p.label]; if (!b) return; cnt[b] = (cnt[b] || 0) + 1;
+    const sl = SLOTS[b] === 1 ? b : b + Math.min(SLOTS[b], cnt[b]), r = cnt[b] <= SLOTS[b] ? CAR.roster[sl] : (CAR.bench.filter(x => x.pos === b && !x.inj).sort((x, y) => y.ovr - x.ovr)[cnt[b] - SLOTS[b] - 1] || CAR.roster[sl]);
+    if (r) { p.ovr = r.ovr; p.pname = r.n; p.slot = isStarter(r) ? r.pos : sl; p.v *= 1 + (r.ovr - 70) * 0.004; } }); }
   // Kurz vor dem First Down oder an der Goal Line wird öfter gelaufen
   const togo = ser.line - start, run = Math.random() < (togo <= 2 ? 0.6 : togo >= 9 ? 0.3 : 0.4);
   // Laufspielzug: Mitte links/rechts, Sweep, Cutback oder Draw – mal hierhin, mal dahin
@@ -884,7 +897,7 @@ function startDefPlay(start, ev, note, ser) {
     const rushers = P.filter(p => p.team === 'o' && p.role === 'DL');
     P.filter(p => p.team === 'd' && p.role === 'OL').forEach((o, i) => {
       const d = rushers[i % rushers.length]; o.pblk = d;
-      const dlb = S.car && CAR && CAR.roster && CAR.roster.DL ? (CAR.roster.DL.ovr - 70) * 0.025 : 0;
+      const dlb = S.car && CAR && CAR.roster && CAR.roster.DL1 ? (uAvg('DL') - 70) * 0.025 : 0;
       d.holdUntil = Math.max(d.holdUntil || 0, t + Math.max(0.9, 1.4 - dlb) + (Math.random() < 0.3 ? rnd(0.5, 1.5) : rnd(2.0, 3.4)));
     });
   }
@@ -1151,7 +1164,7 @@ function kickPreview() {
 function shootKick() {
   const pv = kickPreview(); if (!pv) return;
   // Etwas Streuung, Gegenwind kostet Weite, Seitenwind versetzt den Ball im Flug (wirkt am Ende am stärksten)
-  const ang = Math.atan2(pv.uy, pv.ux) + gauss() * 0.025 * lv().spread * wx().kick, r = pv.r * (1 + gauss() * 0.05 * lv().spread * wx().kick) * (1 - kick.head * 0.015);
+  const ang = Math.atan2(pv.uy, pv.ux) + gauss() * 0.025 * lv().spread * wx().kick * kAcc(), r = pv.r * (1 + gauss() * 0.05 * lv().spread * wx().kick * kAcc()) * (1 - kick.head * 0.015);
   const gust = 1 + gauss() * lv().gust; // Böe: der Wind ist nie ganz berechenbar
   kick.fly = { ux: Math.cos(ang), uy: Math.sin(ang), r, t: 0, dur: 0.5 + r / 32, drift: kick.wind * 0.21 * gust * (r / 40) };
   state = 'kickfly'; $('kickhint').hidden = true;
@@ -1325,6 +1338,9 @@ function startLoose(c) {
   flash('FUMBLE!', 'Schnell – schnapp dir den Ball!', 1.2);
 }
 let runKind = 'inside', runSide = 1, holeX = 26.65;
+// Karriere: Stärke deiner O-Line verlängert die Blocks (±0,5 s), dein Kicker schießt genauer
+const olBonus = () => S && S.car && CAR && CAR.roster && CAR.roster.OL1 ? Math.max(-0.5, Math.min(0.5, (uAvg('OL') - 70) * 0.025)) : 0;
+const kAcc = () => S && S.car && CAR && CAR.roster && CAR.roster.K ? Math.max(0.7, Math.min(1.3, 1.3 - (CAR.roster.K.ovr - 50) / 70)) : 1;
 // Pass-Protection: jeder O-Liner (und der Fullback) übernimmt einen Rusher. Der gefährlichste zuerst.
 // Ein Block hält meist 2,2–4 s; in ca. 40 % gewinnt der Rusher früher (0,6–2 s) (wie eine durchschnittliche NFL-Line).
 // Übrige O-Liner helfen beim Doppelblock. Mehr Rusher als Blocker = einer kommt frei durch.
@@ -1336,7 +1352,7 @@ function assignPassPro() {
     const ol = free.filter(b => b.role === 'OL'), pool = ol.length ? ol : free; if (!pool.length) return;
     const b = pool.reduce((m, x) => dist(x, d) < dist(m, d) ? x : m);
     free.splice(free.indexOf(b), 1); d.pblock = b; b.pass = d;
-    d.holdUntil = t + lv().block + (b.role === 'FB' ? rnd(0.8, 2.0) : Math.random() < 0.4 ? rnd(0.6, 2.0) : rnd(2.2, 4.0));
+    d.holdUntil = t + lv().block + olBonus() + (b.role === 'FB' ? rnd(0.8, 2.0) : Math.random() < 0.4 ? rnd(0.6, 2.0) : rnd(2.2, 4.0));
   });
   free.filter(b => b.role === 'OL').forEach(b => {
     const d = rushers.filter(r => r.pblock).reduce((m, x) => !m || dist(x, b) < dist(m, b) ? x : m, null);
@@ -1376,7 +1392,7 @@ function assignBlocks(carrier, dirFor) {
     const d = free.reduce((m, x) => dist(x, b) < dist(m, b) ? x : m);
     b.block = d; free.splice(free.indexOf(d), 1);
     // Kein Block hält ewig: O-Line länger, WRs/TE/FB kürzer
-    b.blockUntil = t + Math.max(0, lv().block) + (b.role === 'OL' ? (dirFor && Math.random() < 0.2 ? rnd(0.4, 1.0) : rnd(2.2, 3.6)) : rnd(0.8, 1.8));
+    b.blockUntil = t + Math.max(0, lv().block) + (b.role === 'OL' ? olBonus() : 0) + (b.role === 'OL' ? (dirFor && Math.random() < 0.2 ? rnd(0.4, 1.0) : rnd(2.2, 3.6)) : rnd(0.8, 1.8));
     // In welche Richtung der Blocker seinen Mann wegdrängt
     b.pushDir = dirFor ? dirFor(b) : (Math.sign(d.x - carrier.x) || 1);
   });
@@ -1422,11 +1438,13 @@ function pursue(c, dt, k) {
     const read = rush && /LB|NB/.test(d.role) && liveT < 0.9 ? 0.45 : 1;
     const v = (d.role === 'DL' ? 5 : d.v + 0.3) * k * read * (t < (d.slowUntil || 0) ? 0.3 : 1) * lv().def;
     if (!allIn && /^CB/.test(d.role)) { const r = byRole(d.role === 'CB1' ? 'WR1' : 'WR2'); return moveTo(d, r.x, r.y + 2, v, dt); }
-    if (!allIn && /^(S|FS)/.test(d.role)) return moveTo(d, d.x + (c.x - d.x) * 0.3, S.spot + 9, v * 0.6, dt);
+    if (!allIn && /^(S|FS)/.test(d.role)) return rush && liveT > 0.5 ? moveTo(d, d.x + (c.x - d.x) * 0.7, Math.max(S.spot + 4.5, c.y + 4), v * 0.95, dt) : moveTo(d, d.x + (c.x - d.x) * 0.3, S.spot + 9, v * 0.6, dt);
     // Mit vollem Schwung ist der Läufer schneller als jeder Verfolger – auch auf „Schwer“ ist ein TD drin
     // Verfolger: höchstens etwas schneller als der Ballträger (Legende 8 %), mit vollem Schwung ist er sogar langsamer
-    const cap = c.curV ? c.curV * (c.boost > 1.12 ? 0.92 : ({ easy: 0.95, mid: 1, hard: 1.05, legend: 1.08 }[S.lvl] || 1)) : Infinity;
-    moveTo(d, c.x, c.y + 0.4, Math.min(v, cap), dt);
+    // Abfangwinkel: Verteidiger vor dem Läufer laufen dorthin, wo er gleich sein wird; nur Verfolger von hinten bleiben gedeckelt
+    const behind = d.y < c.y - 0.5, cap = behind && c.curV ? c.curV * (c.boost > 1.12 ? 0.94 : ({ easy: 0.95, mid: 1, hard: 1.05, legend: 1.08 }[S.lvl] || 1)) : Infinity;
+    const pd = c.pdir || { x: 0, y: 1 }, lead = behind ? 0.25 : Math.min(1.1, dist(d, c) / Math.max(4, v)), sp = (c.curV || 6) * lead * 0.85;
+    moveTo(d, Math.max(0.5, Math.min(FW - 0.5, c.x + pd.x * sp)), c.y + 0.4 + pd.y * sp, Math.min(v, cap), dt);
   });
 }
 
@@ -1540,8 +1558,8 @@ function step(dt) {
     const same = c.pdir ? c.pdir.x * dir.x + c.pdir.y * dir.y : 0;
     c.straight = same > 0.96 ? (c.straight || 0) + dt : same > 0.8 ? (c.straight || 0) * 0.5 : 0; c.pdir = dir;
     // RB baut mehr Schwung auf (bis +35 %) als andere Ballträger (bis +25 %)
-    const boost = 1 + Math.min(c.role === 'RB' ? 0.35 : 0.25, c.straight * (c.role === 'RB' ? 0.13 : 0.09));
-    c.boost = boost; c.curV = (c.role === 'RB' ? 7.6 : c.role === 'QB' ? 6.6 : c.role === 'TE' ? 6.2 : /^WR/.test(c.role) ? 7.8 : 7.3) * (c.gold ? 1.08 : 1) * (c.form || 1) * boost;
+    const boost = 1 + Math.min(c.role === 'RB' ? 0.2 : 0.14, c.straight * (c.role === 'RB' ? 0.1 : 0.07));
+    c.boost = boost; c.curV = (c.role === 'RB' ? 7.6 : c.role === 'QB' ? 6.6 : c.role === 'TE' ? 5.8 : /^WR/.test(c.role) ? 7.8 : 7.3) * (c.gold ? 1.08 : 1) * (c.form || 1) * boost;
     moveTo(c, c.x + dir.x * 3, c.y + dir.y * 3, c.curV, dt);
     if (boost > 1.12) { c.trail = c.trail || []; c.trail.push({ x: c.x, y: c.y, l: 1 }); }
     }
@@ -1710,7 +1728,7 @@ function simOpp(start, tdMul = 1) {
   const m = (S && S.oppMul) || 1;
   let td = Math.min(0.6, Math.max(0.07, 0.1 + (start - 20) * 0.0065)) * tdMul * m;
   let fg = Math.min(0.3, Math.max(0.08, 0.12 + (start - 20) * 0.003)) * Math.min(1.2, m);
-  if (S && S.car && CAR && CAR.roster && CAR.roster.CB) { const dm = Math.max(0.78, Math.min(1.22, 1 - (unitOvr(POS_D) - 70) * 0.011)); td *= dm; fg *= dm; }
+  if (S && S.car && CAR && CAR.roster && CAR.roster.CB1) { const dm = Math.max(0.78, Math.min(1.22, 1 - (unitOvr(POS_D) - 70) * 0.011)); td *= dm; fg *= dm; }
   const r = Math.random(); let res;
   if (start <= 5 && Math.random() < 0.06) return { res: 'safety', time: rnd(20, 90) };
   if (r < td) res = 'td'; else if (r < td + fg) res = 'fg';
@@ -2339,7 +2357,7 @@ function drawWx2(k) {
 const blankPS = () => ({ att: 0, comp: 0, pyd: 0, ptd: 0, int: 0, car: 0, ry: 0, rtd: 0, rec: 0, recy: 0, rectd: 0, tk: 0, sk: 0, dint: 0 });
 // Defense-Statistik: Tackles, Sacks und Interceptions dem Kader-Spieler der Position zuordnen
 const DROLE = { DL: 'DL', DE: 'DL', DT: 'DL', LB: 'LB', CB: 'CB', NB: 'CB', SS: 'S', FS: 'S', S: 'S' };
-const dStat = (p, k) => { if (!S || S.practice || !p) return; const r = DROLE[p.label] || DROLE[p.role]; if (r) psr(r)[k]++; };
+const dStat = (p, k) => { if (!S || S.practice || !p) return; const r = p.slot || DROLE[p.label] || DROLE[p.role]; if (r) psr(r)[k]++; };
 const newPS = () => ({ QB: blankPS(), RB: blankPS(), FB: blankPS(), WR1: blankPS(), WR2: blankPS(), TE: blankPS() });
 const psr = role => { if (!S.ps) S.ps = newPS(); return S.ps[role] || (S.ps[role] = blankPS()); };
 function psPlay(kind) {
@@ -2474,64 +2492,107 @@ const carSave = () => { if (carSlot < 0 || !CAR) return; CAR.saved = new Date().
 function updCont() {
   const b = $('carCont'); if (!b) return; let i = -1; try { const v = localStorage.getItem('wb-car-last'); i = v == null ? -1 : +v; } catch (_) {}
   const c = i >= 0 ? loadSlots()[i] : null; b.hidden = !c; if (!c) return;
-  b.dataset.slot = i; b.innerHTML = `▶ Weiterspielen<small>Karriere Platz ${i + 1} · ${String(TEAMS[c.team] ? TEAMS[c.team][0] : 'Team').replace(/[<>&]/g, '')} · ${c.phase === 'done' ? 'beendet' : 'Saison ' + Math.min(10, c.season) + ', Woche ' + Math.min(18, (c.week || 0) + 1)}</small>`;
+  b.dataset.slot = i; b.innerHTML = `▶ Weiterspielen<small>Karriere Platz ${i + 1} · ${String(TEAMS[c.team] ? TEAMS[c.team][0] : 'Team').replace(/[<>&]/g, '')} · ${c.phase === 'done' ? 'beendet' : ['resign', 'fa', 'draft', 'cut'].includes(c.phase) ? 'Offseason nach Saison ' + c.season : 'Saison ' + Math.min(10, c.season) + ', Woche ' + Math.min(18, (c.week || 0) + 1)}</small>`;
 }
 const FN = ['Alex', 'Ben', 'Chris', 'Dario', 'Elias', 'Finn', 'Gabriel', 'Hugo', 'Ivan', 'Jonas', 'Kai', 'Leon', 'Malik', 'Nico', 'Oskar', 'Paul', 'Rafael', 'Samuel', 'Theo', 'Victor', 'Yannick', 'Zane', 'Mateo', 'Luca', 'Noah', 'Emil', 'Jasper', 'Milo', 'Ruben', 'Tariq'];
 const LN = ['Becker', 'Costa', 'Dubois', 'Eriksen', 'Fischer', 'Garcia', 'Hansen', 'Ito', 'Jensen', 'Kowalski', 'Larsen', 'Moreau', 'Novak', 'Okafor', 'Petrov', 'Quinn', 'Rossi', 'Silva', 'Tanaka', 'Ueda', 'Vargas', 'Weber', 'Young', 'Zeller', 'Brandt', 'Lindqvist', 'Haddad', 'Mensah', 'Nakamura', 'Ortega'];
-const POS_O = ['QB', 'RB', 'WR1', 'WR2', 'TE'], POS_D = ['DL', 'LB', 'CB', 'S'], POS = POS_O.concat(POS_D);
-const baseP = p => p.replace(/\d/, ''), isDef = p => POS_D.includes(baseP(p));
-const POSN = { QB: 'Quarterback', RB: 'Running Back', WR: 'Wide Receiver', TE: 'Tight End', DL: 'Defensive Line', LB: 'Linebacker', CB: 'Cornerback', S: 'Safety' };
+// ---- Kader wie in der NFL: 53 Spieler, Starter-Positionen (11 Offense, 11 Defense, Special Teams) ----
+const SLOTS = { QB: 1, RB: 1, WR: 3, TE: 1, OL: 5, DL: 4, LB: 3, CB: 2, S: 2, K: 1, P: 1, LS: 1 };
+const DEPTH = { QB: 3, RB: 4, WR: 6, TE: 3, OL: 9, DL: 9, LB: 6, CB: 6, S: 4, K: 1, P: 1, LS: 1 }; // = 53
+const BASES = Object.keys(SLOTS), OFF_B = ['QB', 'RB', 'WR', 'TE', 'OL'], DEF_B = ['DL', 'LB', 'CB', 'S'], ST_B = ['K', 'P', 'LS'];
+const slotName = (b, i) => SLOTS[b] === 1 ? b : b + (i + 1);
+const POS = BASES.flatMap(b => Array.from({ length: SLOTS[b] }, (_, i) => slotName(b, i)));
+const baseP = p => String(p).replace(/\d+$/, ''), isDef = p => DEF_B.includes(baseP(p)), isST = p => ST_B.includes(baseP(p));
+const POS_O = POS.filter(p => OFF_B.includes(baseP(p))), POS_D = POS.filter(p => isDef(p));
+const ROSTER_MAX = 53, OFF_MAX = 90;
+const POSN = { QB: 'Quarterback', RB: 'Running Back', WR: 'Wide Receiver', TE: 'Tight End', OL: 'Offensive Line', DL: 'Defensive Line', LB: 'Linebacker', CB: 'Cornerback', S: 'Safety', K: 'Kicker', P: 'Punter', LS: 'Long Snapper' };
 const pick = a => a[Math.floor(Math.random() * a.length)];
-function genPlayer(pos, age, lo, hi) { const ovr = ri(lo, hi); CAR.nid = (CAR.nid || 0) + 1; return { id: CAR.nid, n: pick(FN) + ' ' + pick(LN), pos, age, ovr, pot: Math.min(99, ovr + ri(2, 16)), st: {} }; }
+// ---- Salary Cap und Gehälter (Mio. $): Cap 2026 = 301,2 Mio., steigt jede Saison um ca. 6,5 %
+const CAP0 = 301.2, capOf = s => Math.round(CAP0 * Math.pow(1.065, Math.max(0, s - 1)) * 10) / 10, capMul = () => (CAR ? capOf(CAR.season + (['resign', 'fa', 'draft', 'cut'].includes(CAR.phase) ? 1 : 0)) : CAP0) / CAP0;
+const TOPSAL = { QB: 55, RB: 15, WR: 36, TE: 18, OL: 26, DL: 38, LB: 20, CB: 27, S: 19, K: 6, P: 4, LS: 1.6 }, MINSAL = 0.9;
+const r1 = v => Math.round(v * 10) / 10, money = v => (Math.round(v * 10) / 10).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+function mval(b, ovr, age) { const f = Math.pow(Math.max(0, Math.min(1, (ovr - 50) / 38)), 2.2); let v = MINSAL + (TOPSAL[b] - MINSAL) * f; if (age >= 31) v *= Math.max(0.5, 1 - (age - 30) * 0.08); return r1(Math.max(MINSAL, v) * capMul()); }
+// Durchschnittsgehalt je Position in der Liga (typische Verteilung von Startern und Backups)
+const posAvg = b => { let s = 0, n = 0; for (let o = 52; o <= 84; o++) { s += mval(b, o, 27); n++; } return r1(s / n); };
+const salTag = x => { const m = mval(baseP(x.pos), x.ovr, x.age), q = x.sal / m; return q < 0.8 ? ['günstig', 'cg'] : q > 1.25 ? ['teuer', 'ct'] : ['fair', 'cfa']; };
+const yrsFor = age => age <= 26 ? ri(3, 5) : age <= 29 ? ri(2, 4) : age <= 32 ? ri(1, 2) : 1;
+const rookieSal = (r, no) => r1((r === 1 ? 11 - (no - 1) * 0.24 : [0, 0, 2.2, 1.5, 1.2, 1.05, 0.95, 0.9][r]) * capMul());
+function genPlayer(pos, age, lo, hi) { const ovr = ri(lo, hi); CAR.nid = (CAR.nid || 0) + 1; const b = baseP(pos); return { id: CAR.nid, n: pick(FN) + ' ' + pick(LN), pos, age, ovr, pot: Math.min(99, ovr + ri(2, 16)), st: {}, sal: mval(b, ovr, age), yrs: yrsFor(age) }; }
 const rosterFor = role => CAR && CAR.roster && CAR.roster[role];
-const teamOvr = () => Math.round(POS.reduce((a, p) => a + CAR.roster[p].ovr, 0) / POS.length);
-const unitOvr = L => Math.round(L.reduce((a, p) => a + CAR.roster[p].ovr, 0) / L.length);
-// Ältere Karrieren: Defense-Spieler, Ersatzbank und neuen Draft ergänzen
+const squadAll = () => POS.map(p => CAR.roster[p]).filter(Boolean).concat(CAR.bench || []);
+const isStarter = x => POS.some(p => CAR.roster[p] === x);
+const uAvg = b => { const L = POS.filter(p => baseP(p) === b).map(p => CAR.roster[p]).filter(Boolean); return L.length ? L.reduce((a, x) => a + x.ovr, 0) / L.length : 65; };
+const unitOvr = L => Math.round(L.reduce((a, p) => a + (CAR.roster[p] ? CAR.roster[p].ovr : 60), 0) / L.length);
+const teamOvr = () => unitOvr(POS_O.concat(POS_D));
+const payroll = () => r1(squadAll().reduce((a, x) => a + (x.yrs > 0 ? x.sal : 0), 0) + (CAR.dead || 0) + (CAR.coach ? CAR.coach.sal : 0));
+const capSpace = () => r1(capOf(CAR.season + (['resign', 'fa', 'draft', 'cut'].includes(CAR.phase) ? 1 : 0)) - payroll());
+const curCap = () => capOf(CAR.season + (['resign', 'fa', 'draft', 'cut'].includes(CAR.phase) ? 1 : 0));
+const OFFSEASON = ['resign', 'fa', 'draft', 'cut'];
+// Kader neu aufbauen: 53 Spieler (DEPTH) mit Verträgen
+function buildSquad(lo, hi, keep = []) {
+  const have = b => keep.filter(x => baseP(x.pos) === b).length; const out = keep.slice();
+  for (const b of BASES) for (let k = have(b); k < DEPTH[b]; k++) { const st = k < SLOTS[b], p = genPlayer(b, ri(22, 31), st ? lo : lo - 12, st ? hi : hi - 8); p.sal = r1(p.sal * rnd(0.85, 1.35)); out.push(p); }
+  out.forEach(x => { x.pos = baseP(x.pos); if (x.sal == null) { x.sal = mval(x.pos, x.ovr, x.age); x.yrs = yrsFor(x.age); } });
+  CAR.roster = {}; CAR.bench = out; assignStarters();
+}
+// Coach mit 1–5 Sternen: Top-Coaches lassen junge Spieler schneller wachsen, kosten aber viel (zählt gegen den Cap) und werden nach Erfolgen abgeworben
+const COACH_SAL = [2.5, 4.5, 7.5, 11.5, 17], COACH_DEV = [0.6, 0.8, 1, 1.25, 1.5];
+const CN = ['Bill', 'Andy', 'Sean', 'Mike', 'Kyle', 'John', 'Dan', 'Kevin', 'Matt', 'Ron', 'Tom', 'Pete'];
+function genCoach(st) { return { n: pick(CN) + ' ' + pick(LN), st, sal: r1(COACH_SAL[st - 1] * rnd(0.9, 1.15) * capMul()), yrs: ri(2, 5) }; }
+const coachStars = st => '★'.repeat(st) + '<span style="opacity:.25">' + '★'.repeat(5 - st) + '</span>';
+// Ältere Karrieren auf den 53er-Kader umstellen (Spieler, Titel und Historie bleiben)
 function ensureRoster() {
-  if (!CAR || !CAR.roster) return; const avg = Math.round(POS_O.reduce((a, p) => a + (CAR.roster[p] ? CAR.roster[p].ovr : 66), 0) / POS_O.length);
-  for (const p of POS) if (!CAR.roster[p]) CAR.roster[p] = genPlayer(p, ri(23, 29), avg - 5, avg + 3);
-  CAR.bench = CAR.bench || []; CAR.futPicks = CAR.futPicks || [];
-  if (CAR.draft && !CAR.draft.picks) { const r0 = CAR.draft.round || 1; CAR.draft = { picks: [1, 2, 3].filter(r => r >= r0).map(r => ({ r, no: 16, src: '' })), i: 0 }; draftSetup(); }
+  if (!CAR || !CAR.roster) return;
+  CAR.futPicks = CAR.futPicks || [];
+  if ((CAR.v || 0) < 3) {
+    const old = Object.values(CAR.roster).concat(CAR.bench || []).filter(Boolean);
+    const avg = Math.round(old.reduce((a, x) => a + x.ovr, 0) / Math.max(1, old.length)) || 66;
+    old.forEach(x => { x.pos = baseP(x.pos); delete x.inj; });
+    CAR.manual = false; buildSquad(avg - 4, avg + 4, old); CAR.coach = CAR.coach || genCoach(3); CAR.dead = 0; CAR.v = 3;
+    if (CAR.phase === 'draft' || CAR.phase === 'fa') { CAR.draft = null; CAR.fa = null; startOffseason(); }
+  }
+  CAR.bench = CAR.bench || []; if (!CAR.coach) CAR.coach = genCoach(3);
 }
 // Selbst gewählte Aufstellung: bleibt von Woche zu Woche; nur leere Positionen werden aus der Bank aufgefüllt
 function lineFix() {
-  for (const sl of POS) { const x = CAR.roster[sl]; if (x && !x.gone) continue; const b = baseP(sl), g = CAR.bench.filter(y => y.pos === b).sort((p, q) => q.ovr - p.ovr)[0];
-    if (g) { CAR.bench.splice(CAR.bench.indexOf(g), 1); g.pos = sl; CAR.roster[sl] = g; } else CAR.roster[sl] = genPlayer(sl, ri(24, 28), 58, 66); }
-  CAR.bench.sort((x, y) => (y.ovr + y.pot) - (x.ovr + x.pot)); const cut = CAR.bench.slice(7); CAR.bench = CAR.bench.slice(0, 7); return cut;
+  for (const sl of POS) { const x = CAR.roster[sl]; if (x && !x.gone) continue; const b = baseP(sl), g = CAR.bench.filter(y => y.pos === b && !y.inj).sort((p, q) => q.ovr - p.ovr)[0] || CAR.bench.filter(y => y.pos === b).sort((p, q) => q.ovr - p.ovr)[0];
+    if (g) { CAR.bench.splice(CAR.bench.indexOf(g), 1); g.pos = sl; CAR.roster[sl] = g; } else { const p = genPlayer(b, ri(24, 28), 50, 58); p.sal = MINSAL; p.yrs = 1; p.pos = sl; CAR.roster[sl] = p; } }
+  return [];
 }
 const lineup = () => CAR.manual ? lineFix() : assignStarters();
-// Verletzungen: nach jedem eigenen Spiel kann ein Starter ein paar Wochen ausfallen – dann ist die Bank gefragt
-const squadAll = () => POS.map(p => CAR.roster[p]).concat(CAR.bench || []);
-const isStarter = x => POS.some(p => CAR.roster[p] === x);
-function injTick(played) {
-  const notes = [];
-  squadAll().forEach(x => { if (!x.inj) return; x.inj--; if (!x.inj) { delete x.inj; notes.push(`${x.n} (${baseP(x.pos)}) ist wieder fit${CAR.manual && !isStarter(x) ? ' – im Kader einwechseln' : ''}`); } });
-  if (played) for (const sl of POS) { const x = CAR.roster[sl]; if (x.inj || Math.random() > 0.025) continue; x.inj = Math.random() < 0.12 ? ri(5, 8) : ri(1, 4); notes.push(`🩹 Verletzung: ${x.n} (${baseP(sl)}) fällt ${x.inj} ${x.inj === 1 ? 'Woche' : 'Wochen'} aus`); }
-  // Für jede Position genug gesunde Spieler – sonst eine Notverpflichtung auf die Bank
-  for (const b of ['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'CB', 'S']) { const need = b === 'WR' ? 2 : 1;
-    while (squadAll().filter(x => baseP(x.pos) === b && !x.inj).length < need) { const p = genPlayer(b, ri(27, 31), 52, 60); p.pot = p.ovr; CAR.bench.push(p); notes.push(`Notverpflichtung: ${p.n} (${b}, ${p.ovr})`); } }
-  if (!CAR.manual) { const before = POS.map(p => CAR.roster[p].id).join(); assignStarters(); POS.forEach(p => { if (!before.split(',').includes(String(CAR.roster[p].id))) notes.push(`${CAR.roster[p].n} spielt jetzt als ${baseP(p)}`); }); }
-  else for (const sl of POS) { const x = CAR.roster[sl]; if (!x.inj) continue; const b = baseP(sl), g = CAR.bench.filter(y => y.pos === b && !y.inj).sort((p, q) => q.ovr - p.ovr)[0];
-    if (g) { lineSwap(x.id, g.id); notes.push(`${g.n} ersetzt ${x.n} als ${b}`); } }
-  if (notes.length) { CAR.log.unshift(`Saison ${CAR.season}: ${notes.join(' · ')}`); CAR.log = CAR.log.slice(0, 12); }
+// Die Besten jeder Position spielen (gesunde zuerst), alle anderen sind Backups
+function assignStarters() {
+  const all = squadAll().filter(x => !x.gone), bench = [];
+  for (const b of BASES) {
+    const g = all.filter(x => baseP(x.pos) === b).sort((x, y) => (x.inj ? 1 : 0) - (y.inj ? 1 : 0) || y.ovr - x.ovr || y.pot - x.pot);
+    for (let i = 0; i < SLOTS[b]; i++) { const sl = slotName(b, i); let x = g[i]; if (!x) { x = genPlayer(b, ri(24, 28), 50, 58); x.sal = MINSAL; x.yrs = 1; } x.pos = sl; CAR.roster[sl] = x; }
+    g.slice(SLOTS[b]).forEach(x => { x.pos = b; bench.push(x); });
+  }
+  CAR.bench = bench; return [];
 }
 function lineSwap(a, b) {
-  const loc = id => { const sl = POS.find(p => CAR.roster[p].id === id); return sl ? { sl } : { bi: CAR.bench.findIndex(x => x.id === id) }; };
+  const loc = id => { const sl = POS.find(p => CAR.roster[p] && CAR.roster[p].id === id); return sl ? { sl } : { bi: CAR.bench.findIndex(x => x.id === id) }; };
   const A = loc(a), B = loc(b), get = L => L.sl ? CAR.roster[L.sl] : CAR.bench[L.bi], pa = get(A), pb = get(B);
   if (!pa || !pb || baseP(pa.pos) !== baseP(pb.pos) || (A.sl && pb.inj && !pa.inj) || (B.sl && pa.inj && !pb.inj)) return;
   const put = (L, x) => { if (L.sl) { x.pos = L.sl; CAR.roster[L.sl] = x; } else { x.pos = baseP(x.pos); CAR.bench[L.bi] = x; } };
   put(A, pb); put(B, pa); CAR.manual = true;
 }
-// Die Besten jeder Position spielen (WR: die zwei Besten), der Rest sitzt auf der Bank (max. 7)
-function assignStarters() {
-  const all = POS.map(p => CAR.roster[p]).concat(CAR.bench), out = [];
-  for (const b of ['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'CB', 'S']) {
-    const g = all.filter(x => baseP(x.pos) === b).sort((x, y) => (x.inj ? 1 : 0) - (y.inj ? 1 : 0) || y.ovr - x.ovr || y.pot - x.pot), slots = b === 'WR' ? ['WR1', 'WR2'] : [b];
-    slots.forEach((sl, k) => { const x = g[k] || genPlayer(sl, ri(24, 28), 58, 66); x.pos = sl; CAR.roster[sl] = x; });
-    g.slice(slots.length).forEach(x => { x.pos = b; out.push(x); });
-  }
-  out.sort((x, y) => (y.ovr + y.pot) - (x.ovr + x.pot)); CAR.bench = out.slice(0, 7);
-  return out.slice(7);
+// Entlassen: Restgehalt wird teilweise zu Dead Cap
+const deadOf = x => x.yrs > 1 ? r1(x.sal * 0.3 * (x.yrs - 1)) : 0;
+function release(x, why) { const d = deadOf(x); CAR.dead = r1((CAR.dead || 0) + d); const i = CAR.bench.indexOf(x); if (i >= 0) CAR.bench.splice(i, 1); else { const sl = POS.find(p => CAR.roster[p] === x); if (sl) delete CAR.roster[sl]; } x.gone = true; return d; }
+// Verletzungen: nach jedem eigenen Spiel kann ein Starter ein paar Wochen ausfallen – dann springt ein Backup ein
+function injTick(played) {
+  const notes = [];
+  squadAll().forEach(x => { if (!x.inj) return; x.inj--; if (!x.inj) { delete x.inj; notes.push(`${x.n} (${baseP(x.pos)}) ist wieder fit${CAR.manual && !isStarter(x) ? ' – im Kader einwechseln' : ''}`); } });
+  if (played) for (const sl of POS) { const x = CAR.roster[sl]; if (!x || x.inj || Math.random() > (isST(sl) ? 0.004 : 0.016)) continue; x.inj = Math.random() < 0.12 ? ri(5, 8) : ri(1, 4); notes.push(`🩹 Verletzung: ${x.n} (${baseP(sl)}) fällt ${x.inj} ${x.inj === 1 ? 'Woche' : 'Wochen'} aus`); }
+  // Für jede Position genug gesunde Spieler – sonst Notverpflichtung (bei vollem Kader muss der schwächste Backup gehen)
+  for (const b of BASES) while (squadAll().filter(x => baseP(x.pos) === b && !x.inj).length < SLOTS[b]) {
+    if (squadAll().length >= ROSTER_MAX) { const c = CAR.bench.filter(x => x.pos !== b && !x.inj && CAR.bench.filter(y => y.pos === x.pos).length + SLOTS[x.pos] > SLOTS[x.pos]).sort((p, q) => (p.ovr + p.pot) - (q.ovr + q.pot))[0]; if (c) { release(c); notes.push(`Entlassen: ${c.n} (${c.pos})`); } }
+    const p = genPlayer(b, ri(27, 31), 52, 60); p.pot = p.ovr; p.sal = r1(MINSAL * capMul()); p.yrs = 1; CAR.bench.push(p); notes.push(`Notverpflichtung: ${p.n} (${b}, ${p.ovr})`); }
+  if (!CAR.manual) { const before = POS.map(p => CAR.roster[p] && CAR.roster[p].id).join(); assignStarters(); POS.forEach(p => { if (!before.split(',').includes(String(CAR.roster[p].id))) notes.push(`${CAR.roster[p].n} spielt jetzt als ${baseP(p)}`); }); }
+  else for (const sl of POS) { const x = CAR.roster[sl]; if (!x || !x.inj) continue; const b = baseP(sl), g = CAR.bench.filter(y => y.pos === b && !y.inj).sort((p, q) => q.ovr - p.ovr)[0];
+    if (g) { lineSwap(x.id, g.id); notes.push(`${g.n} ersetzt ${x.n} als ${b}`); } }
+  if (notes.length) { CAR.log.unshift(`Saison ${CAR.season}: ${notes.join(' · ')}`); CAR.log = CAR.log.slice(0, 12); }
 }
 // Liga wie die NFL: 2 Conferences (Westen/Osten nach Lage der Städte), je 4 Divisions mit 4 Teams
 const CONFS = ['Weiß', 'Schwarz'], CONF_NAME = ['Weiße Conference (Westen)', 'Schwarze Conference (Osten)'], DIV_DIR = ['Nord', 'Süd', 'Ost', 'West'];
@@ -2560,7 +2621,7 @@ function buildLeague(me) {
 function newCareer(me) {
   CAR = { v: 2, team: me, R: {}, season: 1, week: 0, phase: 'reg', hist: [], titles: 0, nid: 0, log: [], lvl: carLvlPick || 'mid', opt: { ...carOptPick } }; carLvlPick = null;
   buildLeague(me);
-  CAR.roster = {}; for (const p of POS) CAR.roster[p] = genPlayer(p, ri(23, 29), 62, 72); CAR.bench = []; CAR.futPicks = [];
+  CAR.v = 3; CAR.futPicks = []; CAR.dead = 0; CAR.coach = genCoach(3); buildSquad(62, 72);
   newSeason(); carSave();
 }
 // Alte Karrieren (12 Teams) auf die neue Liga umstellen – Kader, Titel und Historie bleiben
@@ -2633,7 +2694,7 @@ function addRes(a, b, sa, sb) { const A = CAR.tbl[a], B = CAR.tbl[b]; A.pf += sa
 function standings() { return CAR.league.slice().sort((x, y) => { const X = CAR.tbl[x], Y = CAR.tbl[y]; return (Y.w + Y.t / 2) - (X.w + X.t / 2) || (Y.pf - Y.pa) - (X.pf - X.pa); }); }
 function carAfterGame(benched) {
   if (!CAR) return; const me = CAR.team, ng = nextGame(), my = S.score, op = S.opp, win = !benched && my > op, tie = !benched && my === op;
-  for (const r of POS) { const pl = CAR.roster[r], x = S.ps[r] || (isDef(r) ? blankPS() : null); if (!pl || !x) continue; const s0 = pl.st[CAR.season] || (pl.st[CAR.season] = blankPS()); for (const k in x) s0[k] += x[k]; s0.g = (s0.g || 0) + 1; }
+  for (const r of POS) { const pl = CAR.roster[r], x = S.ps[r] || blankPS(); if (!pl) continue; const s0 = pl.st[CAR.season] || (pl.st[CAR.season] = blankPS()); for (const k in x) s0[k] += x[k]; s0.g = (s0.g || 0) + 1; }
   const txt = `${win ? 'Sieg' : tie ? 'Unentschieden' : 'Niederlage'} gegen ${TEAMS[ng.opp][0]} – ${my} : ${op}`; CAR.log.unshift(ng.title + ': ' + txt); CAR.log = CAR.log.slice(0, 12); injTick(true);
   if (CAR.phase === 'reg') {
     const wk = [];
@@ -2688,21 +2749,27 @@ function seasonEnd(champ) {
   CAR.hist.push({ s: CAR.season, w: T0.w, l: T0.l, t: T0.t, place: CAR.place, placeTxt: CAR.placeTxt, champ: TEAMS[champ][0], mine }); CAR.placeTxt = '';
   CAR.log.unshift(mine ? `Saison ${CAR.season}: WEATHER-BOWL-SIEGER! 🏆` : `Saison ${CAR.season}: Meister wurde ${TEAMS[champ][0]}.`);
   seasonAwards();
-  const notes = [], squad = POS.map(p => CAR.roster[p]).concat(CAR.bench || []); squad.forEach(x => { delete x.inj; });
-  for (const pl of squad) { pl.age++; const old = pl.ovr, p = pl.pos;
-    if (pl.age <= 26) pl.ovr = Math.min(pl.pot, pl.ovr + ri(1, 4) + Math.round((pl.pot - pl.ovr) * 0.15)); else if (pl.age <= 30) pl.ovr = Math.min(99, Math.max(40, pl.ovr + ri(-1, 2))); else pl.ovr = Math.max(40, pl.ovr - ri(1, 4));
-    if (pl.ovr !== old) notes.push(`${pl.n} (${baseP(p)}): ${old} → ${pl.ovr}`);
-    if (pl.age >= 35) { notes.push(`${pl.n} beendet mit ${pl.age} seine Karriere.`); CAR.retired = (CAR.retired || []).concat([pl]); pl.gone = true; } }
-  CAR.bench = (CAR.bench || []).filter(x => !x.gone); if (CAR.manual) lineFix(); for (const p of POS) if (CAR.roster[p].gone) { CAR.roster[p] = genPlayer(p, ri(24, 28), 58, 66); notes.push(`Neu im Kader: ${CAR.roster[p].n} (${baseP(p)}, ${CAR.roster[p].ovr}).`); }
-  const before = POS.map(p => CAR.roster[p].id).join(); lineup(); if (!CAR.manual && POS.map(p => CAR.roster[p].id).join() !== before) notes.push('Aufstellung: die Stärksten spielen');
-  if (CAR.manual) { const better = CAR.bench.filter(x => POS.some(p => baseP(p) === x.pos && CAR.roster[p].ovr < x.ovr)); if (better.length) notes.push(`Auf der Bank stärker als ein Starter: ${better.map(x => x.n + ' (' + x.pos + ', ' + x.ovr + ')').join(', ')} – im Kader einwechseln`); }
+  const notes = [], squad = squadAll(); squad.forEach(x => { delete x.inj; });
+  // Entwicklung: junge Spieler wachsen (mit gutem Coach schneller), ab 31 lassen sie nach
+  const dev = COACH_DEV[(CAR.coach ? CAR.coach.st : 3) - 1], ch = [];
+  for (const pl of squad) { pl.age++; const old = pl.ovr, kp = isST(pl.pos);
+    if (pl.age <= 26) pl.ovr = Math.min(pl.pot, pl.ovr + Math.round((ri(1, 4) + (pl.pot - pl.ovr) * 0.15) * dev)); else if (pl.age <= (kp ? 34 : 30)) pl.ovr = Math.min(99, Math.max(40, pl.ovr + ri(-1, 2))); else pl.ovr = Math.max(40, pl.ovr - ri(1, 4));
+    if (pl.ovr !== old) ch.push([pl, old]);
+    if (pl.age >= (kp ? 39 : 35)) { notes.push(`${pl.n} (${baseP(pl.pos)}) beendet mit ${pl.age} seine Karriere`); CAR.retired = (CAR.retired || []).concat([{ n: pl.n, pos: baseP(pl.pos), ovr: pl.ovr }]); pl.gone = true; }
+    pl.yrs = Math.max(0, (pl.yrs || 1) - 1); }
+  ch.sort((a, b) => Math.abs(b[0].ovr - b[1]) - Math.abs(a[0].ovr - a[1])).slice(0, 8).forEach(([pl, old]) => notes.unshift(`${pl.n} (${baseP(pl.pos)}): ${old} → ${pl.ovr}`));
+  CAR.bench = CAR.bench.filter(x => !x.gone); for (const p of POS) if (CAR.roster[p] && CAR.roster[p].gone) delete CAR.roster[p];
+  lineup();
+  // Coach: Vertrag läuft ab, nach starken Saisons wird ein Top-Coach abgeworben
+  const C = CAR.coach; if (C) { C.yrs--; const deep = mine || T0.w >= 12 || (CAR.lastPo && CAR.lastPo.hist.some(h => h.st === 'conf' && h.g.includes(me)));
+    if (C.st >= 4 && deep && Math.random() < (C.st === 5 ? 0.3 : 0.2)) { notes.push(`Dein ${C.st}-Sterne-Coach ${C.n} wurde von einem anderen Team abgeworben!`); CAR.log.unshift(`Saison ${CAR.season}: Coach ${C.n} wurde abgeworben.`); CAR.coach = null; } }
   for (const i of CAR.league) if (i !== me) CAR.R[i] = Math.max(60, Math.min(92, CAR.R[i] + ri(-3, 3)));
+  CAR.devNotes = notes; CAR.place = 0;
+  if (CAR.season >= 10) { CAR.phase = 'done'; return; }
   // Draft-Reihenfolge wie in der NFL: das schwächste Team pickt zuerst, der Weather-Bowl-Sieger als Letzter
-  const order = standings().reverse().filter(t => t !== champ).concat([champ]), no = order.indexOf(me) + 1;
-  const picks = [1, 2, 3].map(r => ({ r, no, src: '' })).concat((CAR.futPicks || []).map(x => ({ r: x.r, no, src: x.src }))).sort((a, b) => a.r - b.r || a.no - b.no); CAR.futPicks = [];
-  CAR.devNotes = notes; CAR.phase = 'draft'; CAR.draft = { picks, i: 0, order, board: [], gi: 0, tr: {} }; draftSetup(); CAR.place = 0;
+  CAR.dOrder = standings().reverse().filter(t => t !== champ).concat([champ]);
+  startOffseason();
 }
-// Auszeichnungen deines Teams am Saisonende: MVP, bester Rookie, bester Defense-Spieler
 const offSc = c => (c.pyd || 0) * 0.04 + (c.ptd || 0) * 4 - (c.int || 0) * 2 + ((c.ry || 0) + (c.recy || 0)) * 0.1 + ((c.rtd || 0) + (c.rectd || 0)) * 6;
 const defSc = c => (c.tk || 0) + (c.sk || 0) * 3 + (c.dint || 0) * 4;
 const awLine = (c, def) => def ? `${c.tk || 0} Tackles · ${c.sk || 0} Sacks · ${c.dint || 0} INT` : c.att ? `${c.comp}/${c.att} Pässe · ${c.pyd} Yds · ${c.ptd} TD` : `${(c.ry || 0) + (c.recy || 0)} Yds · ${(c.rtd || 0) + (c.rectd || 0)} TD`;
@@ -2715,86 +2782,156 @@ function seasonAwards() {
   if (parts.length) CAR.log.unshift(`🏅 Saison ${sea}: ${parts.join(' · ')}`);
 }
 const awHtml = (a, esc) => `<div class="awd">${[['🏅 MVP', a.mvp], ['🌱 Rookie des Jahres', a.roy], ['🛡️ Defense-Spieler', a.dpoy]].map(([k, v]) => `<div><small>${k}</small>${v ? `<b>${esc(v.n)} <span class="pb${['DL', 'LB', 'CB', 'S'].includes(v.pos) ? ' d' : ''}">${v.pos}</span></b><small>${esc(v.t)}</small>` : `<b>–</b><small>${k.includes('Rookie') ? 'kein Rookie mit Einsätzen' : 'keine Werte'}</small>`}</div>`).join('')}</div>`;
-// Talente für den aktuellen Pick: frühe Picks und frühe Runden bekommen den stärkeren Talente-Pool
+// Offseason wie in der NFL: ① Verträge verlängern ② Free Agency ③ Draft (7 Runden) ④ Kader auf 53 reduzieren
+function startOffseason() {
+  CAR.phase = 'resign'; CAR.dead = 0; CAR.place = 0;
+  if (!CAR.dOrder) CAR.dOrder = standings().reverse();
+  const nx = capOf(CAR.season + 1) / capOf(CAR.season);
+  squadAll().forEach(x => { if (x.yrs <= 0) { x.dem = r1(mval(baseP(x.pos), x.ovr, x.age) * rnd(1.0, 1.2)); x.demY = yrsFor(x.age); } });
+  CAR.coachPool = [1, 2, 3, 4, 5].map(genCoach).sort(() => Math.random() - 0.5).slice(0, 4).sort((a, b) => b.st - a.st);
+  if (CAR.coach && CAR.coach.yrs <= 0) CAR.coach.dem = r1(CAR.coach.sal * rnd(1.05, 1.25) * nx);
+}
+const OFFSTEPS = [['resign', 'Verträge'], ['fa', 'Free Agency'], ['draft', 'Draft'], ['cut', 'Kader 53']];
+const offBar = () => `<div class="offbar">${OFFSTEPS.map(([k, l], i) => `<span class="${CAR.phase === k ? 'cur' : OFFSTEPS.findIndex(x => x[0] === CAR.phase) > i ? 'done' : ''}">${i + 1}. ${l}</span>`).join('')}</div>`;
+const capBox = () => { const cap = curCap(), pay = payroll(), sp = r1(cap - pay), n = squadAll().length; return `<div class="capbox"><div><small>Salary Cap ${OFFSEASON.includes(CAR.phase) ? 'Saison ' + (CAR.season + 1) : ''}</small><b>${money(cap)} Mio. $</b></div><div><small>Gehälter${CAR.dead ? ` (inkl. ${money(CAR.dead)} Dead Cap)` : ''}</small><b>${money(pay)}</b></div><div><small>Frei</small><b class="${sp < 0 ? 'neg' : 'pos'}">${money(sp)}</b></div><div><small>Kader</small><b class="${n > ROSTER_MAX ? 'neg' : ''}">${n}/${ROSTER_MAX}</b></div><span class="capbar"><i style="width:${Math.min(100, pay / cap * 100)}%"></i></span></div>`; };
+const coachBox = (esc, offer) => { const C = CAR.coach;
+  return `<div class="coachb"><div><small>Head Coach</small>${C ? `<b>${esc(C.n)}</b> <span class="cst">${coachStars(C.st)}</span><small>${money(C.sal)} Mio. $ · ${C.yrs > 0 ? 'noch ' + C.yrs + ' J.' : 'Vertrag läuft aus'} · Entwicklung ×${COACH_DEV[C.st - 1]}</small>` : '<b class="neg">Kein Coach – bitte einstellen</b>'}</div>
+    ${offer && C && C.yrs <= 0 ? `<button type="button" class="tbtn on" data-coachext="1">Verlängern: ${money(C.dem)} Mio. · 3 J.</button>` : ''}${offer ? `<button type="button" class="tbtn" data-coachopen="1">${coachOpen ? 'Schließen' : C ? 'Coach wechseln' : 'Coaches ansehen'}</button>` : ''}</div>
+    ${offer && (coachOpen || !C) ? `<div class="clist">${CAR.coachPool.map((c, k) => `<button type="button" class="drow" data-coachhire="${k}"${c.sal > capSpace() + (C ? (C.yrs > 0 ? 0 : 0) : 0) ? ' disabled' : ''}><span class="dn"><b>${esc(c.n)}</b> <span class="cst">${coachStars(c.st)}</span></span><span class="dv"><span class="facost">${money(c.sal)} Mio.</span></span><span><small>Entwicklung ×${COACH_DEV[c.st - 1]} · ${c.yrs} J.</small></span><span class="dc">${c.st >= 4 ? 'kann nach Erfolgen abgeworben werden' : c.st <= 2 ? 'günstig, Talente wachsen langsamer' : 'solide'}</span></button>`).join('')}</div><p class="pbhow">Das Coach-Gehalt zählt in Weather Bowl gegen den Salary Cap. Ein Wechsel kostet die Hälfte des Restvertrags als Dead Cap.</p>` : ''}`; };
+let coachOpen = false;
+function coachHire(k) { const c = CAR.coachPool[k], C = CAR.coach; if (!c) return; if (C && C.yrs > 0) CAR.dead = r1((CAR.dead || 0) + C.sal * C.yrs * 0.5);
+  if (c.sal > capSpace() + (C && C.yrs > 0 ? C.sal : C ? 0 : 0)) return; CAR.coach = { n: c.n, st: c.st, sal: c.sal, yrs: c.yrs }; CAR.coachPool.splice(k, 1); coachOpen = false;
+  CAR.log.unshift(`Neuer Head Coach: ${c.n} (${c.st}★, ${money(c.sal)} Mio. $, ${c.yrs} J.)`); carSave(); openCareer(); }
+function coachExt() { const C = CAR.coach; if (!C || C.yrs > 0) return; C.sal = C.dem; C.yrs = 3; delete C.dem; CAR.log.unshift(`Coach ${C.n} verlängert (3 J.).`); carSave(); openCareer(); }
+// ① Verträge: auslaufende Spieler verlängern oder gehen lassen
+function resignHtml(esc) {
+  const exp = squadAll().filter(x => x.yrs <= 0).sort((a, b) => b.ovr - a.ovr), sp = capSpace();
+  return `${offBar()}<h3 class="hofh">Offseason nach Saison ${CAR.season}</h3>${capBox()}
+    ${CAR.awards && CAR.awards.length && CAR.awards[CAR.awards.length - 1].s === CAR.season ? `<h3 class="hofh">Auszeichnungen Saison ${CAR.season}</h3>${awHtml(CAR.awards[CAR.awards.length - 1], esc)}` : ''}
+    ${CAR.devNotes && CAR.devNotes.length ? `<p class="pbhow">Entwicklung: ${CAR.devNotes.map(esc).join(' · ')}</p>` : ''}
+    ${coachBox(esc, true)}
+    <h3 class="hofh">Auslaufende Verträge (${exp.length})</h3>
+    ${exp.length ? `<div class="dlist">${exp.map(x => { const b = baseP(x.pos), avg = posAvg(b), ok = x.dem <= sp; return `<div class="drow rsrow"><span class="dn"><b>${esc(x.n)}</b><span class="pb${isDef(b) ? ' d' : isST(b) ? ' s' : ''}">${b}</span> <small>${x.age} J. · Stärke ${x.ovr} · Pot ${x.pot}</small></span>
+      <span class="dv"><span>bisher ${money(x.sal)}</span></span><span class="dc" style="text-align:left">fordert <b>${money(x.dem)} Mio.</b> für ${x.demY} J. · Ø ${b} ${money(avg)} Mio.</span>
+      <span class="rsb"><button type="button" class="tbtn on" data-rs="${x.id}"${ok ? '' : ' disabled'}>Verlängern</button><button type="button" class="tbtn" data-rl="${x.id}">Gehen lassen</button></span></div>`; }).join('')}</div>` : '<p class="pbhow">Keine auslaufenden Verträge.</p>'}
+    <button type="button" class="btn kick" data-rsdone="1" style="width:100%;margin-top:10px"${CAR.coach ? '' : ' disabled'}>Weiter zur Free Agency${exp.length ? ' (Rest geht)' : ''}</button>`;
+}
+function resignOne(id, keep) { const x = squadAll().find(y => y.id === id); if (!x || x.yrs > 0) return;
+  if (keep) { if (x.dem > capSpace()) return; x.sal = x.dem; x.yrs = x.demY; delete x.dem; delete x.demY; CAR.log.unshift(`Verlängert: ${x.n} (${baseP(x.pos)}) – ${money(x.sal)} Mio. $ für ${x.yrs} J.`); }
+  else { release(x); CAR.log.unshift(`${x.n} (${baseP(x.pos)}) verlässt das Team als Free Agent.`); }
+  lineup(); carSave(); openCareer(); }
+function resignDone() { if (!CAR.coach) return; squadAll().filter(x => x.yrs <= 0).forEach(x => release(x)); lineup(); CAR.phase = 'fa'; CAR.fa = { pool: genFA() }; carSave(); openCareer(); draftTop(); }
+// ② Free Agency: Spieler anderer Teams mit Gehaltsforderung und Laufzeit
+function genFA() { const a = []; const P0 = ['QB', 'QB', 'RB', 'RB', 'WR', 'WR', 'WR', 'TE', 'OL', 'OL', 'OL', 'DL', 'DL', 'DL', 'LB', 'LB', 'CB', 'CB', 'CB', 'S', 'S', 'K', 'P', pick(['OL', 'DL', 'WR', 'CB'])];
+  P0.forEach(pos => { const age = ri(25, 33), p = genPlayer(pos, age, 60, age <= 29 ? 86 : 82); p.pot = Math.min(99, p.ovr + (age <= 26 ? ri(0, 6) : 0)); p.dem = r1(mval(pos, p.ovr, age) * rnd(1.0, 1.2)); p.yrs = yrsFor(age); a.push(p); });
+  return a.sort((x, y) => y.ovr - x.ovr); }
+function faSign(k) { const F = CAR.fa, p = F.pool[k]; if (!p || p.signed || p.dem > capSpace() || squadAll().length >= OFF_MAX) return; p.signed = true;
+  const q = { ...p, sal: p.dem }; delete q.dem; delete q.signed; CAR.bench.push(q); lineup(); const st = isStarter(q);
+  CAR.log.unshift(`Free Agency: ${q.n} (${baseP(q.pos)}, ${q.ovr}, ${q.age} J.) – ${money(q.sal)} Mio. $ für ${q.yrs} J.${st ? ' – Starter' : ''}`); carSave(); openCareer(); }
+function faDone() { CAR.fa = null; CAR.phase = 'draft'; const no = CAR.dOrder.indexOf(CAR.team) + 1 || 16;
+  const picks = [1, 2, 3, 4, 5, 6, 7].map(r => ({ r, no, src: '' })).concat((CAR.futPicks || []).map(x => ({ r: x.r, no, src: x.src }))).sort((a, b) => a.r - b.r || a.no - b.no); CAR.futPicks = [];
+  CAR.draft = { picks, i: 0, order: CAR.dOrder, board: [], gi: 0, tr: {} }; draftSetup(); carSave(); openCareer(); draftTop(); }
+function faHtml(esc) {
+  const F = CAR.fa, sp = capSpace(), list = F.pool.map((p, k) => ({ p, k })).filter(({ p }) => filtOk(p.pos)), full = squadAll().length >= OFF_MAX;
+  return `${offBar()}<h3 class="hofh">Free Agency vor Saison ${CAR.season + 1}</h3>${capBox()}
+    <p class="pbhow">Spieler mit Gehaltsforderung und Laufzeit. Im Vergleich: Ø-Gehalt der Position in der Liga. Ältere Spieler entwickeln sich nicht mehr und lassen ab 31 nach.</p>
+    ${filtChips()}
+    <div class="dlist">${list.map(({ p, k }) => { const b = baseP(p.pos), c = weakStarter(b), df = p.ovr - c.ovr, no = p.signed || p.dem > sp || full;
+      return `<button type="button" class="drow${p.signed ? ' top' : ''}" data-fa="${k}"${no ? ' disabled' : ''}><span class="dn"><b>${esc(p.n)}</b><span class="pb${isDef(b) ? ' d' : isST(b) ? ' s' : ''}">${b}</span> <small>${p.age} J.</small>${p.signed ? '<span class="ttag">Verpflichtet</span>' : ''}</span>
+        <span class="dv"><span>Stärke <b>${p.ovr}</b></span><span class="facost">${money(p.dem)} Mio. · ${p.yrs} J.${!p.signed && p.dem > sp ? ' · zu teuer' : ''}</span></span>
+        <span>${stars(p)}</span><span class="dc">Ø ${b}: ${money(posAvg(b))} · statt ${esc(c.n)} (${c.ovr}) <span class="${df > 0 ? 'up' : df < 0 ? 'dn2' : 'eq'}">${df > 0 ? '+' + df : df < 0 ? df : '±0'}</span></span></button>`; }).join('') || '<p class="pbhow">Kein Spieler auf dieser Position.</p>'}</div>
+    <button type="button" class="btn kick" data-fadone="1" style="width:100%;margin-top:10px">Weiter zum Draft (7 Runden)</button>`;
+}
+// ③ Draft: 7 Runden; Talente für den aktuellen Pick – frühe Picks und frühe Runden bekommen den stärkeren Pool
 function genPros(r, no) {
-  const hi = Math.round(79 - (r - 1) * 5 - (no - 1) / 31 * 7), a = [];
-  ['QB', 'RB', 'WR', 'WR', 'TE', 'DL', 'LB', 'CB', 'S', pick(POS_D.concat(['RB', 'WR', 'TE'])), pick(POS_D), pick(['QB', 'WR', 'DL', 'CB'])].forEach(pos => {
-    const p = genPlayer(pos, ri(21, 23), hi - 22, hi); p.pot = Math.min(99, p.ovr + ri(3, 24)); a.push(p); });
+  const hi = Math.round(79 - (r - 1) * 4 - (no - 1) / 31 * 4), a = [];
+  const L = ['QB', 'RB', 'WR', 'WR', 'TE', 'OL', 'OL', 'DL', 'DL', 'LB', 'CB', 'S']; if (Math.random() < 0.25 + r * 0.05) L[ri(0, 11)] = pick(['K', 'P', 'LS']);
+  L.forEach(pos => { const p = genPlayer(pos, ri(21, 23), Math.max(38, hi - 22), hi); p.pot = Math.min(99, p.ovr + ri(3, 24)); p.sal = rookieSal(r, no); p.yrs = 4; a.push(p); });
   return a;
 }
 function draftSetup() {
   const d = CAR.draft, pk = d.picks[d.i]; if (!pk) return; d.pros = genPros(pk.r, pk.no);
-  // Die Teams vor dir picken die besten Talente (wie in der NFL – Board mit allen Picks seit deinem letzten)
-  if (d.order) { const gi = (pk.r - 1) * 32 + pk.no, ALLP = ['QB', 'RB', 'WR', 'WR', 'TE', 'DL', 'DL', 'LB', 'CB', 'CB', 'S'];
+  if (d.order) { const gi = (pk.r - 1) * 32 + pk.no, ALLP = ['QB', 'RB', 'WR', 'WR', 'TE', 'OL', 'OL', 'DL', 'DL', 'LB', 'CB', 'CB', 'S'];
     for (let g = (d.gi || 0) + 1; g < gi; g++) { const r = Math.ceil(g / 32), no = (g - 1) % 32 + 1; if (d.picks.some(x => x.r === r && x.no === no)) continue;
       let tm = d.order[no - 1]; if (tm === CAR.team) tm = (d.tr || {})[r + '-' + no]; if (tm == null || tm === CAR.team) continue;
-      const hi = Math.round(85 - (r - 1) * 5 - (no - 1) / 31 * 7), x = genPlayer(pick(ALLP), ri(21, 23), hi - 12, hi); x.pot = Math.min(99, x.ovr + ri(3, 18));
-      d.board.push({ r, no, t: tm, n: x.n, pos: x.pos, ovr: x.ovr, pot: x.pot }); }
-    d.gi = gi; }
-  const nn = Math.min(32, pk.no + ri(5, 9)); d.offer = pk.no <= 26 ? { no: nn, r3: pk.r < 3 } : null;
+      const hi = Math.round(85 - (r - 1) * 4 - (no - 1) / 31 * 4); CAR.nid++; const ovr = ri(Math.max(40, hi - 12), hi);
+      d.board.push({ r, no, t: tm, n: pick(FN) + ' ' + pick(LN), pos: pick(ALLP), ovr, pot: Math.min(99, ovr + ri(3, 18)) }); }
+    if (d.board.length > 240) d.board = d.board.slice(-240); d.gi = gi; }
+  const nn = Math.min(32, pk.no + ri(5, 9)); d.offer = pk.no <= 26 ? { no: nn, rx: Math.min(7, pk.r + 2), now: pk.r + 2 <= 7 } : null;
 }
 const draftTop = () => { const c = $('carC').closest('.card'); if (c) c.scrollTop = 0; };
-function draftNext() { const d = CAR.draft; d.i++; if (d.i >= d.picks.length) { CAR.draft = null; if (CAR.season >= 10) { CAR.season++; CAR.phase = 'done'; } else { CAR.phase = 'fa'; CAR.fa = { budget: 12, pool: genFA() }; } } else draftSetup(); carSave(); openCareer(); draftTop(); }
-// Free Agency: erfahrene Spieler (27–32 Jahre) für ein Budget von 12 Mio. $ pro Offseason – sie wachsen nicht mehr
-function genFA() { const a = []; ['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'CB', 'S', pick(POS_D), pick(['RB', 'WR', 'TE']), pick(['WR', 'CB', 'DL'])].forEach(pos => {
-  const p = genPlayer(pos, ri(27, 32), 66, 86); p.pot = p.ovr; p.cost = Math.max(1, Math.round((p.ovr - 62) / 3 - (p.age - 28) * 0.6)); a.push(p); }); return a.sort((x, y) => y.ovr - x.ovr); }
-function faSign(k) { const F = CAR.fa, p = F.pool[k]; if (!p || p.signed || p.cost > F.budget) return; F.budget -= p.cost; p.signed = true;
-  const q = { ...p }; delete q.cost; delete q.signed; CAR.bench.push(q); const cut = lineup(), st = isStarter(q);
-  CAR.log.unshift(`Free Agency: ${q.n} (${q.pos}, ${q.ovr}, ${q.age} J.) für ${p.cost} Mio. $ – ${st ? 'spielt sofort' : 'auf der Bank'}.${cut.length ? ' Entlassen: ' + cut.map(x => x.n).join(', ') + '.' : ''}`); carSave(); openCareer(); }
-function faDone() { CAR.fa = null; CAR.season++; newSeason(); carSave(); openCareer(); draftTop(); }
-function faHtml(esc) {
-  const F = CAR.fa, R = CAR.roster, cmpTo = p => p.pos === 'WR' ? (R.WR1.ovr <= R.WR2.ovr ? R.WR1 : R.WR2) : R[p.pos];
-  const list = F.pool.map((p, k) => ({ p, k })).filter(({ p }) => draftFil === 'all' || (draftFil === 'off' ? !isDef(p.pos) : draftFil === 'def' ? isDef(p.pos) : p.pos === draftFil));
-  return `<div class="dhead"><h3 class="hofh" style="margin:0">Free Agency vor Saison ${CAR.season + 1}</h3></div>
-    <div class="fabud">Budget: <b>${F.budget} Mio. $</b> von 12 <span style="--w:${F.budget / 12 * 100}%"></span></div>
-    <p class="pbhow">Erfahrene Spieler verstärken dich sofort, entwickeln sich aber nicht mehr und lassen ab 31 nach. Unverbrauchtes Budget verfällt.</p>
-    <div class="dfil">${DFIL.map(([k, l]) => `<button type="button" class="tbtn${draftFil === k ? ' on' : ''}" data-dfil="${k}">${l || k}</button>`).join('')}</div>
-    <div class="dlist">${list.map(({ p, k }) => { const c = cmpTo(p), df = p.ovr - c.ovr, no = p.signed || p.cost > F.budget;
-      return `<button type="button" class="drow${p.signed ? ' top' : ''}" data-fa="${k}"${no ? ' disabled' : ''}><span class="dn"><b>${esc(p.n)}</b><span class="pb${isDef(p.pos) ? ' d' : ''}">${p.pos}</span> <small>${p.age} J.</small>${p.signed ? '<span class="ttag">Verpflichtet</span>' : ''}</span>
-        <span class="dv"><span>Stärke <b>${p.ovr}</b></span><span class="facost">${p.cost} Mio.${!p.signed && p.cost > F.budget ? ' · zu teuer' : ''}</span></span>
-        <span>${stars(p)}</span><span class="dc">statt ${esc(c.n)} (${c.ovr}) <span class="${df > 0 ? 'up' : df < 0 ? 'dn2' : 'eq'}">${df > 0 ? '+' + df : df < 0 ? df : '±0'}</span></span></button>`; }).join('') || '<p class="pbhow">Kein Spieler auf dieser Position.</p>'}</div>
-    <button type="button" class="btn kick" data-fadone="1" style="width:100%;margin-top:10px">Fertig – Saison ${CAR.season + 1} starten</button>`;
-}
+function draftNext() { const d = CAR.draft; d.i++; if (d.i >= d.picks.length) { CAR.draft = null; CAR.phase = 'cut'; CAR.cutSel = []; } else draftSetup(); carSave(); openCareer(); draftTop(); }
 function draftPick(k) {
   const d = CAR.draft, pk = d.picks[d.i], p = d.pros[k]; if (!p) return; const b = p.pos;
-  p.rk = CAR.season + 1; CAR.bench.push(p); const cut = lineup(), st = POS.some(q => CAR.roster[q] === p);
-  CAR.log.unshift(`Draft R${pk.r} Nr. ${pk.no}: ${p.n} (${b}, ${p.ovr}/${p.pot}) – ${st ? 'spielt sofort' : CAR.manual ? 'kommt auf die Bank (im Kader einwechseln)' : 'kommt auf die Bank und entwickelt sich'}.${cut.length ? ' Entlassen: ' + cut.map(x => x.n).join(', ') + '.' : ''}`);
+  p.rk = CAR.season + 1; CAR.bench.push(p); lineup(); const st = isStarter(p);
+  CAR.log.unshift(`Draft R${pk.r} Nr. ${pk.no}: ${p.n} (${b}, ${p.ovr}/${p.pot}) – Rookie-Vertrag ${money(p.sal)} Mio. $ · 4 J.${st ? ' – Starter' : ''}`);
   draftNext();
 }
 function draftTrade() {
   const d = CAR.draft, pk = d.picks[d.i], o = d.offer; if (!o) return;
   if (d.order) d.tr[pk.r + '-' + pk.no] = d.order[o.no - 1];
-  d.picks.splice(d.i, 1, { r: pk.r, no: o.no, src: 'Tausch' }); if (o.r3) d.picks.push({ r: 3, no: o.no, src: 'Tausch' }); else CAR.futPicks.push({ r: 3, src: 'Tausch' });
+  d.picks.splice(d.i, 1, { r: pk.r, no: o.no, src: 'Tausch' }); if (o.now) d.picks.push({ r: o.rx, no: o.no, src: 'Tausch' }); else CAR.futPicks.push({ r: 7, src: 'Tausch' });
   d.picks = d.picks.slice(0, d.i).concat(d.picks.slice(d.i).sort((a, b) => a.r - b.r || a.no - b.no));
-  CAR.log.unshift(`Draft: Pick R${pk.r} Nr. ${pk.no} getauscht gegen Nr. ${o.no} + Runde-3-Pick${o.r3 ? '' : ' (nächste Saison)'}.`);
+  CAR.log.unshift(`Draft: Pick R${pk.r} Nr. ${pk.no} getauscht gegen Nr. ${o.no} + Runde-${o.now ? o.rx : 7}-Pick${o.now ? '' : ' (nächste Saison)'}.`);
   draftSetup(); carSave(); openCareer(); draftTop();
 }
 function draftKeep() { const pk = CAR.draft.picks[CAR.draft.i]; CAR.futPicks.push({ r: pk.r, src: 'aufgehoben' }); CAR.log.unshift(`Draft: Pick R${pk.r} Nr. ${pk.no} aufgehoben – nächste Saison zwei Picks in Runde ${pk.r}.`); draftNext(); }
-// Sterne: volle = Stärke heute, blasse = Potenzial (auch halbe Sterne)
 const sv = v => Math.max(0.5, Math.min(5, Math.round((v - 50) / 10 * 2) / 2));
 const stars = p => { const c = sv(p.ovr), q = Math.max(c, sv(p.pot)); let h = ''; for (let i = 0; i < Math.ceil(q); i++) h += `<span class="st">★<i class="p" style="width:${Math.max(0, Math.min(1, q - i)) * 100}%">★</i><i class="c" style="width:${Math.max(0, Math.min(1, c - i)) * 100}%">★</i></span>`; return `<span class="sr" title="Stärke ${c} ★ · Potenzial ${q} ★">${h}</span>`; };
-const DFIL = [['all', 'Alle'], ['off', 'Offense'], ['def', 'Defense'], ['QB'], ['RB'], ['WR'], ['TE'], ['DL'], ['LB'], ['CB'], ['S']];
+const DFIL = [['all', 'Alle'], ['off', 'Offense'], ['def', 'Defense'], ['st', 'Special'], ['QB'], ['RB'], ['WR'], ['TE'], ['OL'], ['DL'], ['LB'], ['CB'], ['S'], ['K'], ['P'], ['LS']];
 let draftFil = 'all', kSel = null;
+const filtOk = pos => { const b = baseP(pos); return draftFil === 'all' || (draftFil === 'off' ? OFF_B.includes(b) : draftFil === 'def' ? DEF_B.includes(b) : draftFil === 'st' ? ST_B.includes(b) : b === draftFil); };
+const filtChips = () => `<div class="dfil">${DFIL.map(([k, l]) => `<button type="button" class="tbtn${draftFil === k ? ' on' : ''}" data-dfil="${k}">${l || k}</button>`).join('')}</div>`;
+const weakStarter = b => POS.filter(p => baseP(p) === b).map(p => CAR.roster[p]).filter(Boolean).sort((x, y) => x.ovr - y.ovr)[0] || { n: '–', ovr: 0 };
 function draftHtml(esc) {
-  const d = CAR.draft, pk = d.picks[d.i], R = CAR.roster;
-  const cmpTo = p => p.pos === 'WR' ? (R.WR1.ovr <= R.WR2.ovr ? R.WR1 : R.WR2) : R[p.pos];
+  const d = CAR.draft, pk = d.picks[d.i];
   const val = p => (p.ovr + p.pot) / 2, all = d.pros.slice().sort((a, b) => val(b) - val(a) || b.pot - a.pot), top = all.slice(0, 2);
-  const list = all.filter(p => draftFil === 'all' || (draftFil === 'off' ? !isDef(p.pos) : draftFil === 'def' ? isDef(p.pos) : p.pos === draftFil));
+  const list = all.filter(p => filtOk(p.pos));
   const mo = Math.max(...list.map(p => p.ovr)), mp = Math.max(...list.map(p => p.pot));
-  const pTxt = x => `R${x.r} · Nr. ${x.no}${x.src ? ' (' + x.src + ')' : ''}`;
-  return `<div class="dhead"><h3 class="hofh" style="margin:0">Draft · Runde ${pk.r} · dein Pick: Nr. ${pk.no}</h3><small>Saison ${CAR.season} vorbei</small></div>
+  const pTxt = x => `R${x.r} · Nr. ${x.no}${x.src ? ' (' + x.src + ')' : ''}`, pb = b => `<span class="pb${isDef(b) ? ' d' : isST(b) ? ' s' : ''}" title="${POSN[b]}">${b}</span>`;
+  return `${offBar()}<div class="dhead"><h3 class="hofh" style="margin:0">Draft · Runde ${pk.r} von 7 · dein Pick: Nr. ${pk.no}</h3><small>Kader jetzt ${squadAll().length} – nach dem Draft auf 53 reduzieren</small></div>
     <div class="dpicks">${d.picks.map((x, k) => `<span class="${k === d.i ? 'cur' : k < d.i ? 'done' : ''}">${pTxt(x)}</span>`).join('')}</div>
-    ${d.i === 0 && CAR.awards && CAR.awards.length && CAR.awards[CAR.awards.length - 1].s === CAR.season ? `<h3 class="hofh">Auszeichnungen Saison ${CAR.season}</h3>${awHtml(CAR.awards[CAR.awards.length - 1], esc)}` : ''}
-    ${d.i === 0 && CAR.devNotes && CAR.devNotes.length ? `<p class="pbhow">Entwicklung: ${CAR.devNotes.map(esc).join(' · ')}</p>` : ''}
-    ${d.board && d.board.length ? `<details class="dbrd"><summary>📋 Vor dir gepickt: ${d.board.length} Spieler · zuletzt ${esc(d.board[d.board.length - 1].n)} (${d.board[d.board.length - 1].pos}) zu ${esc(TEAMS[d.board[d.board.length - 1].t][0])}</summary><div class="dbl">${d.board.slice().reverse().map(x => `<div><i>R${x.r}·${x.no}</i><b>${esc(x.n)}</b><span class="pb${isDef(x.pos) ? ' d' : ''}">${x.pos}</span><small>${x.ovr}/${x.pot}</small><em>${esc(TEAMS[x.t][0])}</em></div>`).join('')}</div></details>` : ''}
-    <div class="dfil">${DFIL.map(([k, l]) => `<button type="button" class="tbtn${draftFil === k ? ' on' : ''}" data-dfil="${k}">${l || k}</button>`).join('')}</div>
-    <div class="dlist">${list.map(p => { const c = cmpTo(p), df = p.ovr - c.ovr, k = d.pros.indexOf(p);
-      return `<button type="button" class="drow${top.includes(p) ? ' top' : ''}" data-draft="${k}"><span class="dn"><b>${esc(p.n)}</b><span class="pb${isDef(p.pos) ? ' d' : ''}" title="${POSN[p.pos]}">${p.pos}</span>${top.includes(p) ? '<span class="ttag">Top-Talent</span>' : ''} <small>${p.age} J.</small></span>
+    ${d.board && d.board.length ? `<details class="dbrd"><summary>📋 Vor dir gepickt: ${d.board.length} Spieler · zuletzt ${esc(d.board[d.board.length - 1].n)} (${d.board[d.board.length - 1].pos}) zu ${esc(TEAMS[d.board[d.board.length - 1].t][0])}</summary><div class="dbl">${d.board.slice().reverse().slice(0, 80).map(x => `<div><i>R${x.r}·${x.no}</i><b>${esc(x.n)}</b>${pb(x.pos)}<small>${x.ovr}/${x.pot}</small><em>${esc(TEAMS[x.t][0])}</em></div>`).join('')}</div></details>` : ''}
+    ${filtChips()}
+    <div class="dlist">${list.map(p => { const c = weakStarter(p.pos), df = p.ovr - c.ovr, k = d.pros.indexOf(p);
+      return `<button type="button" class="drow${top.includes(p) ? ' top' : ''}" data-draft="${k}"><span class="dn"><b>${esc(p.n)}</b>${pb(p.pos)}${top.includes(p) ? '<span class="ttag">Top-Talent</span>' : ''} <small>${p.age} J.</small></span>
         <span class="dv"><span>Stärke <b class="${p.ovr === mo ? 'hi' : ''}">${p.ovr}</b></span><span>Pot <b class="${p.pot === mp ? 'hi' : ''}">${p.pot}</b></span></span>
         <span>${stars(p)}</span><span class="dc">statt ${esc(c.n)} (${c.ovr}) <span class="${df > 0 ? 'up' : df < 0 ? 'dn2' : 'eq'}">${df > 0 ? '+' + df : df < 0 ? df : '±0'}</span></span></button>`; }).join('') || '<p class="pbhow">Kein Talent auf dieser Position in diesem Pick.</p>'}</div>
-    <p class="pbhow">Sortiert nach Wert (Stärke + Potenzial). Volle Sterne = Stärke heute, blasse = Potenzial. ${CAR.manual ? 'Deine Aufstellung ist selbst gewählt: Talente kommen auf die Bank – im Kader kannst du sie einwechseln.' : 'Ist das Talent stärker als dein Starter, spielt es sofort – sonst kommt es auf die Bank, entwickelt sich und rückt auf, sobald es besser ist.'}</p>
-    <div class="dpass"><button type="button" data-dtrade="1"${d.offer ? '' : ' disabled'}>🔁 Pick tauschen<small>${d.offer ? `Nr. ${pk.no} → Nr. ${d.offer.no} + Runde-3-Pick${d.offer.r3 ? '' : ' nächste Saison'}` : 'Später Pick – kein Tausch möglich'}</small></button>
-      <button type="button" data-dkeep="1"${CAR.season >= 10 ? ' disabled' : ''}>📦 Pick aufheben<small>${CAR.season >= 10 ? 'Letzte Saison – nicht möglich' : `Nächste Saison zwei Picks in Runde ${pk.r}`}</small></button></div>`;
+    <p class="pbhow">Rookie-Vertrag in diesem Pick: ${money(rookieSal(pk.r, pk.no))} Mio. $ für 4 Jahre. Sortiert nach Wert (Stärke + Potenzial). Volle Sterne = Stärke heute, blasse = Potenzial.</p>
+    <div class="dpass"><button type="button" data-dtrade="1"${d.offer ? '' : ' disabled'}>🔁 Pick tauschen<small>${d.offer ? `Nr. ${pk.no} → Nr. ${d.offer.no} + Runde-${d.offer.now ? d.offer.rx : 7}-Pick${d.offer.now ? '' : ' nächste Saison'}` : 'Später Pick – kein Tausch möglich'}</small></button>
+      <button type="button" data-dkeep="1"${CAR.season >= 9 ? ' disabled' : ''}>📦 Pick aufheben<small>${CAR.season >= 9 ? 'Letzte Offseason – nicht möglich' : `Nächste Saison zwei Picks in Runde ${pk.r}`}</small></button></div>`;
+}
+// ④ Kader auf 53 reduzieren: Spieler zum Entlassen markieren, dann bestätigen
+const keepScore = x => x.ovr + Math.max(0, x.pot - x.ovr) * (x.age <= 24 ? 0.6 : x.age <= 27 ? 0.3 : 0) - Math.max(0, x.sal - mval(baseP(x.pos), x.ovr, x.age)) * 0.4;
+function cutState() { const sel = new Set(CAR.cutSel || []), all = squadAll(), left = all.filter(x => !sel.has(x.id)), dead = all.filter(x => sel.has(x.id)).reduce((a, x) => a + deadOf(x), 0), saved = all.filter(x => sel.has(x.id)).reduce((a, x) => a + x.sal, 0);
+  const short = BASES.filter(b => left.filter(x => baseP(x.pos) === b).length < SLOTS[b]); return { sel, all, left, n: left.length, space: r1(capSpace() + saved - dead), dead: r1(dead), short }; }
+function cutAuto() { CAR.cutSel = []; const st = () => cutState(); let s0 = st();
+  const minB = (b, L) => L.filter(y => baseP(y.pos) === b).length <= Math.max(SLOTS[b], Math.ceil(DEPTH[b] * 0.6));
+  // 1. auf 53 kommen: die Spieler mit dem geringsten Wert gehen
+  for (const x of s0.all.slice().sort((a, b) => keepScore(a) - keepScore(b))) { s0 = st(); if (s0.n <= ROSTER_MAX) break; if (minB(baseP(x.pos), s0.left)) continue; CAR.cutSel.push(x.id); }
+  // 2. unter den Cap kommen: zuerst teure Spieler mit wenig Wert (Ersparnis minus Dead Cap)
+  for (let k = 0; k < 20; k++) { s0 = st(); if (s0.space >= 0) break;
+    const c = s0.left.filter(x => !minB(baseP(x.pos), s0.left) && x.sal - deadOf(x) > 0.3).sort((a, b) => (b.sal - deadOf(b)) / Math.max(1, keepScore(b) - 40) - (a.sal - deadOf(a)) / Math.max(1, keepScore(a) - 40))[0];
+    if (!c) break; CAR.cutSel.push(c.id); }
+  openCareer(); }
+// Kader mit Spielern zum Mindestgehalt auffüllen (1-Jahres-Verträge), dort wo die meisten fehlen
+function fillMin() { const s0 = cutState(); let n = s0.n, sp = s0.space; const sal = r1(MINSAL * capMul()), cnt = b => squadAll().filter(x => baseP(x.pos) === b && !s0.sel.has(x.id)).length; const added = [];
+  while (n < ROSTER_MAX && sp >= sal) { const b = BASES.slice().sort((x, y) => (DEPTH[y] - cnt(y)) - (DEPTH[x] - cnt(x)))[0]; const p = genPlayer(b, ri(24, 30), 48, 58); p.pot = Math.min(99, p.ovr + ri(0, 4)); p.sal = sal; p.yrs = 1; p.pos = b; CAR.bench.push(p); added.push(p.n); n++; sp = r1(sp - sal); }
+  if (added.length) CAR.log.unshift(`Kader aufgefüllt (Mindestgehalt): ${added.length} Spieler`); lineup(); carSave(); openCareer(); }
+function cutDone() { const s0 = cutState(); if (s0.n > ROSTER_MAX || s0.space < 0 || s0.short.length) return;
+  const gone = s0.all.filter(x => s0.sel.has(x.id)); gone.forEach(x => release(x)); if (gone.length) CAR.log.unshift(`Kader auf ${s0.n} reduziert – entlassen: ${gone.map(x => x.n).join(', ')}${s0.dead ? ` (Dead Cap ${money(s0.dead)} Mio.)` : ''}`);
+  CAR.cutSel = []; lineup(); squadAll().forEach(x => { delete x.dem; delete x.demY; }); CAR.season++; newSeason(); carSave(); openCareer(); draftTop(); }
+function cutHtml(esc) {
+  const s0 = cutState(), groups = BASES.filter(b => filtOk(b));
+  const ok = s0.n <= ROSTER_MAX && s0.space >= 0 && !s0.short.length;
+  return `${offBar()}<h3 class="hofh">Kader auf 53 reduzieren</h3>${capBox()}
+    <div class="cutsum ${ok ? 'ok' : ''}">Nach deinen Entlassungen: <b>${s0.n}/${ROSTER_MAX}</b> Spieler · frei <b>${money(s0.space)} Mio. $</b>${s0.dead ? ` · Dead Cap ${money(s0.dead)}` : ''}${s0.short.length ? ` · zu wenige: ${s0.short.join(', ')}` : ''}</div>
+    <div class="kline"><span class="pbhow" style="margin:0">Tippe ✂ bei Spielern, die gehen sollen.</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="tbtn" data-cutauto="1">💡 Vorschlag</button>${s0.n < ROSTER_MAX ? `<button type="button" class="tbtn" data-fillmin="1">➕ Auf 53 auffüllen</button>` : ''}</span></div>
+    ${filtChips()}
+    ${groups.map(b => { const L = s0.all.filter(x => baseP(x.pos) === b).sort((x, y) => y.ovr - x.ovr), keep = L.filter(x => !s0.sel.has(x.id)).length;
+      return `<h3 class="hofh">${POSN[b]} · ${keep} behalten <small style="font-weight:400">(Starter ${SLOTS[b]}, üblich ${DEPTH[b]})</small></h3><div class="rlist">${L.map(x => { const cut = s0.sel.has(x.id), d = deadOf(x);
+        return `<div class="rrow${cut ? ' rcut' : ''}"><span class="rn"><b>${esc(x.n)}</b>${x.rk === CAR.season + 1 ? '<span class="ttag">Rookie</span>' : ''}<small>${x.age} J. · Pot ${x.pot} ${stars(x)}</small></span><span class="ro"><b>${x.ovr}</b></span><span class="rs">${money(x.sal)}<small>${x.yrs} J.${d ? ' · Dead ' + money(d) : ''}</small></span><button type="button" class="kbt${cut ? ' on' : ''}" data-cut="${x.id}" aria-label="${cut ? 'behalten' : 'entlassen'}">${cut ? '↩' : '✂'}</button></div>`; }).join('')}</div>`; }).join('')}
+    <button type="button" class="btn kick" data-cutdone="1" style="width:100%;margin-top:10px"${ok ? '' : ' disabled'}>${ok ? `Kader bestätigen – Saison ${CAR.season + 1} starten` : s0.n > ROSTER_MAX ? `Noch ${s0.n - ROSTER_MAX} Spieler entlassen` : s0.space < 0 ? 'Über dem Salary Cap – Spieler entlassen' : 'Zu wenige Spieler auf einer Position'}</button>`;
 }
 let carTab = 'hub', carLvlPick = null;
 const CLV = { easy: 'Leicht', mid: 'Normal', hard: 'Schwer', legend: 'Legende' };
@@ -2824,26 +2961,33 @@ function openCareer() {
     body = draftHtml(esc);
   } else if (CAR.phase === 'fa' && carTab === 'hub') {
     body = faHtml(esc);
+  } else if (CAR.phase === 'resign' && carTab === 'hub') {
+    body = resignHtml(esc);
+  } else if (CAR.phase === 'cut' && carTab === 'hub') {
+    body = cutHtml(esc);
   } else if (CAR.phase === 'done' && carTab === 'hub') {
     body = `<h3 class="hofh">Karriere beendet!</h3><p>10 Saisons mit ${esc(TEAMS[me][0])}: <b>${CAR.titles}× Weather-Bowl-Sieger</b>.</p>${histTable()}<button type="button" class="btn kick" data-carnew="1">Neue Karriere</button>`;
   } else if (carTab === 'hub') {
     const ng = nextGame(), st = ng ? (ng.home ? teamStad(me) : teamStad(ng.opp)) : 'classic';
     body = (ng ? `<div class="cnext">${logoSVG(me)}<div style="flex:1"><small>${esc(ng.title)}</small><br><b>${esc(TEAMS[me][0])} ${ng.home ? 'vs' : '@'} ${esc(TEAMS[ng.opp][0])}</b>${ng.rival ? '<br><span class="rival">🔥 Rivalen-Duell – der Gegner ist besonders motiviert</span>' : ''}<br><small>${STADS[st].name} · Gegnerstärke ${CAR.R[ng.opp]} · dein Team ${teamOvr()} (Off. ${unitOvr(POS_O)} · Def. ${unitOvr(POS_D)})</small></div>${logoSVG(ng.opp)}</div><button class="btn kick" type="button" id="carPlay">Spiel starten</button>` : '')
+      + capBox() + coachBox(esc, false)
       + (() => { const inj = squadAll().filter(x => x.inj); return inj.length ? `<p class="pbhow">🩹 Verletzt: ${inj.map(x => `${esc(x.n)} (${baseP(x.pos)}, noch ${x.inj} Wo.)`).join(' · ')}</p>` : ''; })()
       + `<h3 class="hofh">Tabellen Saison ${CAR.season}</h3>${CAR.phase === 'po' ? `<p class="pbhow">Playoffs: ${PO_TXT[CAR.po.stage]} · Setzliste ${confTag(0)}: ${CAR.po.seeds[0].map((t, k) => (k + 1) + '. ' + esc(TEAMS[t][0])).join(', ')} · ${confTag(1)}: ${CAR.po.seeds[1].map((t, k) => (k + 1) + '. ' + esc(TEAMS[t][0])).join(', ')}</p>` : ''}<div class="divs">${(() => { const md = divOf(me); const order = [md, ...[0, 1, 2, 3, 4, 5, 6, 7].filter(d => d !== md)]; return order.map(d => `<div class="divbox cfb${d >> 2}${d === md ? ' mine' : ''}"><b>${divHtml(d)}</b><table class="ctab"><tr><th>Team</th><th>S</th><th>N</th><th>U</th><th>Pkt.</th></tr>${divTable(d).map((i, k) => { const x = CAR.tbl[i]; return `<tr class="${i === me ? 'me' : ''}"><td>${k === 0 ? '★ ' : ''}${esc(TEAMS[i][0])}</td><td>${x.w}</td><td>${x.l}</td><td>${x.t}</td><td>${x.pf}:${x.pa}</td></tr>`; }).join('')}</table></div>`).join(''); })()}</div>
       <p class="pbhow">★ = Divisionsführer. Playoffs wie in der NFL: je Conference die 4 Divisionssieger und 3 Wildcards (beste übrige Bilanz). Setzplatz 1 hat in der Wild Card Round frei. Die Conference-Sieger spielen den Weather Bowl.</p>
       ${CAR.log.length ? `<h3 class="hofh">Zuletzt</h3><p class="pbhow">${CAR.log.slice(0, 5).map(esc).join('<br>')}</p>` : ''}<p class="pbhow">Titel: ${CAR.titles} · Saison ${Math.min(10, CAR.season)} von 10 · Stufe ${CLV[CAR.lvl] || 'automatisch'}</p>`;
   } else if (carTab === 'roster') {
-    const sel = kSel != null ? [...POS.map(p => CAR.roster[p]), ...CAR.bench].find(x => x.id === kSel) : null;
-    const weak = b => Math.min(...POS.filter(p => baseP(p) === b).map(p => CAR.roster[p].ovr));
-    const act = x => sel ? (x === sel ? `<button type="button" class="kbt on" data-ksel="">✕</button>` : baseP(x.pos) === baseP(sel.pos) && !((isStarter(sel) && x.inj && !sel.inj) || (isStarter(x) && sel.inj && !x.inj)) ? `<button type="button" class="kbt sw" data-kswap="${x.id}" aria-label="mit ${esc(x.n)} tauschen">↔</button>` : '') : `<button type="button" class="kbt" data-ksel="${x.id}" aria-label="${esc(x.n)} tauschen">⇄</button>`;
-    const row = (x, bench) => `<tr class="${sel && x === sel ? 'ksel' : sel && baseP(x.pos) === baseP(sel.pos) ? 'kok' : ''}"><td><span class="pb${isDef(x.pos) ? ' d' : ''}">${baseP(x.pos)}</span></td><td>${esc(x.n)}${x.inj ? ` <span class="kinj">🩹 ${x.inj} Wo.</span>` : ''}${bench && !x.inj && x.ovr > weak(baseP(x.pos)) ? ' <span class="kup">stärker</span>' : ''}</td><td>${x.age}</td><td><b>${x.ovr}</b></td><td>${x.pot}</td><td>${stars(x)}</td><td>${act(x)}</td></tr>`, th = '<tr><th>Pos</th><th>Name</th><th>Alter</th><th>Stärke</th><th>Pot</th><th>Sterne</th><th></th></tr>';
-    body = `<div class="kline"><span>Aufstellung: <b>${CAR.manual ? 'selbst gewählt' : 'automatisch'}</b><small>${CAR.manual ? 'bleibt von Woche zu Woche gleich' : 'die Stärksten spielen'}</small></span><button type="button" class="tbtn${CAR.manual ? '' : ' on'}" data-kauto="1">⚡ Automatisch aufstellen</button></div>
-      <p class="pbhow">${sel ? `<b>${esc(sel.n)}</b> (${baseP(sel.pos)}) gewählt – tippe das grüne ↔ bei einem Spieler der gleichen Position (✕ = abbrechen).` : 'Selbst aufstellen: tippe ⇄ bei einem Spieler und dann das grüne ↔ bei einem Spieler der gleichen Position.'}</p>
-      <h3 class="hofh">Offense · ${unitOvr(POS_O)}</h3><div class="scrollx"><table class="ctab crs">${th}${POS_O.map(p => row(CAR.roster[p])).join('')}</table></div>
-      <h3 class="hofh">Defense · ${unitOvr(POS_D)}</h3><div class="scrollx"><table class="ctab crs">${th}${POS_D.map(p => row(CAR.roster[p])).join('')}</table></div>
-      <h3 class="hofh">Ersatzbank (${CAR.bench.length}/7)</h3>${CAR.bench.length ? `<div class="scrollx"><table class="ctab crs">${th}${CAR.bench.map(x => row(x, true)).join('')}</table></div>` : '<p class="pbhow">Noch leer – Talente aus dem Draft, die schwächer als dein Starter sind, entwickeln sich hier.</p>'}
-      <p class="pbhow">Volle Sterne = Stärke heute, blasse = Potenzial. Offense: Quarterback = genauere Würfe, Läufer und Receiver = schneller, sicherere Hände. Defense: DL = schnellerer Pass-Rush, LB/CB/S = engere Deckung, und simulierte Gegner-Drives enden seltener mit Punkten. Teamstärke: <b>${teamOvr()}</b></p>`;
+    const all = squadAll(), sel = kSel != null ? all.find(x => x.id === kSel) : null;
+    const can = x => sel && x !== sel && baseP(x.pos) === baseP(sel.pos) && !((isStarter(sel) && x.inj && !sel.inj) || (isStarter(x) && sel.inj && !x.inj));
+    const act = x => sel ? (x === sel ? `<button type="button" class="kbt on" data-ksel="">✕</button>` : can(x) ? `<button type="button" class="kbt sw" data-kswap="${x.id}" aria-label="mit ${esc(x.n)} tauschen">↔</button>` : '<span class="kbt0"></span>') : `<button type="button" class="kbt" data-ksel="${x.id}" aria-label="${esc(x.n)} tauschen">⇄</button>`;
+    const row = x => { const st = isStarter(x), b = baseP(x.pos), tg = salTag(x), weak = !st && !x.inj && x.ovr > weakStarter(b).ovr;
+      return `<div class="rrow${sel && x === sel ? ' ksel' : can(x) ? ' kok' : ''}"><span class="rsl ${st ? 'on' : ''}">${st ? x.pos : 'Bank'}</span><span class="rn"><b>${esc(x.n)}</b>${x.inj ? `<span class="kinj">🩹 ${x.inj} Wo.</span>` : ''}${weak ? '<span class="kup">stärker</span>' : ''}<small>${x.age} J. · Pot ${x.pot} ${stars(x)}</small></span><span class="ro"><b>${x.ovr}</b></span><span class="rs">${money(x.sal)}<small>${x.yrs} J. · <i class="${tg[1]}">${tg[0]}</i></small></span>${act(x)}</div>`; };
+    body = `${capBox()}${coachBox(esc, false)}
+      <div class="kline"><span>Aufstellung: <b>${CAR.manual ? 'selbst gewählt' : 'automatisch'}</b><small>${CAR.manual ? 'bleibt von Woche zu Woche gleich' : 'die Stärksten spielen'}</small></span><button type="button" class="tbtn${CAR.manual ? '' : ' on'}" data-kauto="1">⚡ Automatisch aufstellen</button></div>
+      <p class="pbhow">${sel ? `<b>${esc(sel.n)}</b> (${baseP(sel.pos)}) gewählt – tippe das grüne ↔ bei einem Spieler der gleichen Position (✕ = abbrechen).` : 'Selbst aufstellen: tippe ⇄ bei einem Spieler und dann das grüne ↔ bei einem Spieler der gleichen Position. Gehalt: günstig / fair / teuer im Vergleich zum Marktwert.'}</p>
+      ${filtChips()}
+      ${BASES.filter(b => filtOk(b)).map(b => { const L = POS.filter(p => baseP(p) === b).map(p => CAR.roster[p]).filter(Boolean).concat(CAR.bench.filter(x => x.pos === b).sort((x, y) => y.ovr - x.ovr));
+        return `<h3 class="hofh">${POSN[b]} · ${L.length} <small style="font-weight:400">Ø Stärke Starter ${Math.round(uAvg(b))} · Ø Gehalt ${b} Liga ${money(posAvg(b))} Mio.</small></h3><div class="rlist">${L.map(row).join('')}</div>`; }).join('')}
+      <p class="pbhow">Starter (gelb) spielen. Offense: QB = genauere Würfe, RB/WR/TE = schneller und sichere Hände, O-Line = mehr Zeit in der Pocket und bessere Lauf-Blocks. Defense: D-Line = schnellerer Pass-Rush, LB/CB/S = engere Deckung. Kicker = genauere Field Goals. Teamstärke: <b>${teamOvr()}</b></p>`;
   } else if (carTab === 'week') {
     const W0 = CAR.wres;
     if (!W0) body = '<p class="pbhow">Noch keine Woche gespielt.</p>';
@@ -2872,9 +3016,9 @@ function openCareer() {
     }
   } else if (carTab === 'stats') {
     const tot = (x, f) => Object.values(x.st).reduce((a, s0) => a + (s0[f] || 0), 0), cur = x => x.st[CAR.season] || blankPS();
-    body = `<h3 class="hofh">Offense – Saison ${Math.min(10, CAR.season)} / Karriere</h3><div class="scrollx"><table class="ctab cst"><tr><th>Pos</th><th>Name</th><th>Spiele</th><th>Yards</th><th>TD</th><th>INT</th><th>Ges. Yds</th><th>Ges. TD</th></tr>${POS_O.map(p => { const x = CAR.roster[p], c = cur(x), y = c.pyd + c.ry + c.recy, td = c.ptd + c.rtd + c.rectd, ty = tot(x, 'pyd') + tot(x, 'ry') + tot(x, 'recy'), ttd = tot(x, 'ptd') + tot(x, 'rtd') + tot(x, 'rectd'); return `<tr><td>${p.replace(/\d/, '')}</td><td>${esc(x.n)}</td><td>${c.g || 0}</td><td>${y}</td><td>${td}</td><td>${p === 'QB' ? c.int : '–'}</td><td>${ty}</td><td>${ttd}</td></tr>`; }).join('')}</table></div>
-      <h3 class="hofh">Defense – Saison ${Math.min(10, CAR.season)} / Karriere</h3><div class="scrollx"><table class="ctab cst"><tr><th>Pos</th><th>Name</th><th>Spiele</th><th>Tk</th><th>Sk</th><th>INT</th><th>Ges. Tk</th><th>Ges. Sk</th></tr>${POS_D.map(p => { const x = CAR.roster[p], c = cur(x); return `<tr><td>${p}</td><td>${esc(x.n)}</td><td>${c.g || 0}</td><td>${c.tk || 0}</td><td>${c.sk || 0}</td><td>${c.dint || 0}</td><td>${tot(x, 'tk')}</td><td>${tot(x, 'sk')}</td></tr>`; }).join('')}</table></div>
-      <p class="pbhow">Tk = Tackles, Sk = Sacks. Defense-Werte zählen in den Spielzügen, die du selbst verteidigst (Tackles und INTs von dir und deinen Mitspielern, Sacks der D-Line).</p>
+    body = `<h3 class="hofh">Offense – Saison ${Math.min(10, CAR.season)} / Karriere</h3><div class="scrollx"><table class="ctab cst"><tr><th>Pos</th><th>Name</th><th>Spiele</th><th>Yards</th><th>TD</th><th>INT</th><th>Σ Yds</th><th>Σ TD</th></tr>${['QB', 'RB', 'WR1', 'WR2', 'WR3', 'TE'].map(p => { const x = CAR.roster[p], c = cur(x), y = c.pyd + c.ry + c.recy, td = c.ptd + c.rtd + c.rectd, ty = tot(x, 'pyd') + tot(x, 'ry') + tot(x, 'recy'), ttd = tot(x, 'ptd') + tot(x, 'rtd') + tot(x, 'rectd'); return `<tr><td>${p.replace(/\d/, '')}</td><td>${esc(x.n)}</td><td>${c.g || 0}</td><td>${y}</td><td>${td}</td><td>${p === 'QB' ? c.int : '–'}</td><td>${ty}</td><td>${ttd}</td></tr>`; }).join('')}</table></div>
+      <h3 class="hofh">Defense – Saison ${Math.min(10, CAR.season)} / Karriere</h3><div class="scrollx"><table class="ctab cst"><tr><th>Pos</th><th>Name</th><th>Spiele</th><th>Tk</th><th>Sk</th><th>INT</th><th>Σ Tk</th><th>Σ Sk</th></tr>${POS_D.map(p => { const x = CAR.roster[p], c = cur(x); return `<tr><td>${p}</td><td>${esc(x.n)}</td><td>${c.g || 0}</td><td>${c.tk || 0}</td><td>${c.sk || 0}</td><td>${c.dint || 0}</td><td>${tot(x, 'tk')}</td><td>${tot(x, 'sk')}</td></tr>`; }).join('')}</table></div>
+      <p class="pbhow">Tk = Tackles, Sk = Sacks, Σ = ganze Karriere. Defense-Werte zählen in den Spielzügen, die du selbst verteidigst (Tackles und INTs von dir und deinen Mitspielern, Sacks der D-Line).</p>
       <p class="pbhow">QB: ${CAR.roster.QB.st[CAR.season] ? `${cur(CAR.roster.QB).comp}/${cur(CAR.roster.QB).att} Pässe diese Saison` : 'noch keine Pässe diese Saison'}</p><h3 class="hofh">Bisherige Saisons</h3>${histTable()}${CAR.awards && CAR.awards.length ? `<h3 class="hofh">Auszeichnungen</h3>${CAR.awards.slice().reverse().map(a => `<p class="pbhow" style="margin:6px 0 2px"><b>Saison ${a.s}</b></p>${awHtml(a, esc)}`).join('')}` : ''}`;
   } else if (carTab === 'opt') {
     const co = CAR.opt || (CAR.opt = { qlen: G.qlen, def: G.def, kick: G.kick, time: G.time });
@@ -2906,6 +3050,16 @@ $('carC').addEventListener('click', e => {
   else if (b.dataset.dtrade) draftTrade();
   else if (b.dataset.fa) faSign(+b.dataset.fa);
   else if (b.dataset.fadone) faDone();
+  else if (b.dataset.rs) resignOne(+b.dataset.rs, true);
+  else if (b.dataset.rl) resignOne(+b.dataset.rl, false);
+  else if (b.dataset.rsdone) resignDone();
+  else if (b.dataset.coachopen) { coachOpen = !coachOpen; openCareer(); }
+  else if (b.dataset.coachhire !== undefined) coachHire(+b.dataset.coachhire);
+  else if (b.dataset.coachext) coachExt();
+  else if (b.dataset.cut) { const id = +b.dataset.cut, a = CAR.cutSel = CAR.cutSel || [], i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else a.push(id); openCareer(); }
+  else if (b.dataset.cutauto) cutAuto();
+  else if (b.dataset.fillmin) fillMin();
+  else if (b.dataset.cutdone) cutDone();
   else if (b.dataset.dkeep) draftKeep();
   else if (b.dataset.carnew) { if (Date.now() - carArm > 3000) { carArm = Date.now(); b.textContent = 'Wirklich? Nochmal tippen'; return; } const sl = loadSlots(); if (carSlot >= 0) { sl[carSlot] = null; saveSlots(sl); } CAR = null; carLvlPick = null; carTab = 'hub'; openCareer(); }
 });
@@ -3075,7 +3229,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='2.8.0',N=['Verletzungen: Starter fallen ein paar Wochen aus – die Bank springt ein', 'Free Agency nach dem Draft: erfahrene Spieler mit 12 Mio. $ Budget verpflichten', 'Auszeichnungen am Saisonende: MVP, Rookie und Defense-Spieler des Jahres', 'Kader: Aufstellung selbst wählen (Tauschen) oder per Klick automatisch – bleibt von Woche zu Woche', 'Draft: sieh, welche Talente die anderen Teams vor dir gepickt haben', 'Statistik: Tackles, Sacks und INTs für deine Defense-Spieler', 'Neuer Draft: Potenzial-Sterne (auch halbe), Filter nach Position, Sortierung nach Wert mit Top-Talenten', 'Defense-Spieler im Kader (DL, LB, CB, S) – ihre Stärke wirkt im Spiel', 'Picks tauschen oder aufheben statt passen · Ersatzbank für junge Talente', 'Hechtsprung: nach vorn wischen – 1 Yard nach vorn auf den Boden, Spielzug zu Ende', 'Hinweis auf neue Version erscheint nur noch im Menü, nicht während des Spiels', 'Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='3.0.0',N=['NFL-Kader mit 53 Spielern und allen Positionen (O-Line, Kicker, Punter, Long Snapper)', 'Salary Cap (301,2 Mio. $), Gehälter mit Marktwert und Ø-Gehalt je Position, Vertragslaufzeiten', 'Offseason: Verträge verlängern → Free Agency → Draft mit 7 Runden → Kader auf 53 reduzieren', 'Head Coach mit 1–5 Sternen: schnellere Spielerentwicklung, aber teuer und kann abgeworben werden', 'Läufe realistischer: weniger lange TD-Läufe, TE etwas langsamer', 'Verletzungen: Starter fallen ein paar Wochen aus – die Bank springt ein', 'Free Agency nach dem Draft: erfahrene Spieler mit 12 Mio. $ Budget verpflichten', 'Auszeichnungen am Saisonende: MVP, Rookie und Defense-Spieler des Jahres', 'Kader: Aufstellung selbst wählen (Tauschen) oder per Klick automatisch – bleibt von Woche zu Woche', 'Draft: sieh, welche Talente die anderen Teams vor dir gepickt haben', 'Statistik: Tackles, Sacks und INTs für deine Defense-Spieler', 'Neuer Draft: Potenzial-Sterne (auch halbe), Filter nach Position, Sortierung nach Wert mit Top-Talenten', 'Defense-Spieler im Kader (DL, LB, CB, S) – ihre Stärke wirkt im Spiel', 'Picks tauschen oder aufheben statt passen · Ersatzbank für junge Talente', 'Hechtsprung: nach vorn wischen – 1 Yard nach vorn auf den Boden, Spielzug zu Ende', 'Hinweis auf neue Version erscheint nur noch im Menü, nicht während des Spiels', 'Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:min(92vw,520px);background:#1d2622;color:#fff;padding:12px 16px;border-radius:14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer';t.innerHTML='<b style="color:#ffd23f">Neue Version '+V+' installiert!</b><br>'+N.map(x=>'• '+x).join('<br>')+'<br><small style="opacity:.7">Tippen zum Schließen</small>';t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),12000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
