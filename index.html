@@ -913,7 +913,7 @@ function startDefPlay(start, ev, note, ser) {
   // Karriere: deine Defense-Starter (D-Line, Linebacker, Cornerbacks, Safeties) – ihre Stärke macht sie schneller
   if (S.car && CAR && CAR.roster && CAR.roster.CB1) { const cnt = {}; P.forEach(p => { if (p.team !== 'o') return; const b = { DL: 'DL', LB: 'LB', CB: 'CB', NB: 'CB', SS: 'S', FS: 'S' }[p.label]; if (!b) return; cnt[b] = (cnt[b] || 0) + 1;
     const sl = SLOTS[b] === 1 ? b : b + Math.min(SLOTS[b], cnt[b]), r = cnt[b] <= SLOTS[b] ? CAR.roster[sl] : (CAR.bench.filter(x => x.pos === b && !x.inj).sort((x, y) => y.ovr - x.ovr)[cnt[b] - SLOTS[b] - 1] || CAR.roster[sl]);
-    if (r) { p.ovr = r.ovr; p.pname = r.n; p.slot = isStarter(r) ? r.pos : sl; p.v *= 1 + (r.ovr - 70) * 0.004; } }); rivNames(); }
+    if (r) { p.ovr = r.ovr; p.pname = r.n; p.slot = isStarter(r) ? r.pos : sl; p.v *= 1 + (r.ovr - 76) * 0.004; } }); rivNames(); }
   // Kurz vor dem First Down oder an der Goal Line wird öfter gelaufen
   const togo = ser.line - start, run = Math.random() < (togo <= 2 ? 0.6 : togo >= 9 ? 0.3 : 0.4);
   // Laufspielzug: Mitte links/rechts, Sweep, Cutback oder Draw – mal hierhin, mal dahin
@@ -923,7 +923,7 @@ function startDefPlay(start, ev, note, ser) {
     const rushers = P.filter(p => p.team === 'o' && p.role === 'DL');
     P.filter(p => p.team === 'd' && p.role === 'OL').forEach((o, i) => {
       const d = rushers[i % rushers.length]; o.pblk = d;
-      const dlb = S.car && CAR && CAR.roster && CAR.roster.DL1 ? (uAvg('DL') - 70) * 0.025 : 0;
+      const dlb = S.car && CAR && CAR.roster && CAR.roster.DL1 ? (uAvg('DL') - 76) * 0.025 : 0;
       d.holdUntil = Math.max(d.holdUntil || 0, t + Math.max(0.9, 1.4 - dlb) + (Math.random() < 0.3 ? rnd(0.5, 1.5) : rnd(2.0, 3.4)));
     });
   }
@@ -1372,8 +1372,8 @@ function startLoose(c) {
 }
 let runKind = 'inside', runSide = 1, holeX = 26.65;
 // Karriere: Stärke deiner O-Line verlängert die Blocks (±0,5 s), dein Kicker schießt genauer
-const olBonus = () => S && S.car && CAR && CAR.roster && CAR.roster.OL1 ? Math.max(-0.5, Math.min(0.5, (uAvg('OL') - 70) * 0.025)) : 0;
-const kAcc = () => S && S.car && CAR && CAR.roster && CAR.roster.K ? Math.max(0.7, Math.min(1.3, 1.3 - (CAR.roster.K.ovr - 50) / 70)) : 1;
+const olBonus = () => S && S.car && CAR && CAR.roster && CAR.roster.OL1 ? Math.max(-0.5, Math.min(0.5, (uAvg('OL') - 76) * 0.025)) : 0;
+const kAcc = () => S && S.car && CAR && CAR.roster && CAR.roster.K ? Math.max(0.7, Math.min(1.3, 1.3 - (CAR.roster.K.ovr - 56) / 70)) : 1;
 // Pass-Protection: jeder O-Liner (und der Fullback) übernimmt einen Rusher. Der gefährlichste zuerst.
 // Ein Block hält meist 2,2–4 s; in ca. 40 % gewinnt der Rusher früher (0,6–2 s) (wie eine durchschnittliche NFL-Line).
 // Übrige O-Liner helfen beim Doppelblock. Mehr Rusher als Blocker = einer kommt frei durch.
@@ -1483,7 +1483,7 @@ function pursue(c, dt, k) {
 
 function moveTo(p, tx, ty, v, dt) {
   const d = Math.hypot(tx - p.x, ty - p.y); if (d < 0.01) return;
-  v *= wx().spd * (S && S.wx === 'heat' ? 1 - 0.025 * ((S.q || 1) - 1) : 1) * (p.ovr && p.team === 'o' && p.role !== 'OL' && p.role !== 'QB' ? 0.92 + p.ovr / 600 : 1); // Schnee/Hitze/Stärke
+  v *= wx().spd * (S && S.wx === 'heat' ? 1 - 0.025 * ((S.q || 1) - 1) : 1) * (p.ovr && p.team === 'o' && p.role !== 'OL' && p.role !== 'QB' ? 0.92 + (p.ovr - UP) / 600 : 1); // Schnee/Hitze/Stärke
   const s = Math.min(d, v * dt); p.x += (tx - p.x) / d * s; p.y += (ty - p.y) / d * s;
 }
 
@@ -1603,7 +1603,7 @@ function step(dt) {
     if (c.dove) { c.dove = false; return endPlay('tackle', c.diveYd >= 3 ? 'Hechtsprung nach vorn – +3 Yards' : c.diveYd === 1 ? 'Hechtsprung in den Verteidiger – nur +1 Yard' : 'Hechtsprung gestoppt – kein Raumgewinn'); }
     if (!inAir && t > immune && defense().some(d => dist(d, c) < 1.75)) {
       if (Math.random() < (c.gold ? 0.3 : 0.22)) { immune = t + 0.6; flash('Tackle gebrochen!', '', 0.8); }
-      else if (c.role !== 'QB' && Math.random() < (c.gold ? 0.03 : 0.06) * lv().fum * wx().fum * (c.ovr ? 1.3 - c.ovr / 200 : 1)) return startLoose(c);
+      else if (c.role !== 'QB' && Math.random() < (c.gold ? 0.03 : 0.06) * lv().fum * wx().fum * (c.ovr ? 1.3 - (c.ovr - UP) / 200 : 1)) return startLoose(c);
       else return endPlay('tackle');
     }
   }
@@ -1645,7 +1645,7 @@ function throwBall(fx, fy) {
   const q = Q(), len = Math.hypot(fx, fy); if (len < 0.6) return;
   const d = Math.min(55, len * 2), ux = fx / len, uy = fy / len;
   const press = Math.max(0, 4 - Math.min(...defense().filter(x => x.role === 'DL').map(x => dist(x, q))));
-  const err = (0.5 + d * 0.035 + press * 0.55) * wx().err * (q.ovr ? 1.2 - q.ovr / 250 : 1);
+  const err = (0.5 + d * 0.035 + press * 0.55) * wx().err * (q.ovr ? 1.2 - (q.ovr - UP) / 250 : 1);
   const tx = Math.max(0, Math.min(FW, q.x + ux * d + gauss() * err)), ty = q.y + uy * d + gauss() * err;
   const target = receivers().reduce((m, r) => dist(r, { x: tx, y: ty }) < dist(m, { x: tx, y: ty }) ? r : m);
   // Verteidiger, die beim Wurf schon hinter dem Receiver sind (weiter vom Zielpunkt weg), sind „geschlagen“
@@ -1675,7 +1675,7 @@ function land() {
   if (dd < 1.3 && dd < dr - 0.3) return Math.random() < Math.min(0.4, 0.25 * lv().int) ? endPlay('int') : miss('Pass abgewehrt');
   // Tight End: größer, sichere Hände – größerer Fangradius, seltener abgewehrt oder abgefangen
   const te = r.role === 'TE';
-  if (dr < (r.gold ? 2.0 : 1.7) + lv().catchR + (te ? 0.3 : 0) + wx().catchR + (r.ovr ? (r.ovr - 60) / 200 : 0)) {
+  if (dr < (r.gold ? 2.0 : 1.7) + lv().catchR + (te ? 0.3 : 0) + wx().catchR + (r.ovr ? (r.ovr - 66) / 200 : 0)) {
     if (dd < 1.6) { const li = Math.min(1.4, lv().int), k = Math.random(), gi = (r.gold ? 0.08 : 0.15) * li * (te ? 0.55 : 1), gc = gi + (r.gold ? 0.22 : 0.3) * (li > 1 ? 1.1 : li < 1 ? 0.6 : 1) * (te ? 0.6 : 1); if (k < gi) return endPlay('int'); if (k < gc) return miss('Pass abgewehrt'); }
     if (trail && Math.random() < 0.1) return endPlay('inc', 'Von hinten gerade noch weggeschlagen');
     if (Math.random() < wx().drop * (te ? 0.5 : 1)) return endPlay('inc', 'Fallen gelassen – der Ball ist nass!');
@@ -1761,7 +1761,7 @@ function simOpp(start, tdMul = 1) {
   const m = (S && S.oppMul) || 1;
   let td = Math.min(0.6, Math.max(0.07, 0.1 + (start - 20) * 0.0065)) * tdMul * m;
   let fg = Math.min(0.3, Math.max(0.08, 0.12 + (start - 20) * 0.003)) * Math.min(1.2, m);
-  if (S && S.car && CAR && CAR.roster && CAR.roster.CB1) { const dm = Math.max(0.78, Math.min(1.22, 1 - (unitOvr(POS_D) - 70) * 0.011)); td *= dm; fg *= dm; }
+  if (S && S.car && CAR && CAR.roster && CAR.roster.CB1) { const dm = Math.max(0.78, Math.min(1.22, 1 - (unitOvr(POS_D) - 76) * 0.011)); td *= dm; fg *= dm; }
   const r = Math.random(); let res;
   if (start <= 5 && Math.random() < 0.06) return { res: 'safety', time: rnd(20, 90) };
   if (r < td) res = 'td'; else if (r < td + fg) res = 'fg';
@@ -2547,27 +2547,29 @@ const TOPSAL = { QB: 62, RB: 21, WR: 42, TE: 22, OL: 30, DL: 45, LB: 26, CB: 32,
 // Mindestgehalt nach Erfahrung (NFL 2026): Rookie 0,885 · 1 Jahr 1,005 · 2 J. 1,075 · 3 J. 1,145 · 4–6 J. 1,215 · ab 7 J. 1,3 Mio. $
 const minSal = age => { const c = Math.max(0, age - 22); return c <= 0 ? 0.885 : c === 1 ? 1.005 : c === 2 ? 1.075 : c === 3 ? 1.145 : c <= 6 ? 1.215 : 1.3; };
 const r1 = v => Math.round(v * 10) / 10, money = v => (Math.round(v * 10) / 10).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-// Marktwert nach Stärke: Backups (unter ~66) nahe Mindestgehalt, solide Starter (74–78) 20–40 % vom Top-Gehalt, Pro Bowler (82–86) 60–80 %, Elite (90+) Top-Gehalt
-const salCurve = ovr => { const L = o => 1 / (1 + Math.exp(-(o - 80) / 4.5)), a = L(58), z = L(94); return Math.max(0, Math.min(1, (L(ovr) - a) / (z - a))); };
+// Marktwert nach Stärke: Backups (unter ~72) nahe Mindestgehalt, solide Starter (80–84) 20–40 % vom Top-Gehalt, Pro Bowler (88–92) 60–80 %, Elite (96+) Top-Gehalt
+const salCurve = ovr => { const L = o => 1 / (1 + Math.exp(-(o - 86) / 4.5)), a = L(64), z = L(98); return Math.max(0, Math.min(1, (L(ovr) - a) / (z - a))); };
 function mval(b, ovr, age) { const mn = minSal(age); let v = mn + (TOPSAL[b] - mn) * salCurve(ovr); if (age >= 31) v *= Math.max(0.5, 1 - (age - 30) * 0.08); return r1(Math.max(mn, v) * capMul()); }
 // Durchschnittsgehalt je Position in der Liga (typische Verteilung von Startern und Backups)
-// Ø-Gehalt eines Starters der Position in der Liga (Stärke 70–86)
-const posAvg = b => { let s = 0, n = 0; for (let o = 70; o <= 86; o++) { s += mval(b, o, 27); n++; } return r1(s / n); };
+// Ø-Gehalt eines Starters der Position in der Liga (Stärke 76–92)
+const posAvg = b => { let s = 0, n = 0; for (let o = 76; o <= 92; o++) { s += mval(b, o, 27); n++; } return r1(s / n); };
 const salTag = x => { const m = mval(baseP(x.pos), x.ovr, x.age), q = x.sal / m; return q < 0.8 ? ['günstig', 'cg'] : q > 1.25 ? ['teuer', 'ct'] : ['fair', 'cfa']; };
 const yrsFor = age => age <= 26 ? ri(3, 5) : age <= 29 ? ri(2, 4) : age <= 32 ? ri(1, 2) : 1;
 const rookieSal = (r, no) => r1((r === 1 ? 11 - (no - 1) * 0.24 : [0, 0, 2.2, 1.5, 1.2, 1.05, 0.95, 0.9][r]) * capMul());
-function genPlayer(pos, age, lo, hi) { const ovr = ri(lo, hi); CAR.nid = (CAR.nid || 0) + 1; const b = baseP(pos); return { id: CAR.nid, n: pick(FN) + ' ' + pick(LN), pos, age, ovr, pot: Math.min(99, ovr + ri(2, 16)), st: {}, sal: mval(b, ovr, age), yrs: yrsFor(age) }; }
+// Stärke-Skala wie in Football-Managern: Ersatz 55–70, Starter 72–84, Pro Bowl 86+, Elite 94+. UP hebt alle Grundwerte an.
+const UP = 6;
+function genPlayer(pos, age, lo, hi) { const ovr = Math.min(99, ri(lo, hi) + UP); CAR.nid = (CAR.nid || 0) + 1; const b = baseP(pos); return { id: CAR.nid, n: pick(FN) + ' ' + pick(LN), pos, age, ovr, pot: Math.min(99, ovr + ri(2, 16)), st: {}, sal: mval(b, ovr, age), yrs: yrsFor(age) }; }
 const rosterFor = role => CAR && CAR.roster && CAR.roster[role];
 const squadAll = () => POS.map(p => CAR.roster[p]).filter(Boolean).concat(CAR.bench || []);
 const isStarter = x => POS.some(p => CAR.roster[p] === x);
-const uAvg = b => { const L = POS.filter(p => baseP(p) === b).map(p => CAR.roster[p]).filter(Boolean); return L.length ? L.reduce((a, x) => a + x.ovr, 0) / L.length : 65; };
-const unitOvr = L => Math.round(L.reduce((a, p) => a + (CAR.roster[p] ? CAR.roster[p].ovr : 60), 0) / L.length);
+const uAvg = b => { const L = POS.filter(p => baseP(p) === b).map(p => CAR.roster[p]).filter(Boolean); return L.length ? L.reduce((a, x) => a + x.ovr, 0) / L.length : 71; };
+const unitOvr = L => Math.round(L.reduce((a, p) => a + (CAR.roster[p] ? CAR.roster[p].ovr : 66), 0) / L.length);
 const teamOvr = () => unitOvr(POS_O.concat(POS_D));
 const payroll = () => r1(squadAll().reduce((a, x) => a + (x.yrs > 0 ? x.sal : 0), 0) + (CAR.ps || []).reduce((a, x) => a + x.sal, 0) + (CAR.dead || 0) + (CAR.coach ? CAR.coach.sal : 0));
-// Practice Squad: bis zu 16 junge Spieler außerhalb der 53 (max. 25 Jahre, Stärke unter 70), Gehalt ca. 0,25 Mio. $
+// Practice Squad: bis zu 16 junge Spieler außerhalb der 53 (max. 25 Jahre, Stärke unter 76), Gehalt ca. 0,25 Mio. $
 const conAdd = (x, how) => { (x.ch = x.ch || []).push({ s: CAR.season + (OFFSEASON.includes(CAR.phase) ? 1 : 0), sal: x.sal, yrs: x.yrs, how }); if (x.ch.length > 12) x.ch = x.ch.slice(-12); };
 const trxAdd = (p, how) => { conAdd(p, how); (CAR.trx = CAR.trx || []).push({ s: CAR.season + (OFFSEASON.includes(CAR.phase) ? 1 : 0), id: p.id, n: p.n, pos: baseP(p.pos), ovr0: p.ovr, how }); CAR.trx = CAR.trx.slice(-60); };
-const PS_MAX = 16, psSal = () => Math.round(0.25 * capMul() * 100) / 100, psOk = x => x.age <= 25 && x.ovr < 70;
+const PS_MAX = 16, psSal = () => Math.round(0.25 * capMul() * 100) / 100, psOk = x => x.age <= 25 && x.ovr < 76;
 function psUp(id) { const i = (CAR.ps || []).findIndex(x => x.id === id); if (i < 0 || squadAll().length >= ROSTER_MAX) return; const x = CAR.ps.splice(i, 1)[0]; x.sal = r1(MINSAL * capMul()); x.yrs = Math.max(1, x.yrs || 1); x.pos = baseP(x.pos); conAdd(x, 'Vom Practice Squad'); CAR.bench.push(x); lineup(); CAR.log.unshift(`Hochgezogen vom Practice Squad: ${x.n} (${x.pos}, ${x.ovr}) – ${money(x.sal)} Mio. $`); carSave(); openCareer(); }
 function psDown(id) { const x = CAR.bench.find(y => y.id === id); if (!x || !psOk(x) || (CAR.ps || []).length >= PS_MAX) return; const b = baseP(x.pos); if (squadAll().filter(y => baseP(y.pos) === b).length <= SLOTS[b]) return;
   const d = release(x); delete x.gone; x.sal = psSal(); x.yrs = 1; (CAR.ps = CAR.ps || []).push(x); CAR.log.unshift(`${x.n} (${b}) in den Practice Squad${d ? ` – Dead Cap ${money(d)} Mio. $` : ''}`); pSel = null; lineup(); carSave(); openCareer(); }
@@ -2581,7 +2583,7 @@ const OFFSEASON = ['resign', 'fa', 'draft', 'cut'];
 // Divisionsgegner: eigene Kader mit Namen, die du im Spiel, auf dem Markt und bei Trades wiedererkennst
 const RIV_POS = ['QB', 'RB', 'WR', 'WR', 'TE', 'OL', 'DL', 'DL', 'LB', 'CB', 'CB', 'S'];
 const rivTeams = () => CAR && CAR.divs ? CAR.divs[divOf(CAR.team)].filter(t => t !== CAR.team) : [];
-function rivPlayer(t, pos) { const R = CAR.R[t] || 75, age = ri(22, 31); const p = genPlayer(pos, age, R - 9, R + 6); p.pos = pos; p.pot = Math.min(99, p.ovr + (age <= 25 ? ri(3, 12) : ri(0, 3))); p.sal = r1(mval(pos, p.ovr, age) * rnd(0.85, 1.2)); p.yrs = ri(1, 4); return p; }
+function rivPlayer(t, pos) { const R = CAR.R[t] || 81, age = ri(22, 31); const p = genPlayer(pos, age, R - 9 - UP, R + 6 - UP); p.pos = pos; p.pot = Math.min(99, p.ovr + (age <= 25 ? ri(3, 12) : ri(0, 3))); p.sal = r1(mval(pos, p.ovr, age) * rnd(0.85, 1.2)); p.yrs = ri(1, 4); return p; }
 function rivEnsure() { CAR.rivals = CAR.rivals || {}; CAR.h2h = CAR.h2h || {}; for (const t of rivTeams()) { if (!CAR.rivals[t]) CAR.rivals[t] = RIV_POS.map(pos => rivPlayer(t, pos)); if (!CAR.h2h[t]) CAR.h2h[t] = { w: 0, l: 0, t: 0 }; } }
 function rivSeason() { if (!CAR.rivals) return; for (const t of rivTeams()) { const L = CAR.rivals[t] || []; L.forEach(x => { x.age++; if (x.age <= 26) x.ovr = Math.min(x.pot, x.ovr + ri(1, 4)); else if (x.age >= 31) x.ovr = Math.max(45, x.ovr - ri(1, 4)); x.yrs = Math.max(0, x.yrs - 1); });
   CAR.rivals[t] = L.map(x => x.age >= 34 || (x.yrs <= 0 && Math.random() < 0.35) ? rivPlayer(t, x.pos) : (x.yrs <= 0 ? Object.assign(x, { yrs: ri(1, 4) }) : x)); } }
@@ -2589,16 +2591,16 @@ const rivStars = t => (CAR.rivals && CAR.rivals[t] || []).slice().sort((a, b) =>
 // Im Spiel: die Spieler eines Divisionsgegners tragen ihre Namen und Stärke
 function rivNames() { if (!S || !S.car || !CAR || !CAR.rivals) return; const L = CAR.rivals[teamOpp]; if (!L) return; const used = {};
   P.forEach(p => { if (p.team !== 'd') return; const k = String(p.label || p.role || ''), b = /^QB/.test(k) ? 'QB' : /^RB|^FB/.test(k) ? 'RB' : /^WR|^TGT/.test(k) ? (p.label === 'TE' ? 'TE' : 'WR') : /^TE/.test(k) ? 'TE' : /^OL/.test(k) ? 'OL' : /^DL|^DE|^DT/.test(k) ? 'DL' : /LB/.test(k) ? 'LB' : /^CB|^NB/.test(k) ? 'CB' : /^S|^FS|^SS/.test(k) ? 'S' : null; if (!b) return;
-    const c = L.filter(x => x.pos === b); const i = used[b] = (used[b] || 0) + 1; const r = c[i - 1]; if (r) { p.pname = r.n; p.rovr = r.ovr; p.v *= 1 + (r.ovr - 75) * 0.003; } }); }
+    const c = L.filter(x => x.pos === b); const i = used[b] = (used[b] || 0) + 1; const r = c[i - 1]; if (r) { p.pname = r.n; p.rovr = r.ovr; p.v *= 1 + (r.ovr - 81) * 0.003; } }); }
 // Kader neu aufbauen: 53 Spieler (DEPTH) mit Verträgen
 function buildSquad(lo, hi, keep = []) {
   const have = b => keep.filter(x => baseP(x.pos) === b).length; const out = keep.slice();
-  for (const b of BASES) for (let k = have(b); k < DEPTH[b]; k++) { const st = k < SLOTS[b], p = genPlayer(b, ri(22, 31), st ? lo : lo - 12, st ? hi : hi - 8); p.sal = r1(Math.max(minSal(p.age), p.sal * rnd(0.85, 1.35))); out.push(p); }
+  for (const b of BASES) for (let k = have(b); k < DEPTH[b]; k++) { const st = k < SLOTS[b], p = genPlayer(b, ri(22, 31), st ? lo : lo - 12, st ? hi : hi - 8); p.sal = r1(Math.max(minSal(p.age), p.sal * rnd(0.85, 1.1))); out.push(p); }
   out.forEach(x => { x.pos = baseP(x.pos); if (x.sal == null) { x.sal = mval(x.pos, x.ovr, x.age); x.yrs = yrsFor(x.age); } });
   CAR.roster = {}; CAR.bench = out; assignStarters();
   // Wie in der NFL nutzen Teams den Cap fast aus: Verträge so skalieren, dass ~90 % des Caps belegt sind (ein paar Veteranen sind überbezahlt)
   { const tgt = capOf(CAR.season || 1) * rnd(0.88, 0.93) - (CAR.coach ? CAR.coach.sal : 0), tot = out.reduce((a, x) => a + x.sal, 0), big = out.filter(x => x.sal > 3);
-    const bigT = big.reduce((a, x) => a + x.sal, 0), k = Math.max(0.6, Math.min(keep.length ? 2 : 3, (tgt - (tot - bigT)) / Math.max(1, bigT))); big.forEach(x => { x.sal = r1(x.sal * k); }); }
+    const bigT = big.reduce((a, x) => a + x.sal, 0), k = Math.max(0.6, Math.min(keep.length ? 2 : 3, (tgt - (tot - bigT)) / Math.max(1, bigT))); big.forEach(x => { x.sal = r1(Math.min(x.sal * k, mval(baseP(x.pos), x.ovr, x.age) * 1.2)); }); /* niemand mehr als 20 % über Marktwert */ }
 }
 // Coach mit 1–5 Sternen: Top-Coaches lassen junge Spieler schneller wachsen, kosten aber viel (zählt gegen den Cap) und werden nach Erfolgen abgeworben
 const COACH_SAL = [2.5, 4.5, 7.5, 11.5, 17], COACH_DEV = [0.6, 0.8, 1, 1.25, 1.5];
@@ -2609,12 +2611,18 @@ const coachStars = st => '★'.repeat(st) + '<span style="opacity:.25">' + '★'
 // Ältere Karrieren auf den 53er-Kader umstellen (Spieler, Titel und Historie bleiben)
 function ensureRoster() {
   if (!CAR || !CAR.roster) return;
+  // Einmalig: Stärke-Skala älterer Karrieren um 6 anheben (alle Teams gleich – das Kräfteverhältnis bleibt)
+  if (!CAR.upv) { const seen = new Set(), lift = x => { if (!x || typeof x !== 'object' || seen.has(x) || x.ovr == null) return; seen.add(x); x.ovr = Math.min(99, x.ovr + UP); if (x.pot != null) x.pot = Math.min(99, Math.max(x.ovr, x.pot + UP)); };
+    [Object.values(CAR.roster), CAR.bench, CAR.ps, CAR.fapool, CAR.offRel, CAR.retired, CAR.fa && CAR.fa.pool, CAR.draft && CAR.draft.pros, CAR.draft && CAR.draft.board, ...Object.values(CAR.rivals || {}), (CAR.waiv || []).map(w => w.p), (CAR.tmkt || []).map(w => w.p), (CAR.offers || []).map(o => o.p)].forEach(L => (L || []).forEach(lift));
+    for (const t in CAR.R || {}) CAR.R[t] = Math.min(97, CAR.R[t] + UP); (CAR.trx || []).forEach(t => { t.ovr0 += UP; }); CAR.upv = 1;
+    // Überzogene Verträge auf höchstens 15 % über Marktwert senken
+    squadAll().forEach(x => { if (x.sal) x.sal = r1(Math.min(x.sal, mval(baseP(x.pos), x.ovr, x.age) * 1.15)); }); }
   CAR.futPicks = CAR.futPicks || [];
   if ((CAR.v || 0) < 3) {
     const old = Object.values(CAR.roster).concat(CAR.bench || []).filter(Boolean);
     const avg = Math.round(old.reduce((a, x) => a + x.ovr, 0) / Math.max(1, old.length)) || 66;
     old.forEach(x => { x.pos = baseP(x.pos); delete x.inj; });
-    CAR.manual = false; buildSquad(avg - 4, avg + 4, old); CAR.coach = CAR.coach || genCoach(3); CAR.dead = 0; CAR.v = 3;
+    CAR.manual = false; buildSquad(avg - 4 - UP, avg + 4 - UP, old); CAR.coach = CAR.coach || genCoach(3); CAR.dead = 0; CAR.v = 3;
     if (CAR.phase === 'draft' || CAR.phase === 'fa') { CAR.draft = null; CAR.fa = null; startOffseason(); }
   }
   CAR.bench = CAR.bench || []; CAR.ps = CAR.ps || []; CAR.trx = CAR.trx || []; if (CAR.divs) rivEnsure(); CAR.offers = CAR.offers || []; if (!CAR.coach) CAR.coach = genCoach(3); if (!CAR.coach.spec) CAR.coach.spec = 'all';
@@ -2684,12 +2692,12 @@ function buildLeague(me) {
   CAR.divs = DIVS0.map(d => d.slice());
   if (!CAR.divs.some(d => d.includes(me))) { const d = ri(0, 7), k = ri(0, 3); CAR.divs[d][k] = me; } // eigenes Team aus dem Baukasten ersetzt ein Team
   CAR.league = CAR.divs.flat(); CAR.R = CAR.R || {};
-  for (const i of CAR.league) if (CAR.R[i] == null) CAR.R[i] = ri(64, 86);
+  for (const i of CAR.league) if (CAR.R[i] == null) CAR.R[i] = ri(70, 92);
 }
 function newCareer(me) {
   CAR = { v: 2, team: me, R: {}, season: 1, week: 0, phase: 'reg', hist: [], titles: 0, nid: 0, log: [], lvl: carLvlPick || 'mid', opt: { ...carOptPick } }; carLvlPick = null;
   buildLeague(me);
-  CAR.v = 3; CAR.futPicks = []; CAR.dead = 0; CAR.coach = genCoach(3); buildSquad(66, 78);
+  CAR.v = 3; CAR.upv = 1; CAR.futPicks = []; CAR.dead = 0; CAR.coach = genCoach(3); buildSquad(67, 81);
   newSeason(); carSave();
 }
 // Alte Karrieren (12 Teams) auf die neue Liga umstellen – Kader, Titel und Historie bleiben
@@ -2751,7 +2759,7 @@ function nextGame() {
     return { opp: g[0] === CAR.team ? g[1] : g[0], home: fin ? CAR.po.home : g[0] === CAR.team, title: `Saison ${CAR.season} · ${CAR.po.stage === 'conf' ? CONFS[CAR.po.myConf] + ' Championship' : PO_TXT[CAR.po.stage]}`, sea: 'winter' }; }
   return null;
 }
-function oppMul(o) { const d = (CAR.R[o] || 75) - teamOvr(); return Math.max(0.6, Math.min(1.45, 1 + d / 30)); }
+function oppMul(o) { const d = (CAR.R[o] || 81) - teamOvr(); return Math.max(0.6, Math.min(1.45, 1 + d / 30)); }
 function startCarGame() {
   const ng = nextGame(); if (!ng) return; const me = CAR.team, st = ng.home ? teamStad(me) : teamStad(ng.opp);
   NEXTCAR = { me, opp: ng.opp, home: ng.home, stad: st, season: ng.sea, mul: oppMul(ng.opp) * ({ easy: 0.85, mid: 1, hard: 1.15, legend: 1.32 }[CAR.lvl] || 1), title: ng.title, lvl: CAR.lvl, opt: CAR.opt || null };
@@ -2763,9 +2771,9 @@ const formAdd = (t, v) => { const F = CAR.form = CAR.form || {}; F[t] = (F[t] ||
 function formOf(t) { const T = CAR.tbl[t] || {}, g = (T.w || 0) + (T.l || 0) + (T.t || 0), L = CAR.form && CAR.form[t] || []; if (!g) return null;
   // ältere Spielstände: solange noch keine 5 Ergebnisse gemerkt sind, zählt die Saisonbilanz
   const q = L.length >= Math.min(5, g) ? L.reduce((a, v) => a + v, 0) / L.length : (T.w + T.t / 2) / g; return Math.round(q * 10) / 2; }
-const strOf = r => Math.max(0, Math.min(5, Math.round((r - 55) / 7 * 2) / 2)); // Teamstärke 55 = 0, 90 = 5 Sterne
+const strOf = r => Math.max(0, Math.min(5, Math.round((r - 61) / 7 * 2) / 2)); // Teamstärke 61 = 0, 96 = 5 Sterne
 const star5 = (v, l) => `<span class="sr" role="img" aria-label="${l}: ${String(v).replace('.', ',')} von 5 Sternen">${[0, 1, 2, 3, 4].map(i => `<span class="st">★<i class="p" style="width:100%">★</i><i class="c" style="width:${Math.max(0, Math.min(1, v - i)) * 100}%">★</i></span>`).join('')}</span>`;
-function vsCard(ng, esc) { const me = CAR.team, o = ng.opp, fa = formOf(me), fb = formOf(o), ra = teamOvr(), rb = CAR.R[o] || 75;
+function vsCard(ng, esc) { const me = CAR.team, o = ng.opp, fa = formOf(me), fb = formOf(o), ra = teamOvr(), rb = CAR.R[o] || 81;
   const row = (l, a, b) => `<div class="vsr">${a}<small>${l}</small>${b}</div>`, fs = v => v == null ? '<span class="vsn">–</span>' : star5(v, 'Form');
   return `<div class="vsc"><small class="vst">${esc(ng.title)}</small>
     <div class="vsm"><div>${logoSVG(me)}<b>${esc(TEAMS[me][0])}</b></div><i>${ng.home ? 'vs' : '@'}</i><div>${logoSVG(o)}<b>${esc(TEAMS[o][0])}</b></div></div>
@@ -2852,7 +2860,7 @@ function seasonEnd(champ) {
   rivSeason();
   const C = CAR.coach; if (C) { C.yrs--; const deep = mine || T0.w >= 12 || (CAR.lastPo && CAR.lastPo.hist.some(h => h.st === 'conf' && h.g.includes(me)));
     if (C.st >= 4 && deep && Math.random() < (C.st === 5 ? 0.3 : 0.2)) { notes.push(`Dein ${C.st}-Sterne-Coach ${C.n} wurde von einem anderen Team abgeworben!`); CAR.log.unshift(`Saison ${CAR.season}: Coach ${C.n} wurde abgeworben.`); CAR.coach = null; } }
-  for (const i of CAR.league) if (i !== me) CAR.R[i] = Math.max(60, Math.min(92, CAR.R[i] + ri(-3, 3)));
+  for (const i of CAR.league) if (i !== me) CAR.R[i] = Math.max(66, Math.min(97, CAR.R[i] + ri(-3, 3)));
   CAR.devNotes = notes; CAR.place = 0;
   if (CAR.season >= 10) { CAR.phase = 'done'; return; }
   // Draft-Reihenfolge wie in der NFL: das schwächste Team pickt zuerst, der Weather-Bowl-Sieger als Letzter
@@ -2961,7 +2969,7 @@ function draftSetup() {
   if (d.order) { const gi = (pk.r - 1) * 32 + pk.no, ALLP = ['QB', 'RB', 'WR', 'WR', 'TE', 'OL', 'OL', 'DL', 'DL', 'LB', 'CB', 'CB', 'S'];
     for (let g = (d.gi || 0) + 1; g < gi; g++) { const r = Math.ceil(g / 32), no = (g - 1) % 32 + 1; if (d.picks.some(x => x.r === r && x.no === no)) continue;
       let tm = d.order[no - 1]; if (tm === CAR.team) tm = (d.tr || {})[r + '-' + no]; if (tm == null || tm === CAR.team) continue;
-      const hi = Math.round(85 - (r - 1) * 4 - (no - 1) / 31 * 4); CAR.nid++; const ovr = ri(Math.max(40, hi - 12), hi);
+      const hi = Math.round(85 + UP - (r - 1) * 4 - (no - 1) / 31 * 4); CAR.nid++; const ovr = ri(Math.max(40, hi - 12), hi);
       d.board.push({ r, no, t: tm, n: pick(FN) + ' ' + pick(LN), pos: pick(ALLP), ovr, pot: Math.min(99, ovr + ri(3, 18)) }); }
     if (d.board.length > 240) d.board = d.board.slice(-240); d.gi = gi; }
   const nn = Math.min(32, pk.no + ri(5, 9)); d.offer = pk.no <= 26 ? { no: nn, rx: Math.min(7, pk.r + 2), now: pk.r + 2 <= 7 } : null;
@@ -2983,7 +2991,7 @@ function draftTrade() {
   draftSetup(); carSave(); openCareer(); draftTop();
 }
 function draftKeep() { const pk = CAR.draft.picks[CAR.draft.i]; CAR.futPicks.push({ r: pk.r, src: 'aufgehoben' }); CAR.log.unshift(`Draft: Pick R${pk.r} Nr. ${pk.no} aufgehoben – nächste Saison zwei Picks in Runde ${pk.r}.`); draftNext(); }
-const sv = v => Math.max(0.5, Math.min(5, Math.round((v - 50) / 10 * 2) / 2));
+const sv = v => Math.max(0.5, Math.min(5, Math.round((v - 55) / 8.8 * 2) / 2));
 const stars = p => { const c = sv(p.ovr), q = Math.max(c, sv(p.pot)); let h = ''; for (let i = 0; i < Math.ceil(q); i++) h += `<span class="st">★<i class="p" style="width:${Math.max(0, Math.min(1, q - i)) * 100}%">★</i><i class="c" style="width:${Math.max(0, Math.min(1, c - i)) * 100}%">★</i></span>`; return `<span class="sr" title="Stärke ${c} ★ · Potenzial ${q} ★">${h}</span>`; };
 const DFIL = [['all', 'Alle'], ['off', 'Offense'], ['def', 'Defense'], ['st', 'Special'], ['QB'], ['RB'], ['WR'], ['TE'], ['OL'], ['DL'], ['LB'], ['CB'], ['S'], ['K'], ['P'], ['LS']];
 let draftFil = 'all', kSel = null, dSel = null, fSel = null;
@@ -3049,7 +3057,7 @@ function cutHtml(esc) {
   const ok = s0.n <= ROSTER_MAX && s0.space >= 0 && !s0.short.length;
   return `${offBar()}<h3 class="hofh">Kader auf 53 reduzieren</h3>${capBox()}
     <div class="cutsum ${ok ? 'ok' : ''}">Nach deinen Entlassungen: <b>${s0.n}/${ROSTER_MAX}</b> Spieler · frei <b>${money(s0.space)} Mio. $</b>${s0.dead ? ` · Dead Cap ${money(s0.dead)}` : ''}${s0.short.length ? ` · zu wenige: ${s0.short.join(', ')}` : ''}</div>
-    <div class="kline"><span class="pbhow" style="margin:0">Tippe ✂ bei Spielern, die gehen sollen. Junge Spieler (max. 25 J., Stärke unter 70) kannst du mit PS in den Practice Squad schicken.</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="tbtn" data-cutauto="1">💡 Vorschlag</button>${s0.n < ROSTER_MAX ? `<button type="button" class="tbtn" data-fillmin="1">➕ Auf 53 auffüllen</button>` : ''}</span></div>
+    <div class="kline"><span class="pbhow" style="margin:0">Tippe ✂ bei Spielern, die gehen sollen. Junge Spieler (max. 25 J., Stärke unter 76) kannst du mit PS in den Practice Squad schicken.</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="tbtn" data-cutauto="1">💡 Vorschlag</button>${s0.n < ROSTER_MAX ? `<button type="button" class="tbtn" data-fillmin="1">➕ Auf 53 auffüllen</button>` : ''}</span></div>
     ${filtChips()}
     ${groups.map(b => { const L = s0.all.filter(x => baseP(x.pos) === b).sort((x, y) => y.ovr - x.ovr), keep = L.filter(x => !s0.sel.has(x.id)).length;
       return `<h3 class="hofh">${POSN[b]} · ${keep} behalten <small style="font-weight:400">(Starter ${SLOTS[b]}, üblich ${DEPTH[b]})</small></h3><div class="rlist">${L.map(x => { const cut = s0.sel.has(x.id), d = deadOf(x);
@@ -3059,18 +3067,18 @@ function cutHtml(esc) {
 // ---- Markt während der Saison: Free Agents, Waiver Wire, Trades (Trade Deadline nach Woche 9) ----
 const TRADE_DL = 9, PICKV = [0, 30, 16, 9, 5, 3, 2, 1];
 const tval = x => { const b = baseP(x.pos), w = isST(b) ? 0.25 : b === 'QB' ? 1.6 : ['RB', 'LS'].includes(b) ? 0.7 : 1, af = x.age <= 26 ? 1.15 : x.age <= 29 ? 1 : x.age <= 31 ? 0.7 : 0.45;
-  return Math.max(0.5, r1((Math.pow(Math.max(0, (x.ovr - 55) / 5), 2) * af + Math.max(0, x.pot - x.ovr) * (x.age <= 25 ? 0.4 : 0)) * w - Math.max(0, (x.sal || 0) - mval(b, x.ovr, x.age)) * 0.4)); };
+  return Math.max(0.5, r1((Math.pow(Math.max(0, (x.ovr - 61) / 5), 2) * af + Math.max(0, x.pot - x.ovr) * (x.age <= 25 ? 0.4 : 0)) * w - Math.max(0, (x.sal || 0) - mval(b, x.ovr, x.age)) * 0.4)); };
 const myPicks = () => [1, 2, 3, 4, 5, 6, 7].filter(r => !(CAR.picksOut || []).includes(r)).map(r => ({ r, k: 'own' + r })).concat((CAR.futPicks || []).map((x, i) => ({ r: x.r, k: 'fut' + i, src: x.src })));
 const waivPrio = () => { const L = standings().reverse(); return L.indexOf(CAR.team) + 1; };
 function mktPlayer(lo, hi, a0, a1) { const age = ri(a0, a1), pos = pick(['QB', 'RB', 'WR', 'WR', 'TE', 'OL', 'OL', 'DL', 'DL', 'LB', 'CB', 'CB', 'S', pick(['K', 'P', 'LS'])]), p = genPlayer(pos, age, lo, hi); p.pos = pos; p.pot = Math.min(99, p.ovr + (age <= 25 ? ri(2, 12) : ri(0, 3))); return p; }
 const otherTeam = () => pick(CAR.league.filter(t => t !== CAR.team));
 function freshFA(n) { const a = []; for (let i = 0; i < n; i++) { const p = mktPlayer(50, i < 3 ? 74 : 66, 25, 34); p.dem = r1(mval(p.pos, p.ovr, p.age) * rnd(0.9, 1.1)); p.yrs = 1; a.push(p); } return a; }
 function mktInit() { CAR.fapool = freshFA(14); CAR.waiv = []; CAR.tmkt = []; mktTrades(); }
-function mktTrades() { CAR.tmkt = []; const RT = rivTeams().filter(t => CAR.rivals && CAR.rivals[t]); if (RT.length && Math.random() < 0.6) { const t = pick(RT), L = CAR.rivals[t].filter(x => x.ovr >= 62); if (L.length) CAR.tmkt.push({ p: { ...pick(L) }, t, riv: true }); }
+function mktTrades() { CAR.tmkt = []; const RT = rivTeams().filter(t => CAR.rivals && CAR.rivals[t]); if (RT.length && Math.random() < 0.6) { const t = pick(RT), L = CAR.rivals[t].filter(x => x.ovr >= 68); if (L.length) CAR.tmkt.push({ p: { ...pick(L) }, t, riv: true }); }
   for (let i = CAR.tmkt.length; i < 6; i++) { const p = mktPlayer(62, 88, 23, 32); p.sal = r1(mval(p.pos, p.ovr, p.age) * rnd(0.8, 1.3)); p.yrs = ri(1, 4); CAR.tmkt.push({ p, t: otherTeam() }); } }
 // Waiver: wer entlassen wird, steht eine Woche auf dem Waiver Wire. Das schwächste Team hat die erste Wahl.
 function toWaiver(x, from) { const p = { ...x }; delete p.gone; delete p.inj; p.pos = baseP(p.pos); (CAR.waiv = CAR.waiv || []).push({ p, t: from, wk: CAR.week, dead: from === CAR.team ? deadOf(x) : 0 }); }
-const claimQ = p => Math.max(0.05, Math.min(0.95, (p.ovr - 58) / 24 - Math.max(0, p.sal - mval(p.pos, p.ovr, p.age)) * 0.06));
+const claimQ = p => Math.max(0.05, Math.min(0.95, (p.ovr - 64) / 24 - Math.max(0, p.sal - mval(p.pos, p.ovr, p.age)) * 0.06));
 function mktTick() {
   if (!CAR.fapool) mktInit(); const notes = [], pr = waivPrio();
   for (const w of (CAR.waiv || []).splice(0)) { const p = w.p;
@@ -3086,7 +3094,7 @@ function mktTick() {
   // Trade-Anfragen: andere Teams bieten für deine Spieler (gilt bis zum nächsten Spiel)
   CAR.offers = []; if (CAR.phase === 'reg' && CAR.week < TRADE_DL && Math.random() < 0.45) { const C = squadAll().filter(x => tval(x) >= 6 && squadAll().filter(y => baseP(y.pos) === baseP(x.pos)).length > SLOTS[baseP(x.pos)]);
     for (let i = 0; i < Math.min(C.length, ri(1, 2)); i++) { const x = pick(C); if (CAR.offers.some(o => o.id === x.id)) continue; const v = tval(x) * rnd(0.85, 1.2), o = { id: x.id, t: otherTeam(), picks: [], p: null };
-      const RL = CAR.rivals && CAR.rivals[o.t]; if (RL && Math.random() < 0.6) { const c = RL.filter(q => tval(q) <= v && q.ovr >= 60); if (c.length) o.p = { ...pick(c) }; }
+      const RL = CAR.rivals && CAR.rivals[o.t]; if (RL && Math.random() < 0.6) { const c = RL.filter(q => tval(q) <= v && q.ovr >= 66); if (c.length) o.p = { ...pick(c) }; }
       if (!o.p && Math.random() < 0.45) { const p = mktPlayer(58, 84, 23, 31); p.sal = r1(mval(p.pos, p.ovr, p.age) * rnd(0.8, 1.2)); p.yrs = ri(1, 3); if (tval(p) <= v) { o.p = p; } }
       let rest = v - (o.p ? tval(o.p) : 0); for (const r of [1, 2, 3, 4, 5, 6, 7]) while (rest >= PICKV[r] * 0.95 && o.picks.length < 3) { o.picks.push(r); rest -= PICKV[r]; }
       if (o.p || o.picks.length) CAR.offers.push(o); }
@@ -3155,7 +3163,7 @@ function mktHtml(esc) {
 }
 // ---- Verhandeln: Angebot in % der Forderung und Laufzeit; nach zwei Absagen testet der Spieler den Markt ----
 // Franchise Tag: einen auslaufenden Spieler 1 Jahr zum Top-Gehalt seiner Position halten (1× pro Offseason, 2. Tag in Folge +20 %)
-const tagSal = x => r1(mval(baseP(x.pos), 92, 27) * 0.8 * (x.tagged ? 1.2 : 1));
+const tagSal = x => r1(mval(baseP(x.pos), 98, 27) * 0.8 * (x.tagged ? 1.2 : 1));
 function tagIt(id) { const x = squadAll().find(y => y.id === id); if (!x || x.yrs > 0 || CAR.tagS === CAR.season) return; const v = tagSal(x); if (v > capSpace()) return;
   x.sal = v; x.yrs = 1; x.tagged = (x.tagged || 0) + 1; delete x.dem; delete x.demY; delete x.tries; CAR.tagS = CAR.season; conAdd(x, 'Franchise Tag'); CAR.log.unshift(`Franchise Tag: ${x.n} (${baseP(x.pos)}) bleibt 1 Jahr für ${money(v)} Mio. $`); lineup(); carSave(); openCareer(); }
 const negChance = (x, pct, y) => { let c = 0.15 + (pct - 0.8) * 3.5 - Math.abs(y - x.demY) * 0.08; if (x.age >= 30 && y > x.demY) c += 0.12; if ((x.tries || 0) > 0) c -= 0.05; return Math.max(0.03, Math.min(0.97, c)); };
@@ -3558,7 +3566,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='3.5.5',N=['Woche-Tab zeigt nur noch die Ergebnisse', 'Pass Interference deutlich seltener: Zum Ball laufen ist erlaubt, Flagge nur noch bei echtem Wegschieben', 'Woche-Tab übersichtlicher: beide Teams untereinander mit Punkten, dein Spiel zuerst', 'Playoffs-Tab zeigt während der Saison das aktuelle Playoff-Rennen statt der alten Playoffs', 'Karriere-Menü auch am PC in einer Zeile', 'Karriere-Menü aufgeräumt: Tabs in einer wischbaren Zeile, ohne Spielstand-Leiste, Rivalen entfernt', 'Nächstes Spiel kompakt: Wer gegen wen, Stärke und Form beider Teams in Sternen (0–5)', 'Gehälter wie in der NFL 2026: Top-Gehälter je Position, Mindestgehalt nach Erfahrung, Teams nutzen ~90 % des Caps, Ø Starter-Gehalt', 'Free Agents und Waiver: erst Details-Fenster, dann bestätigen', 'Karrierekarte im Spieler-Fenster: alle Saisons, Auszeichnungen und Verträge', 'Rückgängig: letzte Aktion (Entlassen, Verpflichten, Pick, Trade …) 7 Sekunden lang zurücknehmen', 'Fenster statt Seitenwechsel: Trade zusammenstellen, Coach wechseln und Draft-Talente öffnen sich als Dialog', 'Draft: erst Details ansehen, dann Pick bestätigen – kein versehentlicher Pick beim Scrollen', 'Spieler-Fenster: Namen antippen öffnet einen Dialog direkt über der Liste (Verlängern, Kürzen, Entlassen, Practice Squad)', 'Vorzeitig verlängern: Spieler im letzten oder vorletzten Vertragsjahr günstiger binden (Name im Kader antippen)', 'Saison-Rückblick in der Offseason: Bilanz, Top-Spieler, deine Transfers', 'Trade-Anfragen: andere Teams bieten Spieler oder Picks für deine Spieler', 'Practice Squad mit 16 Plätzen: Talente trainieren, hochziehen, rücken bei Verletzungen nach', 'Franchise Tag: einen auslaufenden Star 1 Jahr zum Top-Gehalt halten', 'Markt-Tab: Free Agents während der Saison, Waiver Wire (Priorität nach Bilanz) und Trades bis zur Deadline nach Woche 9', 'Verhandeln: Angebot in % und Laufzeit, mit Annahme-Chance', 'Spieler unter Vertrag: Gehaltskürzung verlangen oder entlassen (Name im Kader antippen)', 'Coaches mit Spezialisierung: Offense-, Defense- oder Allround-Coach', 'Hechtsprung: 3 Yards im freien Raum, gegen einen Verteidiger direkt davor nur 1 oder 0 Yards', 'NFL-Kader mit 53 Spielern und allen Positionen (O-Line, Kicker, Punter, Long Snapper)', 'Salary Cap (301,2 Mio. $), Gehälter mit Marktwert und Ø-Gehalt je Position, Vertragslaufzeiten', 'Offseason: Verträge verlängern → Free Agency → Draft mit 7 Runden → Kader auf 53 reduzieren', 'Head Coach mit 1–5 Sternen: schnellere Spielerentwicklung, aber teuer und kann abgeworben werden', 'Läufe realistischer: weniger lange TD-Läufe, TE etwas langsamer', 'Verletzungen: Starter fallen ein paar Wochen aus – die Bank springt ein', 'Free Agency nach dem Draft: erfahrene Spieler mit 12 Mio. $ Budget verpflichten', 'Auszeichnungen am Saisonende: MVP, Rookie und Defense-Spieler des Jahres', 'Kader: Aufstellung selbst wählen (Tauschen) oder per Klick automatisch – bleibt von Woche zu Woche', 'Draft: sieh, welche Talente die anderen Teams vor dir gepickt haben', 'Statistik: Tackles, Sacks und INTs für deine Defense-Spieler', 'Neuer Draft: Potenzial-Sterne (auch halbe), Filter nach Position, Sortierung nach Wert mit Top-Talenten', 'Defense-Spieler im Kader (DL, LB, CB, S) – ihre Stärke wirkt im Spiel', 'Picks tauschen oder aufheben statt passen · Ersatzbank für junge Talente', 'Hechtsprung: nach vorn wischen – 1 Yard nach vorn auf den Boden, Spielzug zu Ende', 'Hinweis auf neue Version erscheint nur noch im Menü, nicht während des Spiels', 'Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='3.5.5',N=['Stärke und Gehalt passen besser zusammen: alle Spieler +6 Stärke, 15 Mio. $ bekommt ein QB erst mit etwa 80', 'Woche-Tab zeigt nur noch die Ergebnisse', 'Pass Interference deutlich seltener: Zum Ball laufen ist erlaubt, Flagge nur noch bei echtem Wegschieben', 'Woche-Tab übersichtlicher: beide Teams untereinander mit Punkten, dein Spiel zuerst', 'Playoffs-Tab zeigt während der Saison das aktuelle Playoff-Rennen statt der alten Playoffs', 'Karriere-Menü auch am PC in einer Zeile', 'Karriere-Menü aufgeräumt: Tabs in einer wischbaren Zeile, ohne Spielstand-Leiste, Rivalen entfernt', 'Nächstes Spiel kompakt: Wer gegen wen, Stärke und Form beider Teams in Sternen (0–5)', 'Gehälter wie in der NFL 2026: Top-Gehälter je Position, Mindestgehalt nach Erfahrung, Teams nutzen ~90 % des Caps, Ø Starter-Gehalt', 'Free Agents und Waiver: erst Details-Fenster, dann bestätigen', 'Karrierekarte im Spieler-Fenster: alle Saisons, Auszeichnungen und Verträge', 'Rückgängig: letzte Aktion (Entlassen, Verpflichten, Pick, Trade …) 7 Sekunden lang zurücknehmen', 'Fenster statt Seitenwechsel: Trade zusammenstellen, Coach wechseln und Draft-Talente öffnen sich als Dialog', 'Draft: erst Details ansehen, dann Pick bestätigen – kein versehentlicher Pick beim Scrollen', 'Spieler-Fenster: Namen antippen öffnet einen Dialog direkt über der Liste (Verlängern, Kürzen, Entlassen, Practice Squad)', 'Vorzeitig verlängern: Spieler im letzten oder vorletzten Vertragsjahr günstiger binden (Name im Kader antippen)', 'Saison-Rückblick in der Offseason: Bilanz, Top-Spieler, deine Transfers', 'Trade-Anfragen: andere Teams bieten Spieler oder Picks für deine Spieler', 'Practice Squad mit 16 Plätzen: Talente trainieren, hochziehen, rücken bei Verletzungen nach', 'Franchise Tag: einen auslaufenden Star 1 Jahr zum Top-Gehalt halten', 'Markt-Tab: Free Agents während der Saison, Waiver Wire (Priorität nach Bilanz) und Trades bis zur Deadline nach Woche 9', 'Verhandeln: Angebot in % und Laufzeit, mit Annahme-Chance', 'Spieler unter Vertrag: Gehaltskürzung verlangen oder entlassen (Name im Kader antippen)', 'Coaches mit Spezialisierung: Offense-, Defense- oder Allround-Coach', 'Hechtsprung: 3 Yards im freien Raum, gegen einen Verteidiger direkt davor nur 1 oder 0 Yards', 'NFL-Kader mit 53 Spielern und allen Positionen (O-Line, Kicker, Punter, Long Snapper)', 'Salary Cap (301,2 Mio. $), Gehälter mit Marktwert und Ø-Gehalt je Position, Vertragslaufzeiten', 'Offseason: Verträge verlängern → Free Agency → Draft mit 7 Runden → Kader auf 53 reduzieren', 'Head Coach mit 1–5 Sternen: schnellere Spielerentwicklung, aber teuer und kann abgeworben werden', 'Läufe realistischer: weniger lange TD-Läufe, TE etwas langsamer', 'Verletzungen: Starter fallen ein paar Wochen aus – die Bank springt ein', 'Free Agency nach dem Draft: erfahrene Spieler mit 12 Mio. $ Budget verpflichten', 'Auszeichnungen am Saisonende: MVP, Rookie und Defense-Spieler des Jahres', 'Kader: Aufstellung selbst wählen (Tauschen) oder per Klick automatisch – bleibt von Woche zu Woche', 'Draft: sieh, welche Talente die anderen Teams vor dir gepickt haben', 'Statistik: Tackles, Sacks und INTs für deine Defense-Spieler', 'Neuer Draft: Potenzial-Sterne (auch halbe), Filter nach Position, Sortierung nach Wert mit Top-Talenten', 'Defense-Spieler im Kader (DL, LB, CB, S) – ihre Stärke wirkt im Spiel', 'Picks tauschen oder aufheben statt passen · Ersatzbank für junge Talente', 'Hechtsprung: nach vorn wischen – 1 Yard nach vorn auf den Boden, Spielzug zu Ende', 'Hinweis auf neue Version erscheint nur noch im Menü, nicht während des Spiels', 'Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:min(92vw,520px);background:#1d2622;color:#fff;padding:12px 16px;border-radius:14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer';t.innerHTML='<b style="color:#ffd23f">Neue Version '+V+' installiert!</b><br>'+N.map(x=>'• '+x).join('<br>')+'<br><small style="opacity:.7">Tippen zum Schließen</small>';t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),12000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
