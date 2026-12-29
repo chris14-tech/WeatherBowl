@@ -217,6 +217,9 @@ button:disabled{filter:grayscale(.6);opacity:.6;box-shadow:none}
 @media(max-width:600px){.pbrow{grid-template-columns:1fr}}
 .cf{display:inline-block;font:700 13px/1.35 Inter,sans-serif;padding:1px 9px;border-radius:7px;vertical-align:1px}.cf0{background:#fff;color:#111;border:2px solid #111}.cf1{background:#111;color:#fff;border:2px solid #111}
 .divbox.cfb0{border-top:4px solid #fff;box-shadow:0 0 0 1px #cfcfcf}.divbox.cfb1{border-top:4px solid #111}.pbconf.cfb0{border-left:5px solid #ddd;padding-left:8px}.pbconf.cfb1{border-left:5px solid #111;padding-left:8px}
+.pclk{position:absolute;left:8px;top:134px;z-index:3;width:40px;height:44px;border-radius:10px;background:rgba(14,23,38,.85);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:Oswald,sans-serif}.pclk[hidden]{display:none}.pclk small{font:600 9px Inter,sans-serif;opacity:.8}.pclk b{font-size:19px}.pclk.lo b{color:#ff6b57}
+.gbox{margin:10px 0}.gbox h3{margin:6px 0}.gtab{width:100%;border-collapse:collapse;font-size:14px}.gtab td{padding:5px 6px;border-bottom:1px solid rgba(128,128,128,.25)}.gtab td:last-child{text-align:right}
+.pbpick{position:absolute;inset:auto 8px 72px 8px;max-height:62%;overflow:auto;z-index:7;background:rgba(10,20,30,.96);color:#fff;border:1.5px solid var(--yellow);border-radius:14px;padding:10px}.pbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}.pbh button{background:#3a3f47;color:#fff;border:0;border-radius:999px;width:36px;height:36px;font-size:15px;cursor:pointer}.pbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.pbl button{font:600 14px Inter,sans-serif;text-align:left;background:#fff;color:#14262a;border:0;border-radius:10px;padding:9px 10px;min-height:44px;cursor:pointer}.pbl button.on{background:var(--yellow)}.pbl button small{display:block;font-weight:500;font-size:11.5px;opacity:.7}
 .sndx{top:90px !important;font-size:16px !important;letter-spacing:0 !important}.pausex{position:absolute;left:8px;top:48px;z-index:3;width:36px;height:36px;border-radius:50%;background:rgba(14,23,38,.8);color:#fff;font:700 13px/1 Inter,sans-serif;letter-spacing:-1px;cursor:pointer;padding:0}
 .pauseov[hidden]{display:none}.pauseov{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:rgba(5,12,10,.6);backdrop-filter:blur(3px)}.pauseov>div{display:grid;gap:12px;justify-items:center;color:#fff}.pauseov b{font:700 44px Oswald,sans-serif;letter-spacing:.08em}.pauseov small{opacity:.8}
 .tmw[hidden]{display:none}.tmw{position:absolute;top:28%;left:50%;translate:-50% 0;z-index:8;background:#d62828;color:#fff;font:700 clamp(22px,4.2vw,42px) Oswald,sans-serif;letter-spacing:.04em;padding:10px 26px;border-radius:14px;border:3px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.45);white-space:nowrap;pointer-events:none;animation:tmwb .5s steps(2) 6}@keyframes tmwb{50%{opacity:.35}}
@@ -265,7 +268,8 @@ h1,.sub,.help,.appver{display:none!important}
   <div class="game" id="game">
     <canvas id="c"></canvas>
     <div class="playname" id="playname"></div>
-    <button class="audible" id="audible" type="button" hidden>Spielzug ändern (2)</button>
+    <button class="audible" id="audible" type="button" hidden>Playbook</button>
+    <div class="pbpick" id="pbPick" hidden><div class="pbh"><b>Playbook – Pass-Spielzug wählen</b><button type="button" id="pbClose">✕</button></div><div class="pbl" id="pbList"></div></div>
     <button class="audible tob" id="timeout" type="button" hidden>Timeout (3)</button>
     <button class="audible spk" id="spike" type="button" hidden>Spike – Uhr stoppen</button>
     <button class="slide" id="slide" type="button" hidden>SLIDE</button>
@@ -276,6 +280,7 @@ h1,.sub,.help,.appver{display:none!important}
     <div class="achT" id="achT" hidden></div>
     <button class="quitx" id="quitTrain" type="button" hidden aria-label="Abbrechen">✕</button>
     <button class="pausex" id="pauseBtn" type="button" hidden aria-label="Pause" title="Pause (Taste P)">❚❚</button>
+    <div class="pclk" id="pclk" hidden title="Play-Clock: vor Ablauf snappen, sonst Delay of Game"><small>Play</small><b>40</b></div>
     <button class="pausex sndx" id="sndBtn" type="button" hidden aria-label="Ton an/aus" title="Ton an/aus (Taste M)">🔊</button>
     <div class="pauseov" id="pauseOv" hidden><div><b>PAUSE</b><button type="button" class="btn kick" id="pauseGo">▶ Weiterspielen</button><small>Taste P oder Leertaste</small></div></div>
     <div class="overlay modal" id="quitModal" hidden role="dialog" aria-modal="true" aria-labelledby="quitTitle">
@@ -832,7 +837,7 @@ function setupReturn(kind, cy, pre) {
     add('d', 'COV', 'QB', 26.65, cy + 40, 6.6); [11, 16, 21, 25, 29, 33, 38, 43].forEach(x => add('d', 'COV', x === 25 || x === 29 ? 'OL' : 'LB', x + rnd(-1, 1), cy + rnd(27, 31), 6.8)); [15, 21, 27, 33, 40].forEach(x => add('o', 'BLK', 'LB', x + rnd(-1, 1), cy + rnd(20, 24), 6.6));
   }
   P.forEach(p => { p.y = p.sy = Math.min(p.y, 108); });
-  S.ret = { kind, cx, cy, t: ko ? -0.9 : -0.7, dur: ko ? 1.7 : 2.3, x0: 26.65, y0: ko ? 65 : Math.min(98, cy + 44), pk: ko ? 9 : 12, lane: rnd(14, 39) }; S.spot = cy; S.down = 1; S.line = 100; S.playT = 0;
+  S.ret = { kind, cx, cy, t: ko ? -0.9 : -0.7, dur: ko ? rnd(2.4, 3.1) : rnd(3.8, 4.6), x0: 26.65, y0: ko ? 65 : Math.min(98, cy + 44), pk: ko ? 14 : 18, lane: rnd(14, 39) }; S.spot = cy; S.down = 1; S.line = 100; S.playT = 0;
   dress(); ball = { holder: null, air: null, x: S.ret.x0, y: S.ret.y0, h: 0 }; rush = false; allIn = true; pa = false; state = 'retfly'; liveT = 0; cam = camBase(cy);
   ['snap', 'audible', 'timeout', 'spike', 'fourth', 'kickhint'].forEach(id => $(id).hidden = true);
   $('playname').textContent = `${ko ? 'Kickoff' : 'Punt'} · Returner ${R.pname} (Tempo ${R.at.tmp})`; flash(ko ? 'KICKOFF-RETURN' : 'PUNT-RETURN', pre + (ko ? 'Fang den Ball und lauf!' : 'Laufen oder Fair Catch?'), 2.2); hud();
@@ -864,7 +869,7 @@ function shootKO() { const pv = koPreview(); if (!pv || state !== 'kochoice') re
     if (ok) { state = 'dead'; pending = 'onside'; msgTime = 2.2; jubel(); return flash('ONSIDE ERFOLGREICH!', 'Dein Team hat den Ball – Own 46', 2.2); }
     S.oppStart = 54; state = 'dead'; pending = 'covdone'; msgTime = 2; return flash(d < 10 ? 'Zu kurz!' : 'Onside verloren', 'Der Gegner hat den Ball an deiner 46', 2); }
   if (x < 0 || x > FW || y < 80) { S.cov = null; S.oppStart = 40; S.pt = 0; state = 'dead'; pending = 'covdone'; msgTime = 2; return flash(x < 0 || x > FW ? 'Kickoff ins Aus!' : 'Zu kurz!', 'Der Gegner bekommt den Ball an seiner 40', 2); }
-  const F = S.cov, R = P.find(p => p.role === 'RET'); F.land = Math.min(109, y); F.lx = clamp(x, 1, FW - 1); F.t = 0; F.dur = 1.1 + d / 38; F.pk = 8 + d / 7; R.x = clamp(R.x + (F.lx - R.x) * 0.6, 1, FW - 1);
+  const F = S.cov, R = P.find(p => p.role === 'RET'); F.land = Math.min(109, y); F.lx = clamp(x, 1, FW - 1); F.t = 0; F.dur = 1.6 + d / 28; F.pk = 10 + d / 5; R.x = clamp(R.x + (F.lx - R.x) * 0.6, 1, FW - 1);
   state = 'covfly'; flash('KICKOFF!', `${Math.round(d)} Yards`, 0.8); }
 function setupCov(kind, land) { const ko = kind === 'kickoff', lx = ko ? rnd(14, 39) : clamp(26.65 + rnd(-12, 12), 6, 47), L0 = ko ? 35 : S.spot; P = []; flagMark = null; RPB = []; drag = null; defCtx = null; S.ret = null; defU = null;
   const add = (team, role, fp, x, y, v) => { const fo = rnd(0.96, 1.04); P.push({ team, role, fp, x, y, sx: x, sy: y, v: v * fo, form: fo, wp: 0 }); return P[P.length - 1]; };
@@ -880,11 +885,25 @@ function setupCov(kind, land) { const ko = kind === 'kickoff', lx = ko ? rnd(14,
   ['snap', 'audible', 'timeout', 'spike', 'fourth', 'kickhint', 'pat'].forEach(id => $(id).hidden = true);
   $('playname').textContent = `${ko ? 'Dein Kickoff' : 'Dein Punt'} · Returner ${R.pname} (Tempo ${R.at.tmp})`; flash(ko ? 'KICKOFF!' : 'PUNT!', 'Deine Coverage läuft los', 1.4); hud(); }
 // Ein Football springt unberechenbar: hoher erster Aufsetzer, jede Berührung lenkt ihn ab, dann rollt er aus
-function newBounce(x, y, dx, dy, sp) { const l = Math.hypot(dx, dy) || 1; return { x, y, vx: dx / l * sp, vy: dy / l * sp, h: 0, vh: rnd(3.5, 6.5) }; }
-function bounceStep(B, dt) { B.vh -= 26 * dt; B.h += B.vh * dt;
-  if (B.h <= 0) { B.h = 0; if (B.vh < -2) { B.vh = -B.vh * rnd(0.35, 0.6); const a = rnd(-0.9, 0.9), c = Math.cos(a), sn = Math.sin(a), vx = B.vx * c - B.vy * sn, vy = B.vx * sn + B.vy * c; B.vx = vx * 0.78; B.vy = vy * 0.78; } else B.vh = 0; }
-  if (B.h === 0) { const sp = Math.hypot(B.vx, B.vy), ns = Math.max(0, sp - 5.5 * dt); if (sp > 0) { B.vx *= ns / sp; B.vy *= ns / sp; } }
+// Ein Football springt unberechenbar: hoher erster Aufsetzer, die Spitze lässt ihn mal flach weiterschießen, mal fast stehen bleiben oder zur Seite springen; dabei überschlägt er sich
+function newBounce(x, y, dx, dy, sp) { const l = Math.hypot(dx, dy) || 1; return { x, y, vx: dx / l * sp, vy: dy / l * sp, h: 0, vh: rnd(4, 7.5), rot: 0, spin: rnd(8, 14), n: 0 }; }
+function bounceStep(B, dt) { B.vh -= 26 * dt; B.h += B.vh * dt; B.rot += B.spin * dt;
+  if (B.h <= 0) { B.h = 0; if (B.vh < -2) { B.n++; const tip = Math.random() < 0.3, a = tip ? rnd(-1.7, 1.7) : rnd(-0.6, 0.6), c = Math.cos(a), sn = Math.sin(a), vx = B.vx * c - B.vy * sn, vy = B.vx * sn + B.vy * c, k = tip ? rnd(0.5, 1.15) : rnd(0.65, 0.85);
+      B.vx = vx * k; B.vy = vy * k; B.vh = -B.vh * (tip ? rnd(0.5, 0.75) : rnd(0.3, 0.5)); B.spin = rnd(-1, 1) * Math.hypot(B.vx, B.vy) * 1.6 + (tip ? rnd(-6, 6) : 0); thud(); } else B.vh = 0; }
+  if (B.h === 0) { const sp = Math.hypot(B.vx, B.vy), ns = Math.max(0, sp - 5 * dt); if (sp > 0) { B.vx *= ns / sp; B.vy *= ns / sp; } B.spin *= Math.max(0, 1 - dt * 2); }
   B.x += B.vx * dt; B.y += B.vy * dt; }
+const rollEnd = B => { const sp = Math.hypot(B.vx, B.vy), d = sp * sp / 10 + Math.max(0, B.vh) * sp * 0.08; return { x: B.x + (sp ? B.vx / sp * d : 0), y: B.y + (sp ? B.vy / sp * d : 0) }; };
+const say = (p, txt, dur = 1.1) => { if (p) p.say = { txt, until: t + dur }; };
+function drawSay() { P.forEach(p => { if (!p.say || t > p.say.until) return; const x = sx(p.x), y = sy(p.y) - pr() * 2.4, fs = Math.max(12 * DPR, view.s * 1.05); ctx.font = `800 ${fs}px Inter, sans-serif`; const w = ctx.measureText(p.say.txt).width + fs;
+  ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - fs * 1.1, w, fs * 1.6, fs * 0.5); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - fs * 0.3, y + fs * 0.45); ctx.lineTo(x + fs * 0.3, y + fs * 0.45); ctx.lineTo(x, y + fs * 0.9); ctx.fill();
+  ctx.fillStyle = '#14262a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.say.txt, x, y - fs * 0.3); ctx.textBaseline = 'alphabetic'; }); }
+// Returner sieht den Ball springen: kurz überlegen, dann aufnehmen oder rollen lassen.
+// Regeln 2025: landet ein Kickoff direkt in der Endzone = Touchback an der 35. Springt er erst in der Landezone auf und rollt hinein = nur die 20 – also lieber aufnehmen.
+// Punt: rollt er in die Endzone = Touchback an der 20 (gut für den Returner), also lieber rollen lassen – die Coverage versucht, ihn vorher tot zu legen.
+function retDecide(F, R, B, goalDir, kick) { if (!F.thinkT) { F.thinkT = t + rnd(0.35, 0.85); say(R, '?', F.thinkT - t); }
+  if (t < F.thinkT) return 'think'; if (F.dec) return F.dec; const e = rollEnd(B), inEZ = goalDir > 0 ? e.y >= 100 : e.y <= 0;
+  F.dec = kick === 'kickoff' ? (inEZ && Math.random() < 0.15 ? 'let' : 'take') : (inEZ || Math.abs((goalDir > 0 ? 100 - e.y : e.y)) < 6 ? 'let' : Math.random() < 0.5 ? 'take' : 'let');
+  say(R, F.dec === 'take' ? 'Meiner!' : 'Lass ihn rollen!', 1.2); return F.dec; }
 // Gegner trägt deinen Kick zurück – das spielt komplett der Computer, du schaust zu
 function covCatch(R, me, them) { const F = S.cov; ball.holder = R; ball.air = null; ball.h = 0; state = 'covrun'; F.t0 = t; defU = null;
   const free = me.slice(); them.forEach(b => { if (!free.length) return; const d = free.reduce((m, x) => dist(x, b) < dist(m, b) ? x : m); free.splice(free.indexOf(d), 1); b.block = d; b.eng = 0; b.blockUntil = t + 9; b.bdur = rnd(1.3, 2.9) + clamp((Z(b, 'kra') - Z(d, 'kra')) * 0.02, -0.5, 0.5); b.pushDir = d.x < R.x ? -1 : 1; });
@@ -900,18 +919,21 @@ function stepCov(dt) { const F = S.cov, R = P.find(p => p.role === 'RET'), me = 
     if (!F.b) { ball.h = 0;
       // Fängt er in der Luft? In der Endzone nimmt er meist das Knie (Touchback), beim Punt bei nahen Verfolgern Fair Catch
       if (F.field && dist(R, { x: F.lx, y: F.land }) < 3) { R.x = F.lx; R.y = F.land; const near = Math.min(...me.map(p => dist(p, R)));
-        if (F.kind === 'kickoff' && R.y >= 100 && Math.random() < 0.65) return covEnd('tb');
+        if (F.kind === 'kickoff' && R.y >= 100 && Math.random() < 0.65) { say(R, 'Knie – Touchback', 1.4); return covEnd('tb'); }
         if (F.kind === 'punt' && (near < 5 && Math.random() < 0.75 || near < 2.5)) return covEnd('fair');
         return covCatch(R, me, them); }
       // Nicht gefangen: landet er in der Endzone, ist es ein Touchback, sonst springt er weiter
-      if (F.land >= 100) return covEnd(F.kind === 'kickoff' ? 'tb' : 'tb20');
+      if (F.land >= 100) { say(R, 'Lass ihn!', 1.2); return covEnd(F.kind === 'kickoff' ? 'tb' : 'tb20'); }
       F.b = newBounce(F.lx, F.land, F.lx - F.x0, F.land - F.y0, F.kind === 'kickoff' ? rnd(4, 9) : rnd(3, 11)); flash('Der Ball springt!', '', 0.6); }
     const B = F.b; bounceStep(B, dt); ball.x = B.x; ball.y = B.y; ball.h = B.h; const sp = Math.hypot(B.vx, B.vy);
     if (B.y >= 100) return covEnd('tb20'); // aus der Landezone in die Endzone gerollt: Touchback an der 20
     if (B.x < 0 || B.x > FW) { if (F.kind === 'kickoff') return covEnd('oob40'); F.land = B.y; return covEnd('downed'); }
     me.forEach(p => { if (!/^(K|P)$/.test(p.label || '')) moveTo(p, B.x, B.y - 1, p.v * (F.kind === 'kickoff' ? 0.9 : 1), dt); });
-    if (F.kind === 'kickoff') { moveTo(R, B.x, B.y, 7.5, dt); if (dist(R, B) < 1.1 && B.h < 0.8) { R.x = B.x; R.y = B.y; return covCatch(R, me, them); } }
-    else if (sp < 0.6 || me.some(p => dist(p, B) < 1 && sp < 3.5)) { F.land = B.y; return covEnd('downed'); }
+    const dec = retDecide(F, R, B, 1, F.kind);
+    if (dec === 'think') moveTo(R, B.x, B.y, 2, dt);
+    else if (dec === 'take' || (F.kind === 'kickoff' && sp < 1.5)) { if (F.dec === 'let') { F.dec = 'take'; say(R, 'Doch meiner!', 0.9); } moveTo(R, B.x, B.y, 7.6, dt); if (dist(R, B) < 1.1 && B.h < 0.8) { R.x = B.x; R.y = B.y; return covCatch(R, me, them); } }
+    else moveTo(R, R.x + (R.x > B.x ? 0.5 : -0.5), R.y, 2, dt);
+    if (F.kind === 'punt' && (sp < 0.6 || me.some(p => dist(p, B) < 1 && sp < 3.5))) { F.land = B.y; return covEnd('downed'); }
     separate(); return; }
   // Returner: sucht die Lücke und läuft Richtung deiner Endzone
   { let rp = 0; me.forEach(d => { if (t < (d.blkT || 0)) return; const ddx = R.x - d.x, ddy = R.y - d.y; if (ddy < -1 || ddy > 12) return; rp += ddx / (ddx * ddx + ddy * ddy + 1) * 7; });
@@ -946,14 +968,17 @@ function stepRet(dt) {
     if (B.y < 0) return endRet('tackle', 'Touchback20');
     if (B.x < 0 || B.x > FW) { if (F.kind === 'kickoff') return endRet('tackle', 'Aus40'); F.cy = B.y; return endRet('tackle', 'Ball tot'); }
     P.forEach(p => { if (p.team === 'd') moveTo(p, B.x, B.y + 1, p.v * 0.9, dt); });
-    if (F.kind === 'kickoff') { moveTo(R, B.x, B.y, 7.5, dt); if (dist(R, B) < 1.1 && B.h < 0.8) { R.x = B.x; R.y = B.y; return retCatch(F, R); } }
-    else if (sp < 0.6 || P.some(p => p.team === 'd' && dist(p, B) < 1 && sp < 3.5)) { F.cy = B.y; return endRet('tackle', 'Ball tot'); }
+    const dec = retDecide(F, R, B, -1, F.kind);
+    if (dec === 'think') moveTo(R, B.x, B.y, 2, dt);
+    else if (dec === 'take' || (F.kind === 'kickoff' && sp < 1.5)) { if (F.dec === 'let') { F.dec = 'take'; say(R, 'Doch meiner!', 0.9); } moveTo(R, B.x, B.y, 7.6, dt); if (dist(R, B) < 1.1 && B.h < 0.8) { R.x = B.x; R.y = B.y; return retCatch(F, R); } }
+    else moveTo(R, R.x + (R.x > B.x ? 0.5 : -0.5), R.y, 2, dt);
+    if (F.kind === 'punt' && (sp < 0.6 || P.some(p => p.team === 'd' && dist(p, B) < 1 && sp < 3.5))) { F.cy = B.y; return endRet('tackle', 'Ball tot'); }
     separate(); return; }
   if (F.kind === 'punt' && F.t > 0) P.forEach(p => { if (p.team === 'd') { if (dist(p, { x: F.cx, y: F.cy }) > (p.role === 'GUN' ? 4 : 8)) moveTo(p, F.cx + (p.x - F.cx) * 0.6, F.cy + 3, p.v * (p.role === 'GUN' ? 0.8 : 1), dt); } else if (p.role === 'BLK') { const d = defense().reduce((m, x) => dist(x, p) < dist(m, p) ? x : m); moveTo(p, d.x, d.y - 1.6, p.v * 0.8, dt); } });
   separate(); cam += (camBase(F.cy) - cam) * Math.min(1, dt * 4);
   if (k < 1) return;
-  if (F.field && dist(R, { x: F.cx, y: F.cy }) < 3) { if (F.kind === 'kickoff' && F.cy < 0 && Math.random() < 0.6) return endRet('tackle', 'Touchback'); R.x = F.cx; R.y = F.cy; return retCatch(F, R); }
-  if (F.kind === 'kickoff' && F.cy < 0) return endRet('tackle', 'Touchback');
+  if (F.field && dist(R, { x: F.cx, y: F.cy }) < 3) { if (F.kind === 'kickoff' && F.cy < 0 && Math.random() < 0.6) { say(R, 'Knie – Touchback', 1.4); return endRet('tackle', 'Touchback'); } R.x = F.cx; R.y = F.cy; return retCatch(F, R); }
+  if (F.kind === 'kickoff' && F.cy < 0) { say(R, 'Lass ihn!', 1.2); return endRet('tackle', 'Touchback'); }
   F.b = newBounce(F.cx, F.cy, F.cx - F.x0, F.cy - F.y0, F.kind === 'kickoff' ? rnd(4, 9) : rnd(3, 11)); flash('Der Ball springt!', F.kind === 'punt' ? 'Dein Returner lässt ihn liegen' : 'Hol ihn dir!', 0.7);
 }
 function retCatch(F, R) { ball.holder = R; ball.h = 0; ball.air = null; if (F.fair) return endRet('tackle', 'Fair Catch');
@@ -1038,12 +1063,15 @@ function setupPlay(o = {}) {
 const Q = () => P.find(p => p.role === 'QB');
 let audibles = 2;
 // Audible: vor dem Snap einen anderen Pass-Spielzug ansagen (höchstens 2x)
-function audible() {
-  if (state !== 'pre' || audibles <= 0) return;
-  if (S.home === false && !S.practice && Math.random() < 0.3) { audibles--; updAudible(); return flash('Zu laut!', 'Audible im Lärm nicht verstanden', 1.1); }
-  audibles--;
+// Playbook: vor dem Snap jeden Pass-Spielzug selbst wählen (wie im Huddle)
+function pbOpen() { if (state !== 'pre') return; const cur = play.name.replace(/ \(.*$/, ''), d = p => ['WR1', 'WR2', 'TE', 'RB'].map(r => p[r] === 'go' ? 'tief' : p[r] ? '' : '').join('');
+  $('pbList').innerHTML = PLAYS.map((p, i) => `<button type="button" data-pb="${i}" class="${p.name === cur ? 'on' : ''}">${String(p.name).replace(/[<>&]/g, '')}<small>${p.screen ? 'Screen zum RB' : p.custom ? 'Eigener Spielzug' : PB_HINT(p)}</small></button>`).join(''); $('pbPick').hidden = false; $('pTip').hidden = true; }
+const PB_HINT = p => { const deep = ['WR1', 'WR2', 'WR3', 'WR4', 'TE'].filter(r => p[r] === 'go' || (Array.isArray(p[r]) && p[r].some(([, y]) => y >= 15))).length; return deep >= 3 ? 'Viele tiefe Routen' : deep >= 1 ? 'Kurz und tief gemischt' : 'Kurze, schnelle Pässe'; };
+function audible(pick) {
+  if (state !== 'pre') return;
+  $('pbPick').hidden = true;
   const others = PLAYS.filter(x => x.name !== play.name.replace(/ \(.*$/, ''));
-  play = others[Math.floor(Math.random() * others.length)];
+  play = pick || others[Math.floor(Math.random() * others.length)];
   const goRoute = p => { const d = ri(18, 26), inw = p.sx < 26.65 ? 1 : -1; return [[0, d], [inw * 13, d + 5]]; };
   receivers().forEach(p => {
     const rt = play[p.role] === 'go' ? goRoute(p) : play[p.role] || (/^WR[34]$/.test(p.role) ? [[0, 7], [p.sx < 26.65 ? 6 : -6, 9]] : null);
@@ -1147,7 +1175,8 @@ function takeControl(pt, why) { defU = nearestDef(pt); flash('DU bist dran!', wh
 function stepDef(dt) {
   const c = defCtx, Ly = c.Ly, focusY = c.carrier ? c.carrier.y : ball.air ? ball.y : Ly;
   cam += ((camBall() && state === 'defrun' ? focusY - view.h * 0.24 : Math.min(Ly + 9, focusY + 12) - view.h * 0.72) - cam) * Math.min(1, dt * 4);
-  if (state === 'defintro') { c.intro -= dt; if (c.intro <= 0) { state = 'defplay'; S.playT = 0; const sh = t - (c.t0 || t) - 1.4; P.forEach(p => { if (p.holdUntil) p.holdUntil += sh; }); applyCall(c); $('dcall').hidden = true; } return; }
+  if (state === 'defintro') { c.intro -= dt; if (c.intro <= 0 && !S.scen && Math.random() < 0.01) { state = 'dead'; S.flags = (S.flags || 0) + 1; return defNext(Math.max(1, c.start - Math.min(5, Math.floor(c.start / 2))), 'FLAGGE!', 'False Start des Gegners – 5 Yards zurück', 0); }
+    if (c.intro <= 0) { state = 'defplay'; S.playT = 0; const sh = t - (c.t0 || t) - 1.4; P.forEach(p => { if (p.holdUntil) p.holdUntil += sh; }); applyCall(c); $('dcall').hidden = true; } return; }
   c.t += dt;
   // Gegner: Routen / Lauf
   c.R.forEach(r => {
@@ -1308,7 +1337,8 @@ function defTackle(how, who) {
   if (how.startsWith('DEIN')) { S.myTk = (S.myTk || 0) + 1; bumpDefRec(); }
   if (c.carrier.y > 100) return defSafety('Ballträger in seiner eigenen Endzone gestoppt');
   if (gain >= 100 - c.start) return defEnd(simOppTD(), 'TOUCHDOWN Gegner', 'Nicht mehr erwischt');
-  defNext(Math.min(99, c.start + gain), how, `${gain >= 0 ? '+' : ''}${gain} Yards für den Gegner`, how === 'Ins Aus gedrängt' ? rnd(6, 11) : rnd(25, 40));
+  if (Math.random() < 0.005 && c.start + gain < 85) { S.myPen = (S.myPen || 0) + 1; flagMark = { x: c.carrier.x, y: c.carrier.y }; return defNext(Math.min(99, c.start + gain + 15), 'FLAGGE gegen dich!', `Facemask beim Tackle – +${gain + 15} Yards für den Gegner, First Down`, rnd(25, 35), true); }
+  defNext(Math.min(99, c.start + gain), how, `${gain >= 0 ? '+' : ''}${gain} Yards für den Gegner`, how === 'Ins Aus gedrängt' ? ((S.q === 2 && S.clock <= 120) || (S.q >= 4 && S.clock <= 300) ? rnd(5, 9) : rnd(15, 24)) : rnd(25, 40));
 }
 function defSafety(why) { unlockAch('safety'); S.mySaf = (S.mySaf || 0) + 1; defEnd({ res: 'safety', time: rnd(6, 12) }, 'SAFETY!', `${why} – +2 Punkte für dich, und du bekommst nach dem Free Kick den Ball`); }
 // Gegner-Serie Down für Down: nach jedem Spielzug geht es mit dem nächsten Versuch weiter
@@ -1543,7 +1573,7 @@ function updAudible() {
   $('snapRB').hidden = $('snapOpt').hidden = m === 'pass';
   // Spike: nur in den letzten 2 Minuten eines Viertels und wenn die Uhr nach dem letzten Spielzug weiterlief
   $('spike').hidden = state !== 'pre' || S.conv || !!m || S.down >= 4 || S.clock > 120 || (S.lastRun || 0) <= 10;
-  const tb = $('timeout'); tb.hidden = state !== 'pre' || S.conv || !!m; tb.disabled = S.tol <= 0 || S.lastRun <= 0; tb.textContent = `Timeout (${S.tol})`; const b = $('audible'); b.hidden = state !== 'pre'; b.disabled = audibles <= 0; b.textContent = `Spielzug ändern (${audibles})`; }
+  const tb = $('timeout'); tb.hidden = state !== 'pre' || S.conv || !!m; tb.disabled = S.tol <= 0 || S.lastRun <= 0; tb.textContent = `Timeout (${S.tol})`; const b = $('audible'); b.hidden = state !== 'pre'; b.disabled = false; const nm = `Playbook: ${play ? play.name.replace(/ \(.*$/, '') : ''}`; if (b.textContent !== nm) b.textContent = nm; }
 // Defensive Formationen. DL = rusht auf den QB (auch blitzende Linebacker), CB = Manndeckung,
 // MLB deckt den TE, LB den RB, LB2/NB/SS = Zone darunter, S/S2 = zwei tiefe Safeties, FS = ein tiefer Safety.
 const DL = [2.1, 2.9], BLITZ = [2.6, 3.3];
@@ -1694,8 +1724,17 @@ function drawRunPaths() { const L = S.spot, one = (pts, c, w, lab) => { ctx.stro
   if (state === 'pre' && S.pick) { const w = Math.max(2 * DPR, view.s * 0.22); one(runPath('outside', -1), '#ffd23f', w, 'LINKS'); one(runPath('inside', 0, S.preHole), '#7df0ff', w, 'MITTE'); one(runPath('outside', 1), '#ffd23f', w, 'RECHTS'); return; }
   // Nach dem Snap bleibt der gewählte Weg sichtbar, bis der RB über die Line ist
   if ((state === 'handoff' || state === 'run') && rush && S.rpath && ball.holder && ball.holder.role !== 'QB' && (ball.holder.y < L + 3 || state === 'handoff')) one(S.rpath, runKind === 'inside' ? '#7df0ff' : '#ffd23f', Math.max(2 * DPR, view.s * 0.2)); }
+// Strafen vor dem Snap: False Start (deine Line zuckt), Offside (Defense zu früh), Delay of Game (Play-Clock abgelaufen)
+function preFlag(k) { if (state !== 'pre') return; const back = Math.min(5, Math.floor(S.spot / 2)), fwd = Math.min(5, Math.floor((100 - S.spot) / 2)), ol = P.find(p => p.role === 'OL'), dl = P.find(p => p.role === 'DL');
+  $('runPick').hidden = true; S.pick = false; state = 'dead'; drag = null; S.pt = 0; S.ptLive = false; msgTime = 2.2; pending = 'next'; S.flags = (S.flags || 0) + 1; pfiff(2, 0.25);
+  if (k === 'off') { S.spot += fwd; S.oppPen = (S.oppPen || 0) + 1; if (dl) flagMark = { x: dl.x, y: dl.y }; if (S.spot >= S.line) { S.down = 1; S.line = Math.min(100, S.spot + 10); S.fd = (S.fd || 0) + 1; }
+    flash('FLAGGE!', `Offside der Defense${dl && dl.pname ? ' (#' + dl.num + ')' : ''} – ${fwd} Yards für dich${S.down === 1 && S.line === Math.min(100, S.spot + 10) ? ', First Down' : ''}`, 2.2); }
+  else { S.spot = Math.max(1, S.spot - back); S.penY = (S.penY || 0) + back; if (k === 'fs' && ol) flagMark = { x: ol.x, y: ol.y };
+    flash('FLAGGE!', k === 'fs' ? `False Start${ol && ol.pname ? ' gegen #' + ol.num + ' ' + ol.pname : ''} – ${back} Yards zurück, Down wird wiederholt` : `Delay of Game – die Play-Clock ist abgelaufen, ${back} Yards zurück`, 2.2); }
+  hud(); }
 function snap(run, side) {
   if (state !== 'pre') return;
+  if (!S.practice && !S.scen && !S.conv && run !== 'kneel' && run !== 'spike') { const r = Math.random(); if (r < 0.009) return preFlag('fs'); if (r < 0.017) return preFlag('off'); }
   $('runPick').hidden = true; S.pick = false;
   if (S.home === false && !S.practice && !S.scen && !S.conv && Math.random() < 0.05) {
     S.spot = Math.max(1, S.spot - 5); hud(); setupPlay(); return flash('FLAGGE!', 'False Start – der Lärm im Stadion, −5 Yards', 1.6);
@@ -2045,7 +2084,7 @@ function endPlay(kind, note) {
   // Offensive Holding: etwa 1–2 % der Läufe und gefangenen Pässe, 10 Yards zurück (höchstens die halbe Distanz zur Endzone), Down wird wiederholt
   if (!S.conv && !S.scen && (kind === 'tackle' || kind === 'td') && ball.holder && ball.holder.team === 'o' && note !== 'Fair Catch' && !/^Slide|HECHT/.test(note || '') && Math.random() < (rush ? 0.02 : 0.012)) {
     const L0 = P.filter(p => p.team === 'o' && p !== ball.holder && (p.role === 'OL' || p.role === 'TE' || p.role === 'FB') && defense().some(d => dist(d, p) < 2.2)); if (L0.length) { const h = pick(L0), back = Math.min(10, Math.floor(S.spot / 2));
-      flagMark = { x: h.x + 0.8, y: h.y }; state = 'dead'; drag = null; S.spot = Math.max(1, S.spot - back); S.pt = Math.max(S.playT || 0, rnd(5, 8)); S.ptLive = true; S.flags = (S.flags || 0) + 1; pending = 'next'; msgTime = 2.2;
+      flagMark = { x: h.x + 0.8, y: h.y }; state = 'dead'; drag = null; S.spot = Math.max(1, S.spot - back); S.penY = (S.penY || 0) + back; S.pt = Math.max(S.playT || 0, rnd(5, 8)); S.ptLive = true; S.flags = (S.flags || 0) + 1; pending = 'next'; msgTime = 2.2;
       flash('FLAGGE!', `Holding gegen #${h.num} ${h.pname || ''} – ${back} Yards zurück${kind === 'td' ? ', Touchdown zählt nicht' : ''}, ${['1st', '2nd', '3rd', '4th'][S.down - 1]} Down wird wiederholt`, 2.2); hud(); return; } }
   if (S.conv) {
     S.conv = false; state = 'dead'; drag = null; const ok = kind === 'td';
@@ -2053,7 +2092,8 @@ function endPlay(kind, note) {
     pending = 'td'; S.pt = S.ptSave; flash(ok ? '2 PUNKTE!' : '2-Point gescheitert', ok ? 'Conversion geschafft' : 'Keine Zusatzpunkte', 1.8); msgTime = 1.8; hud(); return;
   }
   state = 'dead'; drag = null; if (kind !== 'tackle') S.oob = false; let gain = 0, newSpot = S.spot, title = '', sub = note || '';
-  S.pt = { td: rnd(5, 9), inc: rnd(5, 9), dpi: rnd(5, 9), sack: rnd(28, 38), int: rnd(5, 12), fumble: rnd(6, 12) }[kind] ?? (S.oob ? rnd(6, 11) : rnd(25, 40));
+  const late = (S.q === 2 && S.clock <= 120) || (S.q >= 4 && S.clock <= 300); // NFL: dann stoppt die Uhr bei Aus bis zum nächsten Snap
+  S.pt = { td: rnd(5, 9), inc: rnd(5, 9), dpi: rnd(5, 9), sack: rnd(28, 38), int: rnd(5, 12), fumble: rnd(6, 12) }[kind] ?? (S.oob ? (late ? rnd(5, 9) : rnd(15, 24)) : rnd(25, 40));
   // Die Uhr lief während des Spielzugs schon sichtbar mit – mindestens so viel Zeit geht auch wirklich weg
   S.pt = Math.max(S.pt, S.playT || 0); S.ptLive = true;
   psPlay(kind); useEnergy(ball.holder, ball.holder ? ball.holder.y - S.spot : 0);
@@ -2067,7 +2107,7 @@ function endPlay(kind, note) {
   else if (kind === 'dpi') {
     const spot = Math.min(99, Math.max(S.spot + 1, Math.round(ball.dpi)));
     title = 'FLAGGE!'; sub = `Pass Interference der Defense – Ball auf ${lbl(spot)}, First Down`;
-    S.spot = spot; S.down = 1; S.line = Math.min(100, spot + 10); S.dpi = (S.dpi || 0) + 1; pending = 'next';
+    S.spot = spot; S.down = 1; S.line = Math.min(100, spot + 10); S.dpi = (S.dpi || 0) + 1; pending = 'next'; S.fd = (S.fd || 0) + 1; S.oppPen = (S.oppPen || 0) + 1;
   }
   else if ((kind === 'tackle' && ball.holder.y < 0) || (kind === 'sack' && Q().y < 0)) {
     // SAFETY: in der eigenen Endzone gestoppt – 2 Punkte für den Gegner, danach Free Kick, der Gegner bekommt den Ball
@@ -2080,8 +2120,10 @@ function endPlay(kind, note) {
     if (kind === 'tackle') { newSpot = Math.max(1, Math.round(ball.holder.y)); gain = newSpot - S.spot; S.yds += gain; if (rush) S.ry += gain; else S.pyd += gain; title = (gain >= 0 ? '+' : '') + gain + ' Yards'; if (gain > 0 && recordPlay(gain)) S.newRec = true; }
     if (kind === 'inc') title = 'Incomplete';
     if (kind === 'sack') { newSpot = Math.max(1, Math.round(Q().y)); gain = newSpot - S.spot; title = 'GESACKT!'; sub = gain + ' Yards'; }
-    S.spot = newSpot;
-    if (S.spot >= S.line) { S.down = 1; S.line = Math.min(100, S.spot + 10); if (kind === 'tackle' && !note) sub = 'First Down!'; pending = 'next'; }
+    S.spot = newSpot; const d3 = S.down === 3; if (d3) S.d3a = (S.d3a || 0) + 1;
+    if (kind === 'tackle' && Math.random() < 0.006 && S.spot < 99 && S.spot >= 1) { // Facemask der Defense: 15 Yards und automatisch First Down
+      const fy = Math.min(15, Math.floor((100 - S.spot) / 2)); S.spot += fy; S.down = 1; S.line = Math.min(100, S.spot + 10); pending = 'next'; title += ' · FLAGGE!'; sub = `Facemask der Defense – +${fy} Yards, automatisch First Down`; S.oppPen = (S.oppPen || 0) + 1; S.fd = (S.fd || 0) + 1; if (d3) S.d3m = (S.d3m || 0) + 1; flagMark = { x: ball.holder.x + 0.8, y: ball.holder.y }; }
+    else if (S.spot >= S.line) { S.down = 1; S.line = Math.min(100, S.spot + 10); if (kind === 'tackle' && !note) sub = 'First Down!'; pending = 'next'; S.fd = (S.fd || 0) + 1; if (d3) S.d3m = (S.d3m || 0) + 1; }
     else if (S.down >= 4) { sub = 'Turnover on Downs – Gegner übernimmt hier'; pending = 'drive'; S.oppStart = 100 - S.spot; }
     else { S.down++; pending = 'next'; }
   }
@@ -2257,6 +2299,7 @@ function benchFinish(why) {
   gameOver(false);
 }
 function gameOver(benched) {
+  { const ob = $('gbox'); if (ob) ob.remove(); }
   const why = benched; benched = !!benched; pfiff(3, 0.42);
   state = 'over'; const rec = S.score > best && S.score > 0 && !S.benchWhy;
   const entry = { id: Date.now(), lvl: LV[S.lvl].name, qlen: Math.round((S.qlen || 900) / 60), dmode: S.defOnly ? 'Nur Defense' : S.defFreq >= 1 ? 'Defense immer' : '', date: new Date().toLocaleDateString('de-DE'), score: S.score, opp: S.opp, comp: S.comp, att: S.att, pyd: S.pyd, ptd: S.ptd, int: S.int, rating: rating(S.comp, S.att, S.pyd, S.ptd, S.int) };
@@ -2280,6 +2323,8 @@ function gameOver(benched) {
   $('overStats').innerHTML = [['Extra Points', `${S.xpm}/${S.xpa}`], ['2-Point', `${S.tpm}/${S.tpa}`], ['QB-Rating', rating(S.comp, S.att, S.pyd, S.ptd, S.int).toFixed(1)], ['Field Goals', `${S.fgm}/${S.fga}`], ['Punts', S.punts], ['Pass Interference', S.dpi || 0], ['Punkte', S.score], ['Touchdowns', S.td], ['Pässe', `${S.comp}/${S.att}`], ['Quote', pct + ' %'], ['Yards gesamt', S.yds], ['Läufe / Yards', `${S.ra} / ${S.ry}`], ['INT / Fumbles', `${S.int} / ${S.fum}`], ['Sacks', S.sacks]]
     .map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
   if (S.defOnly) $('overStats').innerHTML = [['Deine Tackles', S.myTk || 0], ['Sacks der D-Line', S.defSk || 0], ['Deine Interceptions', S.myInt || 0], ['Pässe abgewehrt', S.myPd || 0], ['Endstand', `${S.score} : ${S.opp}`]].map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
+  if (!S.defOnly) { const ry = S.ry || 0, py = S.pyd || 0, row = (l, v) => `<tr><td>${l}</td><td><b>${v}</b></td></tr>`;
+    $('overStats').insertAdjacentHTML('afterend', `<div class="gbox" id="gbox"><h3>Spielbericht</h3><table class="gtab">${row('Raumgewinn gesamt', `${ry + py} Yards`)}${row('davon Passspiel', `${py} Yards (${S.comp}/${S.att})`)}${row('davon Laufspiel', `${ry} Yards (${S.ra || 0} Läufe, ${S.ra ? (ry / S.ra).toFixed(1) : '0.0'} pro Lauf)`)}${row('First Downs', S.fd || 0)}${row('3rd Downs geschafft', `${S.d3m || 0}/${S.d3a || 0}`)}${row('Ballverluste', (S.int || 0) + (S.fum || 0))}${row('Sacks kassiert', S.sacks || 0)}${row('Strafen gegen dich', `${S.flags ? Math.max(0, S.flags - (S.oppPen || 0)) : 0} (${S.penY || 0} Yards)`)}${row('Strafen gegen den Gegner', S.oppPen || 0)}${row('Deine Tackles (Defense)', S.myTk || 0)}</table></div>`); }
   $('overPS').innerHTML = psTable(S.ps);
   $('again').textContent = S.car ? 'Weiter zur Karriere' : 'Neues Spiel';
   if (S.car) carAfterGame(benched); $('replayBtn').hidden = true;
@@ -2575,8 +2620,9 @@ function drawBall() {
   if (ball.holder) { x = ball.holder.x + 0.6; y = ball.holder.y + 0.3; h = ball.holder.h || 0; } else { x = ball.x; y = ball.y; h = ball.h || 0; }
   const s = 1 + h * 0.08;
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(sx(x), sy(y), view.s * .45, view.s * .25, 0, 0, 7); ctx.fill();
-  ctx.save(); ctx.translate(sx(x), sy(y) - h * view.s * 0.6); ctx.rotate(ball.air ? Math.atan2(-(ball.air.ty - ball.air.y0), ball.air.tx - ball.air.x0) : -0.6);
-  ctx.fillStyle = '#7a3e1d'; ctx.beginPath(); ctx.ellipse(0, 0, view.s * .55 * s, view.s * .33 * s, 0, 0, 7); ctx.fill();
+  const B = (S.cov && S.cov.b) || (S.ret && S.ret.b), tum = B && !ball.holder ? 0.4 + 0.6 * Math.abs(Math.cos(B.rot)) : 1;
+  ctx.save(); ctx.translate(sx(x), sy(y) - h * view.s * 0.6); ctx.rotate(ball.air ? Math.atan2(-(ball.air.ty - ball.air.y0), ball.air.tx - ball.air.x0) : B && !ball.holder ? Math.atan2(-B.vy, B.vx) : -0.6);
+  ctx.fillStyle = '#7a3e1d'; ctx.beginPath(); ctx.ellipse(0, 0, view.s * .55 * s * tum, view.s * .33 * s, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = '#fff'; ctx.lineWidth = view.s * 0.08; ctx.beginPath(); ctx.moveTo(-view.s * .2 * s, 0); ctx.lineTo(view.s * .2 * s, 0); ctx.stroke(); ctx.restore();
 }
 function draw() {
@@ -2585,7 +2631,7 @@ function draw() {
   drawField();
   drawPosts();
   if (state === 'pre' || state === 'live') drawRoutes();
-  drawFlagMark(); P.filter(p => p.fall).forEach(drawPlayer); P.filter(p => !p.fall).forEach(drawPlayer); drawLabels();
+  drawFlagMark(); P.filter(p => p.fall).forEach(drawPlayer); P.filter(p => !p.fall).forEach(drawPlayer); drawLabels(); drawSay();
   if (state === 'live') drawPressure();
   if (state === 'live' && drag) drawAim();
   if (state === 'run' && drag) drawSteer();
@@ -2691,7 +2737,7 @@ addEventListener('keydown', e => {
   if (e.code === 'ArrowRight') { e.preventDefault(); snap('outside', 1); }
 });
 $('snapPass').addEventListener('click', () => snap(false));
-$('audible').addEventListener('click', audible);
+$('audible').addEventListener('click', pbOpen); $('pbClose').addEventListener('click', () => { $('pbPick').hidden = true; }); $('pbList').addEventListener('click', e => { const b = e.target.closest('[data-pb]'); if (b) audible(PLAYS[+b.dataset.pb]); });
 $('timeout').addEventListener('click', callTimeout);
 $('spike').addEventListener('click', spike);
 $('slide').addEventListener('click', doSlide); $('koOn').addEventListener('click', () => { if (state !== 'kochoice') return; S.koOn = !S.koOn; $('koOn').textContent = 'Onside-Kick: ' + (S.koOn ? 'an' : 'aus'); $('koOn').classList.toggle('on', S.koOn); }); document.querySelectorAll('#dcall [data-dc]').forEach(b => b.addEventListener('click', () => { S.dcall = b.dataset.dc; dcallSync(); if (state === 'defintro' && defCtx) defCtx.intro = Math.min(defCtx.intro, 0.3); }));
@@ -4022,6 +4068,8 @@ function pfiff(n = 1, len = 0.45) {
       o.connect(g).connect(a.destination); o.start(t0 + d); o2.start(t0 + d); o.stop(t0 + d + len + 0.02); o2.stop(t0 + d + len + 0.02); }
   } catch (_) {}
 }
+// Ball springt auf: kurzer dumpfer Ton
+function thud() { if (!SND) return; try { const a = AC(), t0 = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, t0); o.frequency.exponentialRampToValueAtTime(60, t0 + 0.12); g.gain.setValueAtTime(0.18, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + 0.16); } catch (_) {} }
 // Jubel: gefiltertes Rauschen, das an- und abschwillt, plus kurzes Horn
 function jubel() {
   if (!SND) return; try { const a = AC(), t0 = a.currentTime, len = 2.2, buf = a.createBuffer(1, a.sampleRate * len, a.sampleRate), ch = buf.getChannelData(0);
@@ -4066,6 +4114,10 @@ function frame(now) {
   { const fh = !S || state !== 'pre'; if ($('formBtn').hidden !== fh) $('formBtn').hidden = fh; if (!fh) { const tx = `Formation: ${FORMS[form]}`; if ($('formBtn').textContent !== tx) $('formBtn').textContent = tx; const di = formN <= 0; if ($('formBtn').disabled !== di) $('formBtn').disabled = di; }
     const ff = !(S && state === 'retfly' && S.ret && S.ret.kind === 'punt' && !S.ret.b && S.ret.field !== false); if ($('fairBtn').hidden !== ff) { $('fairBtn').hidden = ff; $('fairBtn').disabled = false; }
     if (!S || state === 'intro') { $('slide').hidden = $('spinBtn').hidden = $('stiffBtn').hidden = true; } }
+  // Play-Clock: 40 Sekunden ab dem Pfiff vor jedem Spielzug, bei 0 gibt es Delay of Game (5 Yards)
+  { const on = S && state === 'pre' && !S.practice && !S.conv && !REPLAY; if (on) { if (S.pcl == null) S.pcl = 40; if (!paused) S.pcl -= dt; if (S.pcl <= 0) { S.pcl = null; preFlag('dog'); } }
+    else if (S && state !== 'pre') S.pcl = null; const el = $('pclk'), sh = on && S.pcl != null; if (el.hidden === sh) el.hidden = !sh; if (sh) { const v = Math.max(0, Math.ceil(S.pcl)); if (el._v !== v) { el._v = v; el.lastChild.textContent = v; el.classList.toggle('lo', v <= 10); } } }
+  if (state !== 'pre' && !$('pbPick').hidden) $('pbPick').hidden = true;
   if (state !== 'pre' && !$('runPick').hidden) { $('runPick').hidden = true; S.pick = false; }
   if (state !== 'kochoice' && !$('ko').hidden) $('ko').hidden = true;
   if (!['kochoice', 'kick', 'kickintro', 'kickfly'].includes(state) && !$('kickhint').hidden) $('kickhint').hidden = true; if (state !== 'defintro' && !$('dcall').hidden) $('dcall').hidden = true;
@@ -4074,7 +4126,7 @@ function frame(now) {
   if (S && !paused && state !== 'over' && state !== 'dead') { step(dt); anim(dt); if (LIVE_ST.has(state) && !S.practice) recFrame(); }
   if (state !== 'pre' && !$('pTip').hidden) $('pTip').hidden = true;
   if (state === 'dead' && !paused) { msgTime -= dt; if (msgTime <= 0) { afterPlay(); $('replayBtn').hidden = true; } }
-  const showJoy = (state === 'live' || state === 'loose' || state === 'defair' || state === 'defrun' || state === 'covrun' || (state === 'run' && ball.holder && ball.holder.role === 'QB')) && (touch.matches || narrow());
+  const showJoy = (state === 'live' || state === 'loose' || state === 'defair' || state === 'defrun' || (state === 'run' && ball.holder && ball.holder.role === 'QB')) && (touch.matches || narrow());
   joyEl.classList.toggle('show', showJoy); if (!showJoy && joy.id !== null) joyEnd();
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').hidden = true; }
   if (canvas.width) updateView(dt);
@@ -4085,7 +4137,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='3.9.3',N=['Kicks wie echt: der Returner lässt Bälle in die Endzone fallen (Touchback), sonst springt der Ball unberechenbar weiter', 'Deinen Kickoff und Punt verteidigt jetzt der Computer – du schaust zu', 'Blocking: der gefährlichste Verteidiger wird zuerst geblockt (z. B. TE gegen den End außen), Blocker laufen ihren Gegnern in den Weg', 'Karriere: neue Stärke-Skala – Starter meist 78–90, Stars über 90, Gehälter passen', 'Eine RB-Taste: danach Links, Mitte oder Rechts wählen – die Laufwege werden auf dem Feld gezeigt', 'Die O-Line versucht das Loch freizudrücken, das klappt nicht immer („Loch zu!“)', 'Kickoff selbst schießen wie ein Field Goal: Ziehen = Kraft und Richtung, die Weite hängt vom Kicker ab', 'Kamera zum Testen: der Ball bzw. Ballträger ist in der Bildmitte – umschaltbar unter Optionen → Kamera', 'Das Aus ist jetzt zu sehen: weiße Seitenlinie, Bank mit Ersatzspielern, Coach mit Headset, Zuschauer auf den Tribünen', 'Hinter der Endzone sitzen überall Fans (kein Wasser mehr), sie jubeln nach deinem Touchdown', 'Return: deine Blocker laufen jetzt ihren Gegnern in den Weg und blocken richtig', 'Holding: selten eine Flagge gegen Blocker (auch beim Return)', 'Pass Interference zu deinen Gunsten nur noch halb so oft', 'Eigene Kickoffs (Tief, Landezone, Onside) und Punts – du stoppst den Returner', 'Gegner mit eigenem Stil: Lauf-, Pass- oder Blitz-Team', 'Neue Spielzüge: Screen Pass und Read Option (Taste OPTION)', 'In der Defense vor dem Snap wählen: Blitz, Mann oder Zone', 'Verletzungen im Spiel: der Ersatz kommt rein, in der Karriere fällt er Wochen aus', 'Kickoff- und Punt-Returns selbst laufen (abschaltbar unter Optionen → Returns), Punt auch mit Fair Catch', 'Neue Tasten beim Laufen: SPIN (Wendigkeit) und STIFF ARM (Kraft)', 'Formationen: Klassisch, 3 Receiver oder 4 Receiver – vor dem Snap umstellen', 'Müder RB wird automatisch gewechselt, die Statistik zählt für den Ersatzmann', 'Pässe etwas schwerer, Gegner laufen besser', 'Echte Spielerfiguren mit Helm, Schulterpolster, Armen und Beinen statt Kreisen', 'Jeder Spieler hat eigene Werte und einen Typ: Tempo, Hände, Kraft, Wendigkeit, Deckung …', 'Vor dem Snap auf einen Spieler tippen zeigt seine Werte; ▲ = schneller als sein Gegenspieler', 'Antritt und Tempoverlust bei Haken, Hechtfänge, Drops, Müdigkeit (Balken unter dem Kürzel)', 'Tackles: beide Spieler gehen zu Boden; schwache Tackler rutschen auch mal ab', 'Liga-Auszeichnungen: MVP, Offense, Defense, Rookie, Coach, Weather-Bowl-MVP und Pro Bowl', 'Stars der Liga: 6 Spieler mit Stärke 95+, nur per Trade oder teuer in der Free Agency', 'Woche-Tab zum Blättern: frühere Ergebnisse und kommende Spiele', 'Übersicht zeigt nur deine Division, der Rest hinter „Alle Tabellen“', 'Stärke und Gehalt passen besser zusammen: alle Spieler +6 Stärke, 15 Mio. $ bekommt ein QB erst mit etwa 80', 'Woche-Tab zeigt nur noch die Ergebnisse', 'Pass Interference deutlich seltener: Zum Ball laufen ist erlaubt, Flagge nur noch bei echtem Wegschieben', 'Woche-Tab übersichtlicher: beide Teams untereinander mit Punkten, dein Spiel zuerst', 'Playoffs-Tab zeigt während der Saison das aktuelle Playoff-Rennen statt der alten Playoffs', 'Karriere-Menü auch am PC in einer Zeile', 'Karriere-Menü aufgeräumt: Tabs in einer wischbaren Zeile, ohne Spielstand-Leiste, Rivalen entfernt', 'Nächstes Spiel kompakt: Wer gegen wen, Stärke und Form beider Teams in Sternen (0–5)', 'Gehälter wie in der NFL 2026: Top-Gehälter je Position, Mindestgehalt nach Erfahrung, Teams nutzen ~90 % des Caps, Ø Starter-Gehalt', 'Free Agents und Waiver: erst Details-Fenster, dann bestätigen', 'Karrierekarte im Spieler-Fenster: alle Saisons, Auszeichnungen und Verträge', 'Rückgängig: letzte Aktion (Entlassen, Verpflichten, Pick, Trade …) 7 Sekunden lang zurücknehmen', 'Fenster statt Seitenwechsel: Trade zusammenstellen, Coach wechseln und Draft-Talente öffnen sich als Dialog', 'Draft: erst Details ansehen, dann Pick bestätigen – kein versehentlicher Pick beim Scrollen', 'Spieler-Fenster: Namen antippen öffnet einen Dialog direkt über der Liste (Verlängern, Kürzen, Entlassen, Practice Squad)', 'Vorzeitig verlängern: Spieler im letzten oder vorletzten Vertragsjahr günstiger binden (Name im Kader antippen)', 'Saison-Rückblick in der Offseason: Bilanz, Top-Spieler, deine Transfers', 'Trade-Anfragen: andere Teams bieten Spieler oder Picks für deine Spieler', 'Practice Squad mit 16 Plätzen: Talente trainieren, hochziehen, rücken bei Verletzungen nach', 'Franchise Tag: einen auslaufenden Star 1 Jahr zum Top-Gehalt halten', 'Markt-Tab: Free Agents während der Saison, Waiver Wire (Priorität nach Bilanz) und Trades bis zur Deadline nach Woche 9', 'Verhandeln: Angebot in % und Laufzeit, mit Annahme-Chance', 'Spieler unter Vertrag: Gehaltskürzung verlangen oder entlassen (Name im Kader antippen)', 'Coaches mit Spezialisierung: Offense-, Defense- oder Allround-Coach', 'Hechtsprung: 3 Yards im freien Raum, gegen einen Verteidiger direkt davor nur 1 oder 0 Yards', 'NFL-Kader mit 53 Spielern und allen Positionen (O-Line, Kicker, Punter, Long Snapper)', 'Salary Cap (301,2 Mio. $), Gehälter mit Marktwert und Ø-Gehalt je Position, Vertragslaufzeiten', 'Offseason: Verträge verlängern → Free Agency → Draft mit 7 Runden → Kader auf 53 reduzieren', 'Head Coach mit 1–5 Sternen: schnellere Spielerentwicklung, aber teuer und kann abgeworben werden', 'Läufe realistischer: weniger lange TD-Läufe, TE etwas langsamer', 'Verletzungen: Starter fallen ein paar Wochen aus – die Bank springt ein', 'Free Agency nach dem Draft: erfahrene Spieler mit 12 Mio. $ Budget verpflichten', 'Auszeichnungen am Saisonende: MVP, Rookie und Defense-Spieler des Jahres', 'Kader: Aufstellung selbst wählen (Tauschen) oder per Klick automatisch – bleibt von Woche zu Woche', 'Draft: sieh, welche Talente die anderen Teams vor dir gepickt haben', 'Statistik: Tackles, Sacks und INTs für deine Defense-Spieler', 'Neuer Draft: Potenzial-Sterne (auch halbe), Filter nach Position, Sortierung nach Wert mit Top-Talenten', 'Defense-Spieler im Kader (DL, LB, CB, S) – ihre Stärke wirkt im Spiel', 'Picks tauschen oder aufheben statt passen · Ersatzbank für junge Talente', 'Hechtsprung: nach vorn wischen – 1 Yard nach vorn auf den Boden, Spielzug zu Ende', 'Hinweis auf neue Version erscheint nur noch im Menü, nicht während des Spiels', 'Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='3.9.4',N=['Kickoff: der Ball springt wie echt (überschlägt sich, springt mal flach weiter, mal zur Seite), der Returner überlegt kurz: aufnehmen oder rollen lassen?', 'Play-Clock 40 s mit Delay of Game, dazu False Start, Offside und Facemask', 'Uhr wie in der NFL: Aus stoppt sie nur in den letzten 2 Minuten der 1. Halbzeit und den letzten 5 Minuten des Spiels', 'Playbook: Pass-Spielzug vor dem Snap selbst wählen', 'Spielbericht nach dem Spiel: Yards, First Downs, 3rd Downs, Strafen', 'Kicks wie echt: der Returner lässt Bälle in die Endzone fallen (Touchback), sonst springt der Ball unberechenbar weiter', 'Deinen Kickoff und Punt verteidigt jetzt der Computer – du schaust zu', 'Blocking: der gefährlichste Verteidiger wird zuerst geblockt (z. B. TE gegen den End außen), Blocker laufen ihren Gegnern in den Weg', 'Karriere: neue Stärke-Skala – Starter meist 78–90, Stars über 90, Gehälter passen', 'Eine RB-Taste: danach Links, Mitte oder Rechts wählen – die Laufwege werden auf dem Feld gezeigt', 'Die O-Line versucht das Loch freizudrücken, das klappt nicht immer („Loch zu!“)', 'Kickoff selbst schießen wie ein Field Goal: Ziehen = Kraft und Richtung, die Weite hängt vom Kicker ab', 'Kamera zum Testen: der Ball bzw. Ballträger ist in der Bildmitte – umschaltbar unter Optionen → Kamera', 'Das Aus ist jetzt zu sehen: weiße Seitenlinie, Bank mit Ersatzspielern, Coach mit Headset, Zuschauer auf den Tribünen', 'Hinter der Endzone sitzen überall Fans (kein Wasser mehr), sie jubeln nach deinem Touchdown', 'Return: deine Blocker laufen jetzt ihren Gegnern in den Weg und blocken richtig', 'Holding: selten eine Flagge gegen Blocker (auch beim Return)', 'Pass Interference zu deinen Gunsten nur noch halb so oft', 'Eigene Kickoffs (Tief, Landezone, Onside) und Punts – du stoppst den Returner', 'Gegner mit eigenem Stil: Lauf-, Pass- oder Blitz-Team', 'Neue Spielzüge: Screen Pass und Read Option (Taste OPTION)', 'In der Defense vor dem Snap wählen: Blitz, Mann oder Zone', 'Verletzungen im Spiel: der Ersatz kommt rein, in der Karriere fällt er Wochen aus', 'Kickoff- und Punt-Returns selbst laufen (abschaltbar unter Optionen → Returns), Punt auch mit Fair Catch', 'Neue Tasten beim Laufen: SPIN (Wendigkeit) und STIFF ARM (Kraft)', 'Formationen: Klassisch, 3 Receiver oder 4 Receiver – vor dem Snap umstellen', 'Müder RB wird automatisch gewechselt, die Statistik zählt für den Ersatzmann', 'Pässe etwas schwerer, Gegner laufen besser', 'Echte Spielerfiguren mit Helm, Schulterpolster, Armen und Beinen statt Kreisen', 'Jeder Spieler hat eigene Werte und einen Typ: Tempo, Hände, Kraft, Wendigkeit, Deckung …', 'Vor dem Snap auf einen Spieler tippen zeigt seine Werte; ▲ = schneller als sein Gegenspieler', 'Antritt und Tempoverlust bei Haken, Hechtfänge, Drops, Müdigkeit (Balken unter dem Kürzel)', 'Tackles: beide Spieler gehen zu Boden; schwache Tackler rutschen auch mal ab', 'Liga-Auszeichnungen: MVP, Offense, Defense, Rookie, Coach, Weather-Bowl-MVP und Pro Bowl', 'Stars der Liga: 6 Spieler mit Stärke 95+, nur per Trade oder teuer in der Free Agency', 'Woche-Tab zum Blättern: frühere Ergebnisse und kommende Spiele', 'Übersicht zeigt nur deine Division, der Rest hinter „Alle Tabellen“', 'Stärke und Gehalt passen besser zusammen: alle Spieler +6 Stärke, 15 Mio. $ bekommt ein QB erst mit etwa 80', 'Woche-Tab zeigt nur noch die Ergebnisse', 'Pass Interference deutlich seltener: Zum Ball laufen ist erlaubt, Flagge nur noch bei echtem Wegschieben', 'Woche-Tab übersichtlicher: beide Teams untereinander mit Punkten, dein Spiel zuerst', 'Playoffs-Tab zeigt während der Saison das aktuelle Playoff-Rennen statt der alten Playoffs', 'Karriere-Menü auch am PC in einer Zeile', 'Karriere-Menü aufgeräumt: Tabs in einer wischbaren Zeile, ohne Spielstand-Leiste, Rivalen entfernt', 'Nächstes Spiel kompakt: Wer gegen wen, Stärke und Form beider Teams in Sternen (0–5)', 'Gehälter wie in der NFL 2026: Top-Gehälter je Position, Mindestgehalt nach Erfahrung, Teams nutzen ~90 % des Caps, Ø Starter-Gehalt', 'Free Agents und Waiver: erst Details-Fenster, dann bestätigen', 'Karrierekarte im Spieler-Fenster: alle Saisons, Auszeichnungen und Verträge', 'Rückgängig: letzte Aktion (Entlassen, Verpflichten, Pick, Trade …) 7 Sekunden lang zurücknehmen', 'Fenster statt Seitenwechsel: Trade zusammenstellen, Coach wechseln und Draft-Talente öffnen sich als Dialog', 'Draft: erst Details ansehen, dann Pick bestätigen – kein versehentlicher Pick beim Scrollen', 'Spieler-Fenster: Namen antippen öffnet einen Dialog direkt über der Liste (Verlängern, Kürzen, Entlassen, Practice Squad)', 'Vorzeitig verlängern: Spieler im letzten oder vorletzten Vertragsjahr günstiger binden (Name im Kader antippen)', 'Saison-Rückblick in der Offseason: Bilanz, Top-Spieler, deine Transfers', 'Trade-Anfragen: andere Teams bieten Spieler oder Picks für deine Spieler', 'Practice Squad mit 16 Plätzen: Talente trainieren, hochziehen, rücken bei Verletzungen nach', 'Franchise Tag: einen auslaufenden Star 1 Jahr zum Top-Gehalt halten', 'Markt-Tab: Free Agents während der Saison, Waiver Wire (Priorität nach Bilanz) und Trades bis zur Deadline nach Woche 9', 'Verhandeln: Angebot in % und Laufzeit, mit Annahme-Chance', 'Spieler unter Vertrag: Gehaltskürzung verlangen oder entlassen (Name im Kader antippen)', 'Coaches mit Spezialisierung: Offense-, Defense- oder Allround-Coach', 'Hechtsprung: 3 Yards im freien Raum, gegen einen Verteidiger direkt davor nur 1 oder 0 Yards', 'NFL-Kader mit 53 Spielern und allen Positionen (O-Line, Kicker, Punter, Long Snapper)', 'Salary Cap (301,2 Mio. $), Gehälter mit Marktwert und Ø-Gehalt je Position, Vertragslaufzeiten', 'Offseason: Verträge verlängern → Free Agency → Draft mit 7 Runden → Kader auf 53 reduzieren', 'Head Coach mit 1–5 Sternen: schnellere Spielerentwicklung, aber teuer und kann abgeworben werden', 'Läufe realistischer: weniger lange TD-Läufe, TE etwas langsamer', 'Verletzungen: Starter fallen ein paar Wochen aus – die Bank springt ein', 'Free Agency nach dem Draft: erfahrene Spieler mit 12 Mio. $ Budget verpflichten', 'Auszeichnungen am Saisonende: MVP, Rookie und Defense-Spieler des Jahres', 'Kader: Aufstellung selbst wählen (Tauschen) oder per Klick automatisch – bleibt von Woche zu Woche', 'Draft: sieh, welche Talente die anderen Teams vor dir gepickt haben', 'Statistik: Tackles, Sacks und INTs für deine Defense-Spieler', 'Neuer Draft: Potenzial-Sterne (auch halbe), Filter nach Position, Sortierung nach Wert mit Top-Talenten', 'Defense-Spieler im Kader (DL, LB, CB, S) – ihre Stärke wirkt im Spiel', 'Picks tauschen oder aufheben statt passen · Ersatzbank für junge Talente', 'Hechtsprung: nach vorn wischen – 1 Yard nach vorn auf den Boden, Spielzug zu Ende', 'Hinweis auf neue Version erscheint nur noch im Menü, nicht während des Spiels', 'Field Goal in den letzten 2 Minuten von Q2 und Q4 bei jedem Down möglich', 'Alle Menüs fürs Handy geprüft und angepasst', 'Karriere-Speicherplätze, Steuerung und Tabellen passen aufs Handy', 'Neue Stufe Legende, Karriere-Liga, Profile, Sounds, Pause, Vollbild'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:min(92vw,520px);background:#1d2622;color:#fff;padding:12px 16px;border-radius:14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer';t.innerHTML='<b style="color:#ffd23f">Neue Version '+V+' installiert!</b><br>'+N.map(x=>'• '+x).join('<br>')+'<br><small style="opacity:.7">Tippen zum Schließen</small>';t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),12000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
