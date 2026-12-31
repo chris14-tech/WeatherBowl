@@ -1103,20 +1103,27 @@ function stepCov(dt) { const F = S.cov, R = P.find(p => p.role === 'RET'), me = 
   const held = d => them.some(b => b.block === d && b.eng && t < b.blockUntil && dist(b, d) < 2.2);
   // Deckung wie in der NFL: Bahnen halten, außen eindämmen, dem Returner den Weg abschneiden (Abfangwinkel nach seinem echten Tempo); geblockte Spieler versuchen sich loszureißen
   const rv = R.cs || 6, rmx = R.mx || 0, rmy = R.my == null ? -1 : R.my;
-  me.forEach(d => { d.blkT = held(d) ? t + 0.05 : 0; if (d === defU) return; if (d.blkT) return moveTo(d, R.x + (d.x < R.x ? -1 : 1), R.y - 1, 0.9, dt);
-    const gap = dist(d, R), front = d.y < R.y - 0.5, v = d.v * (/^(K|P)$/.test(d.label || '') ? 0.95 : 1), tt = Math.min(1.1, gap / Math.max(4, v)) * (front ? 0.7 : 0.4);
+  let cm = null; if (defU) { if (drag && Math.hypot(drag.dx, drag.dy) > 0.25) cm = { x: drag.dx, y: drag.dy }; else { const kk = qbInput(); if (Math.hypot(kk.x, kk.y) > 0.05) cm = kk; } }
+  // Treffpunkt: wo kann ich den Returner bei seinem Tempo frühestens erwischen? (statt nur neben ihm herzulaufen)
+  const meet = (d, v) => { const dx = R.x - d.x, dy = R.y - d.y, vx = rmx * rv, vy = rmy * rv, a = vx * vx + vy * vy - v * v, b = 2 * (dx * vx + dy * vy), c = dx * dx + dy * dy, D = b * b - 4 * a * c; let T = 9;
+    if (Math.abs(a) < 0.01) T = b < 0 ? -c / b : 9; else if (D >= 0) { const q = Math.sqrt(D), r = [(-b - q) / (2 * a), (-b + q) / (2 * a)].filter(x => x > 0); if (r.length) T = Math.min(...r); } return T; };
+  me.forEach(d => { d.blkT = held(d) ? t + 0.05 : 0; if (d === defU && cm) return; if (d.blkT) return moveTo(d, R.x + (d.x < R.x ? -1 : 1), R.y - 1, 0.9, dt);
+    const gap = dist(d, R), front = d.y < R.y - 0.5, near = R.y - d.y < 6 && gap < 15, v = t < (d.dvT || 0) ? 1 : d.v * (/^(K|P)$/.test(d.label || '') ? (near ? 1.24 : 0.95) : near ? 1.17 : 1), tt = Math.min(1.1, gap / Math.max(4, v)) * (front ? 0.7 : 0.4);
     const oc = front ? d.oc || 1 : 1; let tx = R.x + rmx * rv * tt * oc, ty = R.y + rmy * rv * tt * oc;
     const lane = clamp((R.y - d.y - 3) / 14, 0, 1); if (lane > 0 && d.sx != null && oc === 1) tx += (d.sx - 26.65) * 0.25 * lane; // noch vor ihm: in der eigenen Bahn bleiben, die Außenleute halten den Rand
-    if (/^(K|P)$/.test(d.label || '') && front && gap > 7) ty = Math.min(ty, R.y - 5); // Kicker als letzter Mann: Weg zur Endzone zustellen
+    const T = meet(d, v), dyl = R.y - d.y;
+    if (dyl < 6) { const Tm = Math.min(T, 1.6); tx = R.x + rmx * rv * Tm * 0.9; ty = R.y + rmy * rv * Tm * 0.9; if (T > 1.6) { tx = R.x; ty = R.y + rmy * rv * Math.min(0.5, gap / 14); } } // fast auf gleicher Höhe: angreifen
+    else if (/^(K|P)$/.test(d.label || '') && gap > 9) ty = Math.min(ty, R.y - 5); // Kicker als letzter Mann: Weg zur Endzone zustellen
     moveTo(d, clamp(tx, 0.5, FW - 0.5), ty, v, dt); });
-  if (defU) { let m = null; if (drag && Math.hypot(drag.dx, drag.dy) > 0.25) m = { x: drag.dx, y: drag.dy }; else { const kk = qbInput(); if (Math.hypot(kk.x, kk.y) > 0.05) m = kk; }
-    const sl = defU.blkT ? 0.4 : 1; if (m) { const l = Math.hypot(m.x, m.y); moveTo(defU, defU.x + m.x / l * 3, defU.y + m.y / l * 3, 7.8 * sl, dt); } else moveTo(defU, R.x, R.y, 3.5 * sl, dt); }
+  if (defU) { const m = cm, sl = defU.blkT ? 0.4 : 1; if (m) { const l = Math.hypot(m.x, m.y); moveTo(defU, defU.x + m.x / l * 3, defU.y + m.y / l * 3, 7.8 * sl, dt); } }
   separate();
   if (R.y <= 0) return covEnd('td');
   if (R.y >= 110) return covEnd(F.kind === 'kickoff' ? 'tb' : 'tb20');
   if (R.x < 0.3 || R.x > FW - 0.3) return covEnd('oob');
   if (t > (F.imm || 0) && t - F.t0 > 0.25) { if (defU && dist(defU, R) < 1.7) { if (Math.random() < clamp(0.07 + (Z(R, 'kra') + Z(R, 'bew') * 0.5 - Z(defU, 'tak')) * 0.007, 0.02, 0.3)) { F.imm = t + 0.5; flash('Abgerutscht!', 'Hinterher!', 0.6); } else return covEnd('tackle', defU); }
-    const ai = me.find(d => d !== defU && !d.blkT && dist(d, R) < 1.6); if (ai) { if (Math.random() < clamp(0.8 + (Z(ai, 'tak') - Z(R, 'kra')) * 0.008, 0.55, 0.95)) return covEnd('tackle', ai); F.imm = t + 0.5; flash('Tackle gebrochen!', '', 0.6); } } }
+    // Letzte Chance: Hechtsprung an die Beine, von der Seite oder von hinten – klappt nicht immer, dann liegt er am Boden
+    const dv = me.find(d => !d.blkT && !(d === defU && cm) && t > (d.dvT || 0) && !d.dvN && dist(d, R) < 2.6 && dist(d, R) >= 1.6 && R.y - d.y < 1.5); if (dv) { dv.dvN = 1; if (Math.random() < clamp(0.42 + (Z(dv, 'tak') - Z(R, 'bew')) * 0.008, 0.2, 0.65)) { dv.x += (R.x - dv.x) * 0.6; dv.y += (R.y - dv.y) * 0.6; return covEnd('tackle', dv); } dv.dvT = t + 1.2; }
+    const ai = me.find(d => !(d === defU && cm) && !d.blkT && dist(d, R) < 1.6); if (ai) { if (Math.random() < clamp(0.8 + (Z(ai, 'tak') - Z(R, 'kra')) * 0.008, 0.55, 0.95)) return covEnd('tackle', ai); F.imm = t + 0.5; flash('Tackle gebrochen!', '', 0.6); } } }
 function covEnd(how, who) { const F = S.cov, R = P.find(p => p.role === 'RET'), ko = F.kind === 'kickoff', y = clamp(Math.round(R.y), 1, 99); state = 'dead'; drag = null; msgTime = 1.9; S.ptLive = true; S.pt = Math.max(S.playT || 0, how === 'tb' || how === 'tb20' || how === 'oob40' ? 0 : rnd(4, 7)); pending = 'covdone';
   if (how === 'tackle') { goDown(R, who); if (who === defU) { S.myTk = (S.myTk || 0) + 1; dStat(defU, 'tk'); } else dStat(who, 'tk'); }
   // Fumble beim Return: selten, dann gehört der Ball dir
@@ -5275,7 +5282,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='5.12.0',N=['Punt selbst schießen: zurückziehen & loslassen', 'Mitspieler blocken Verfolger', 'Schiris als echte Figuren'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='5.12.1',N=['Kickoff/Punt: letzter Mann greift den Returner an', 'Punt selbst schießen: zurückziehen & loslassen', 'Mitspieler blocken Verfolger'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
