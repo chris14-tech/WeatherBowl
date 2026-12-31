@@ -299,6 +299,9 @@ h1,.sub,.help,.appver{display:none!important}
 .chal small{display:block;font:700 13px/1.25 Inter,sans-serif;border-radius:999px;padding:1px 8px;margin-top:2px;color:#111;white-space:nowrap}.chal small.gut{background:#7be08a}.chal small.mit{background:#ffd23f}.chal small.bad{background:#fff}.chal{line-height:1.2;padding:5px 14px 6px}
 @media(max-height:560px) and (orientation:landscape){.chal small{display:inline-block;margin:0 0 0 8px;font-size:12px}}
 @media(max-height:560px) and (orientation:landscape){body:has(#chalBtn:not([hidden])) .toast:not(.ctop){top:46px}body:has(#chalBtn:not([hidden])) .comm{top:82px}}
+.fourth.adv{flex-wrap:wrap;justify-content:center;border-radius:18px;width:max-content;max-width:calc(100% - 12px);white-space:normal;row-gap:5px;padding:7px 10px}.adv4{flex:1 1 100%;text-align:center;font:500 13px/1.3 Inter,sans-serif}.adv4[hidden]{display:none}.adv4 b{color:#ffd23f}.adv4 small{font-size:12px;opacity:.92}.fourth button.rat{outline:3px solid #ffd23f;outline-offset:1px}
+.fourth.adv #fourthLbl{display:none}
+@media(max-height:560px) and (orientation:landscape){#fourth.adv{flex-wrap:nowrap;border-radius:999px;padding:4px 8px 4px 16px;bottom:54px;max-width:calc(100% - 140px)}.adv4{flex:0 1 auto;text-align:left;font-size:12.5px}.adv4 small{font-size:11.5px}.fourth.adv button{min-height:36px;padding:5px 10px;font-size:13px;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -362,7 +365,7 @@ h1,.sub,.help,.appver{display:none!important}
     <button class="chal" id="chalBtn" type="button" hidden title="Schiri-Entscheidung anfechten">🚩 CHALLENGE</button>
     <div class="fourth penpick" id="penPick" hidden><span id="penTxt"></span><button type="button" id="penAcc">Annehmen</button><button type="button" id="penDec">Ablehnen</button></div>
     <div class="joy" id="joy" aria-label="QB bewegen"><span>QB bewegen</span><i id="knob"></i></div>
-    <div class="fourth" id="fourth" hidden><span id="fourthLbl">4th Down – riskieren oder:</span><button type="button" id="punt">PUNT</button><span class="ptype" id="ptype" hidden></span><button type="button" id="fg">FIELD GOAL</button><button type="button" id="fakeP" class="fk">FAKE PUNT</button><button type="button" id="fakeF" class="fk">FAKE FG</button></div>
+    <div class="fourth" id="fourth" hidden><div class="adv4" id="adv4" hidden></div><span id="fourthLbl">4th Down – riskieren oder:</span><button type="button" id="punt">PUNT</button><span class="ptype" id="ptype" hidden></span><button type="button" id="fg">FIELD GOAL</button><button type="button" id="fakeP" class="fk">FAKE PUNT</button><button type="button" id="fakeF" class="fk">FAKE FG</button></div>
     <div class="snap" id="snap" hidden><button type="button" id="snapPass">PASS</button><button type="button" id="snapPA"><span class="lg">PLAY-ACTION</span><span class="sm">PA</span></button><button type="button" id="snapRB" title="RB-Lauf: danach Richtung wählen">RB<span class="lg">-LAUF</span></button><button type="button" id="snapOpt" title="Read Option: QB liest den Defensive End und gibt ab oder läuft selbst"><span class="lg">OPTION</span><span class="sm">OPT</span></button><button type="button" id="knee" hidden>KNIE</button></div>
     <div class="snap runpick" id="runPick" hidden><button type="button" id="snapOutL" title="Sweep nach links">◀ LINKS</button><button type="button" id="snapRun" title="Durch die Mitte (Loch siehe Pfeil)">MITTE</button><button type="button" id="snapOutR" title="Sweep nach rechts">RECHTS ▶</button><button type="button" id="runBack" title="Zurück">✕</button><span class="rvrow"><button type="button" class="rv" data-rv="counter" title="Täuschung zur einen Seite, dann Lauf zur anderen">COUNTER</button><button type="button" class="rv" data-rv="double" title="Der Receiver bekommt den Ball hinter der Line und wirft selbst">DOUBLE PASS</button></span><small class="rphelp"><b>◀ LINKS / RECHTS ▶</b> = Sweep außen herum (gelber Pfeil zur Seite) · <b>MITTE</b> = durch die Lücke am blauen Pfeil · <b>COUNTER</b> = erst Täuschung zur einen Seite, dann läuft der RB zur anderen – die Linebacker laufen falsch · <b>DOUBLE PASS</b> = ein Receiver bekommt den Ball hinter der Line und wirft selbst tief. Power, Draw, Sneak, RPO, Wildcat, Reverse und Flea Flicker wählt der Coach automatisch passend zur Situation.</small></div>
     <div class="overlay" id="intro">
@@ -1293,6 +1296,21 @@ function doKnee() {
   if (S.down >= 4) { sub = 'Turnover on Downs'; pending = 'drive'; S.oppStart = 100 - S.spot; } else { S.down++; pending = 'next'; }
   endKick('Kniefall', sub);
 }
+// Assistent beim 4th Down: typische Chancen (gemessen im Spiel, ähnlich NFL) und ein Rat nach erwarteten Punkten, Spielstand und Uhr
+const CONV4 = [[1, 74], [2, 66], [3, 58], [4, 52], [5, 47], [6, 43], [7, 40], [8, 37], [10, 32], [12, 28], [15, 23], [20, 13], [30, 5]];
+function conv4(n) { n = Math.max(1, n); let p = 5; for (let i = 0; i < CONV4.length - 1; i++) { const [a, x] = CONV4[i], [b, y] = CONV4[i + 1]; if (n >= a && n <= b) { p = x + (y - x) * (n - a) / (b - a); break; } } return clamp(p / 100 + ({ easy: 0.05, hard: -0.05, legend: -0.09 }[S.lvl] || 0), 0.03, 0.85); }
+const myFgP = d => d > FG_MAX ? 0 : clamp(1 - (1 - oppFgP(d)) * kAcc() * wx().kick - Math.max(0, d - 56) * 0.04, 0.05, 0.98);
+function advise4() { const togo = Math.max(1, S.line - S.spot), y = S.spot, d = fgDist(), EP = v => -0.4 + 0.055 * v, KO = EP(30), goal = S.line >= 100, pg = conv4(togo), pf = myFgP(d), land = clamp(100 - (y + 43), 0, 99), opp = land < 5 ? 20 : land;
+  const E = { go: pg * (goal ? 7 - KO : EP(Math.min(97, S.line + 3))) - (1 - pg) * EP(100 - y) - 0.15, fg: pf ? pf * (3 - KO) - (1 - pf) * EP(Math.min(97, 107 - y)) : -9, punt: d <= 48 ? -8 : -EP(opp) };
+  let r = Object.keys(E).sort((a, b) => E[b] - E[a])[0], why = ''; const df = S.opp - S.score, late = S.q >= 4, c = S.clock;
+  if (S.q === 2 && c <= 12) { if (pf >= 0.25) { r = 'fg'; why = 'Halbzeit gleich vorbei'; } }
+  else if (late && df > 0 && (S.ot || c <= 300)) { if (df <= 3) { r = pf >= 0.45 && !(togo <= 2 && c > 60) ? 'fg' : 'go'; why = r === 'fg' ? (df === 3 ? 'Field Goal gleicht aus' : 'Field Goal bringt die Führung') : 'ihr braucht Punkte'; } else if (c <= 240 || S.ot) { const two = df >= 9 && df <= 11 && pf >= 0.6 && togo > 3; r = two ? 'fg' : 'go'; why = two ? 'ihr braucht zwei Scores' : 'ihr braucht einen Touchdown'; } }
+  else if (late && df === 0 && c <= 120 && pf >= 0.4) { r = 'fg'; why = 'Field Goal zur Führung'; }
+  else if (late && df < 0 && c <= 300 && r === 'go' && togo > 1) { r = pf >= 0.7 ? 'fg' : 'punt'; why = 'Führung sichern'; }
+  return { r, why, pg, pf, opp, d }; }
+function advShow() { const B = $('adv4'), on = S.down === 4 && !S.conv && !S.practice; B.hidden = !on; $('fourth').classList.toggle('adv', on); $('fg').hidden = on && fgDist() > FG_MAX; ['punt', 'fg'].forEach(i => $(i).classList.remove('rat')); if (!on) return;
+  const a = advise4(), p = x => Math.round(x * 20) * 5 + ' %', N = { go: 'AUSSPIELEN', fg: 'FIELD GOAL', punt: 'PUNT' };
+  B.innerHTML = `<b>🎧 Rat: ${N[a.r]}</b>${a.why ? ` – ${a.why}` : ''}<br><small>Ausspielen ca. ${p(a.pg)}${a.pf ? ` · FG ca. ${p(a.pf)}` : ''}${a.d > 48 ? ` · Punt an seine ${a.opp}` : ''}</small>`; if (a.r !== 'go') $(a.r).classList.add('rat'); }
 function showFourth() {
   if (S.conv) { $('fourth').hidden = true; $('knee').hidden = true; return; }
   $('knee').hidden = !canKneel();
@@ -1301,7 +1319,7 @@ function showFourth() {
   $('punt').hidden = S.down !== 4;
   $('fourthLbl').textContent = S.down === 4 ? '4th Down – riskieren oder:' : 'Letzte 2 Min.:';
   const d = fgDist(), b = $('fg'); b.disabled = d > FG_MAX; b.textContent = d > FG_MAX ? 'FG zu weit' : `FIELD GOAL ${d} Yd`;
-  $('fakeP').hidden = S.down !== 4 || !!S.scen || S.spot >= 60; $('fakeF').hidden = S.down !== 4 || !!S.scen || d > FG_MAX; $('ptype').hidden = true; setTimeout(preBarSync);
+  $('fakeP').hidden = S.down !== 4 || !!S.scen || S.spot >= 60; $('fakeF').hidden = S.down !== 4 || !!S.scen || d > FG_MAX; $('ptype').hidden = true; advShow(); setTimeout(preBarSync);
 }
 // Punt: Ball weit in die Hälfte des Gegners – er startet schlechter und punktet seltener
 function doPunt(kind) {
@@ -1503,6 +1521,7 @@ function stepDef(dt) {
   if (!c.run && state === 'defplay' && defenders().some(d => (d.role === 'DL' || d.blitz) && dist(d, c.oq) < 1.7)) {
     S.defSk = (S.defSk || 0) + 1; dStat(defenders().find(d => (d.role === 'DL' || d.blitz) && dist(d, c.oq) < 1.7), 'sk');
     if (c.oq.y > 100) return defSafety('Deine D-Line sackt den QB in seiner eigenen Endzone');
+    if (!S.scen && Math.random() < 0.08) { defU = defenders().find(d => (d.role === 'DL' || d.blitz) && dist(d, c.oq) < 1.7) || defU; return looseBall(c.oq, 'STRIP-SACK!'); }
     return defNext(Math.max(1, c.start - 7), 'SACK!', 'Deine D-Line erwischt den QB – −7 Yards', rnd(28, 38));
   }
   defenders().forEach(d => {
@@ -1648,6 +1667,7 @@ function defTackle(how, who) {
   if (gain >= 100 - c.start) return defEnd(simOppTD(), 'TOUCHDOWN Gegner', 'Nicht mehr erwischt');
   if (Math.random() < 0.003 && c.start + gain < 85 && !S.scen) { const ej = Math.random() < 0.15, w = who || defU; S.myPen = (S.myPen || 0) + 1; S.flags = (S.flags || 0) + 1; flagMark = { x: c.carrier.x, y: c.carrier.y }; if (ej && w) { S.myEj = (S.myEj || 0) + 1; if (w.src) { w.src.ej = 1; (S.gInj = S.gInj || {})[w.src.id] = 1; } } ruleTip('rough'); const fy = Math.min(15, Math.floor((100 - c.start - gain) / 2)); return defNext(Math.min(99, c.start + gain + fy), 'FLAGGE gegen dich!', `Unnecessary Roughness – +${gain + fy} Yards für den Gegner, First Down${ej ? ` · EJECTION: ${w && w.pname ? w.pname : 'dein Spieler'} muss vom Feld` : ''}`, rnd(25, 35), true); }
   if (Math.random() < 0.005 && c.start + gain < 99) { const fy = Math.min(15, Math.floor((100 - c.start - gain) / 2)); S.flags = (S.flags || 0) + 1; S.myPen = (S.myPen || 0) + 1; flagMark = { x: c.carrier.x, y: c.carrier.y }; return defNext(Math.min(99, c.start + gain + fy), 'FLAGGE gegen dich!', `Facemask beim Tackle – +${gain + fy} Yards für den Gegner, First Down`, rnd(25, 35), true); }
+  if (how !== 'Ins Aus gedrängt' && !S.scen && Math.random() < 0.011 * wx().fum) { defU = who || defU || nearestDef(c.carrier); return looseBall(c.carrier, 'FUMBLE!'); } // auch normale Tackles schlagen den Ball mal raus (NFL: etwa jeder 100.)
   defNext(Math.min(99, c.start + gain), how, `${gain >= 0 ? '+' : ''}${gain} Yards für den Gegner`, how === 'Ins Aus gedrängt' ? ((S.q === 2 && S.clock <= 120) || (S.q >= 4 && S.clock <= 300) ? rnd(5, 9) : rnd(15, 24)) : rnd(25, 40));
 }
 function defSafety(why) { unlockAch('safety'); S.mySaf = (S.mySaf || 0) + 1; defEnd({ res: 'safety', time: rnd(6, 12) }, 'SAFETY!', `${why} – +2 Punkte für dich, und du bekommst nach dem Free Kick den Ball`); }
@@ -3116,14 +3136,26 @@ function drawRefs() { if (!S || !P.length || ['kick', 'kickfly', 'kickintro', 'k
     refFig(X, Y, r * 1.1, k, i, b);
     if (flagMark && i === 1) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(X + r * 0.6, Y - r * 2.2, r * 0.9, r * 0.7); } }); }
 // Cheerleader und Maskottchen am Spielfeldrand – jubeln bei Punkten
+const CHAIR = ['#3b2314', '#d9a441', '#1a1a1a', '#8a3b1c'];
+function cheerFig(X, Y, r, c, on, i, dir) { const w = Math.sin(t * (on ? 9 : 2) + i), sk = SKIN[i % 4]; ctx.save(); ctx.translate(X, Y); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(r * .2, r * .3, r, r * .8, 0, 0, 7); ctx.fill(); ctx.rotate(dir);
+  [-1, 1].forEach(q => limb(q * r * 0.25, r * 0.1, q * r * 0.3, r * (0.25 - q * w * (on ? 0.5 : 0.1)), r * 0.24, sk, '#fff')); // Beine
+  ctx.fillStyle = c[2]; ctx.beginPath(); ctx.ellipse(0, r * 0.12, r * 0.72, r * 0.5, 0, 0, 7); ctx.fill(); // Rock
+  ctx.fillStyle = c[1]; ctx.beginPath(); ctx.ellipse(0, -r * 0.05, r * 0.55, r * 0.34, 0, 0, 7); ctx.fill(); // Oberteil
+  [-1, 1].forEach(q => { const ax = q * r * (on ? 0.95 : 0.8), ay = on ? -r * (0.75 + 0.3 * w * q) : -r * (0.45 + 0.1 * w); limb(q * r * 0.45, -r * 0.08, ax, ay, r * 0.2, sk); ctx.fillStyle = q > 0 ? c[2] : '#fff'; for (let k = 0; k < 5; k++) { const a = k * 1.257 + t * (on ? 6 : 0.5); ctx.beginPath(); ctx.arc(ax + Math.cos(a) * r * 0.17, ay + Math.sin(a) * r * 0.17, r * 0.17, 0, 7); ctx.fill(); } }); // Pompons
+  ctx.fillStyle = CHAIR[(i * 3) % 4]; ctx.beginPath(); ctx.ellipse(w * r * 0.12, r * 0.28, r * 0.13, r * 0.36, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(0, -r * 0.1, r * 0.33, 0, 7); ctx.fill(); // Zopf und Haare
+  ctx.fillStyle = sk; ctx.beginPath(); ctx.ellipse(0, -r * 0.3, r * 0.22, r * 0.13, 0, 0, 7); ctx.fill(); ctx.restore(); }
+function mascotFig(X, Y, r, c, on, dir) { const w = Math.sin(t * (on ? 8 : 2.5)); ctx.save(); ctx.translate(X, Y); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(r * .2, r * .3, r * 1.2, r * .95, 0, 0, 7); ctx.fill(); ctx.rotate(dir + w * 0.12);
+  [-1, 1].forEach(q => limb(q * r * 0.4, r * 0.2, q * r * 0.45, r * (0.4 - q * w * 0.4), r * 0.45, c[2], '#222')); // Füße
+  ctx.fillStyle = c[1]; ctx.beginPath(); ctx.ellipse(0, r * 0.1, r * 1.0, r * 0.62, 0, 0, 7); ctx.fill(); ctx.fillStyle = c[2]; ctx.beginPath(); ctx.ellipse(0, r * 0.1, r * 0.3, r * 0.6, 0, 0, 7); ctx.fill(); // Trikot mit Streifen
+  [-1, 1].forEach(q => limb(q * r * 0.85, 0, q * r * 1.15, -r * (0.55 + (on ? 0.35 * w * q : q > 0 ? 0.25 * w : 0)), r * 0.38, c[1], '#fff')); // Arme mit Handschuhen
+  ctx.fillStyle = '#8a5a32'; [-1, 1].forEach(q => { ctx.beginPath(); ctx.arc(q * r * 0.52, r * 0.12, r * 0.26, 0, 7); ctx.fill(); }); ctx.beginPath(); ctx.arc(0, -r * 0.22, r * 0.66, 0, 7); ctx.fill(); // großer Bärenkopf mit Ohren
+  ctx.fillStyle = '#e8c79a'; ctx.beginPath(); ctx.ellipse(0, -r * 0.62, r * 0.36, r * 0.26, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#1a1a1a'; ctx.beginPath(); ctx.ellipse(0, -r * 0.8, r * 0.14, r * 0.09, 0, 0, 7); ctx.fill(); // Schnauze
+  [-1, 1].forEach(q => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(q * r * 0.32, -r * 0.42, r * 0.14, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(q * r * 0.32, -r * 0.47, r * 0.07, 0, 7); ctx.fill(); }); ctx.restore(); }
 function drawCheer(top, bot) { const s0 = view.s, ch = S.cheer && t - S.cheer < 3.5, co = S.cheerOpp && t - S.cheerOpp < 3.5;
-  [[teamMe, -4.6, ch], [teamOpp, FW + 4.6, co]].forEach(([tm, x, on]) => { const c = TEAMS[tm];
-    [[8, 28], [72, 92]].forEach(([a, b0]) => { for (let y = a; y < b0; y += 2.4) { if (y < bot - 2 || y > top + 2) continue; const X = sx(x + (Math.floor(y) % 2 ? 0.7 : -0.7)), jy = on ? Math.abs(Math.sin(t * 9 + y)) * s0 * 0.7 : Math.abs(Math.sin(t * 2 + y)) * s0 * 0.12, Y = sy(y) - jy, r = s0 * 0.42;
-      ctx.fillStyle = c[1]; ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.fill(); ctx.fillStyle = '#f1c27d'; ctx.beginPath(); ctx.arc(X, Y - r * 0.2, r * 0.45, 0, 7); ctx.fill();
-      ctx.fillStyle = c[2]; [-1, 1].forEach(sd => { ctx.beginPath(); ctx.arc(X + sd * r * 1.2, Y - (on ? r * 1.1 : r * 0.2), r * 0.55, 0, 7); ctx.fill(); }); } });
-    const my = 50 + Math.sin(t * 0.4 + x) * 6; if (my > bot - 4 && my < top + 4) { const X = sx(x + (x < 0 ? -1.4 : 1.4)), Y = sy(my) - (on ? Math.abs(Math.sin(t * 7)) * s0 : 0), r = s0 * 1.05;
-      ctx.fillStyle = c[1]; ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.fill(); ctx.fillStyle = c[2]; [-1, 1].forEach(sd => { ctx.beginPath(); ctx.arc(X + sd * r * 0.75, Y - r * 0.8, r * 0.38, 0, 7); ctx.fill(); });
-      ctx.fillStyle = '#fff'; [-1, 1].forEach(sd => { ctx.beginPath(); ctx.arc(X + sd * r * 0.32, Y - r * 0.15, r * 0.2, 0, 7); ctx.fill(); }); } }); }
+  [[teamMe, -4.6, ch], [teamOpp, FW + 4.6, co]].forEach(([tm, x, on]) => { const c = TEAMS[tm], dir = x < 0 ? Math.PI / 2 : -Math.PI / 2; // Blick zum Spielfeld
+    [[8, 28], [72, 92]].forEach(([a, b0]) => { let i = 0; for (let y = a; y < b0; y += 2.4, i++) { if (y < bot - 2 || y > top + 2 || Math.abs(y - 82) < 2.6) continue; const jy = on ? Math.abs(Math.sin(t * 9 + i)) * s0 * 0.5 : 0; cheerFig(sx(x + (i % 2 ? 0.7 : -0.7)), sy(y) - jy, s0 * 0.85, c, on, i, dir); } });
+    const my = 82 + Math.sin(t * 0.7 + x) * 0.8; // steht mitten in seiner Cheerleader-Gruppe
+    if (my > bot - 4 && my < top + 4) mascotFig(sx(x), sy(my) - (on ? Math.abs(Math.sin(t * 7)) * s0 : 0), s0 * 1.25, c, on, dir); }); }
 function drawField() {
   const top = cam + view.h * 0.72, bot = top - view.h, fx0 = sx(0), fw = FW * view.s, W = canvas.width, H = canvas.height;
   ctx.fillStyle = '#2a6f35'; ctx.fillRect(0, 0, W, H); // Rasen außerhalb des Spielfelds
@@ -5294,7 +5326,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='5.14.0',N=['Defense greift an, statt nebenherzulaufen', 'Fumbles und Interceptions wie in der NFL', 'Schwache Gegner stärker, Challenge erst ab 50 %'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='5.15.0',N=['4th Down: Assistent gibt Chancen und Rat', 'Gegner verliert auch mal den Ball', 'Cheerleader und Maskottchen als Figuren'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
