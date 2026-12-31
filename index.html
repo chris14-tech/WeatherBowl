@@ -296,6 +296,9 @@ h1,.sub,.help,.appver{display:none!important}
 .chal{top:6px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%);z-index:9}
 .rplStop{top:auto;bottom:16px}
 @media(max-height:560px) and (orientation:landscape){.toast,.toast.ctop{top:4px;transform:translateX(-50%);z-index:8;padding:3px 14px;font-size:15px;line-height:1.3;border-radius:999px;max-width:min(calc(100% - 330px),560px);background:rgba(14,23,38,.86);text-wrap:wrap}.toast span,.toast.ctop span{display:inline;font-size:12px;margin:0 0 0 8px}.toast.bad{font-size:16px;border-width:2px;box-shadow:none}.toast.flag{background:#ffd23f}.comm{top:58px;font-size:12px;padding:2px 10px;background:rgba(14,23,38,.7)}.tmw{top:4px!important;font-size:16px!important;padding:3px 16px!important;border-width:2px!important;z-index:9}.chal{min-height:34px;padding:4px 14px}}
+.chal small{display:block;font:700 13px/1.25 Inter,sans-serif;border-radius:999px;padding:1px 8px;margin-top:2px;color:#111;white-space:nowrap}.chal small.gut{background:#7be08a}.chal small.mit{background:#ffd23f}.chal small.bad{background:#fff}.chal{line-height:1.2;padding:5px 14px 6px}
+@media(max-height:560px) and (orientation:landscape){.chal small{display:inline-block;margin:0 0 0 8px;font-size:12px}}
+@media(max-height:560px) and (orientation:landscape){body:has(#chalBtn:not([hidden])) .toast:not(.ctop){top:46px}body:has(#chalBtn:not([hidden])) .comm{top:82px}}
 </style>
 </head>
 <body>
@@ -2539,9 +2542,10 @@ function penChoice(txt, acc, dec, onAcc, onDec) { state = 'dead'; drag = null; p
 function penPick(acc) { if (!PENCB) return; const cb = PENCB; PENCB = null; $('penPick').hidden = true; (acc ? cb.onAcc : cb.onDec)(); }
 // ---------- Challenge: 2 pro Spiel (seit 2024 eine 3., sobald eine erfolgreich war), kostet bei Misserfolg ein Timeout; in den letzten 2 Minuten jeder Hälfte und in der Overtime prüft der Replay-Assistent selbst ----
 const chalBooth = () => S.ot || ((S.q === 2 || S.q === 4) && S.clock <= 120);
-function chalOffer(k, wrong, apply, txt) { if (S.practice || S.scen || S.conv) return; S.chal = { k, wrong, apply, txt };
+// Der Video-Assistent schätzt die Chance; die angezeigte Zahl ist die echte Wahrscheinlichkeit, dass die Entscheidung geändert wird
+function chalOffer(k, base, apply, txt) { if (S.practice || S.scen || S.conv) return; const pc = Math.round(clamp(base + gauss() * 0.75, 0.05, 0.95) * 20) * 5, wrong = Math.random() * 100 < pc; S.chal = { k, wrong, apply, txt, pc };
   if (chalBooth()) { S.chal.booth = true; return chalResolve(true); }
-  $('chalBtn').hidden = !((S.chN ?? 2) > 0 && (S.tol || 0) > 0); $('chalBtn').textContent = `🚩 CHALLENGE (${S.chN ?? 2})`; }
+  $('chalBtn').hidden = !((S.chN ?? 2) > 0 && (S.tol || 0) > 0); { const b = $('chalBtn'), lv = pc >= 65 ? ['Chance gut', 'gut'] : pc >= 40 ? ['Chance mittel', 'mit'] : ['Chance schlecht', 'bad']; b.innerHTML = `🚩 CHALLENGE (${S.chN ?? 2})<small class="${lv[1]}">🎧 ${lv[0]} · ${pc} %</small>`; if (!b.hidden) msgTime = Math.max(msgTime, 4.5); } }
 function chalStart() { const c = S && S.chal; if (!c || state !== 'dead' || c.busy) return; c.busy = true; $('chalBtn').hidden = true; msgTime = 1e9; flash('🚩 CHALLENGE', `Der Schiri schaut sich ${c.txt} an …`, 1.6);
   if (LASTREP) { REPLAY = { i: 0, P, ball, cam, chal: true }; $('replayBtn').hidden = true; $('rplStop').hidden = false; } else chalResolve(false); }
 function chalResolve(booth) { const c = S.chal; if (!c) return; S.chal = null; $('chalBtn').hidden = true;
@@ -2644,9 +2648,9 @@ function endPlay(kind, note) {
   // Enge Entscheidungen, die du anfechten kannst
   const reSpot = ns => { S.spot = clamp(ns, 1, 99); S.down = SNAP.down; S.line = SNAP.line; S.to = SNAP.to; S.fum = SNAP.fum; S.int = SNAP.int;
     if (S.spot >= S.line) { S.down = 1; S.line = Math.min(100, S.spot + 10); S.fd = (S.fd || 0) + 1; pending = 'next'; } else if (S.down >= 4) { pending = 'drive'; S.oppStart = 100 - S.spot; } else { S.down++; pending = 'next'; } };
-  if (kind === 'tackle' && holderY != null && S.down !== 1 && S.line - holderY > 0 && S.line - holderY < 0.7 && S.line < 100) chalOffer('spot', Math.random() < 0.45, () => { reSpot(SNAP.line); }, 'die Ballposition');
-  else if (kind === 'inc' && LASTT && dist(LASTT, ball) < 1.7 && ball.y > 0 && ball.y < 100) { const ny = Math.round(ball.y); chalOffer('catch', Math.random() < 0.35, () => { const g = ny - SNAP.spot; S.yds += g; S.pyd += g; S.comp++; if (S.ps) S.ps.QB.comp++; reSpot(ny); }, 'den Fang'); }
-  else if (kind === 'fumble' && holderY != null && holderY > 0) { const ny = Math.round(holderY); chalOffer('fum', Math.random() < 0.3, () => { reSpot(ny); }, 'den Fumble'); }
+  if (kind === 'tackle' && holderY != null && S.down !== 1 && S.line - holderY > 0 && S.line - holderY < 0.7 && S.line < 100) chalOffer('spot', 0.45, () => { reSpot(SNAP.line); }, 'die Ballposition');
+  else if (kind === 'inc' && LASTT && dist(LASTT, ball) < 1.7 && ball.y > 0 && ball.y < 100) { const ny = Math.round(ball.y); chalOffer('catch', 0.35, () => { const g = ny - SNAP.spot; S.yds += g; S.pyd += g; S.comp++; if (S.ps) S.ps.QB.comp++; reSpot(ny); }, 'den Fang'); }
+  else if (kind === 'fumble' && holderY != null && holderY > 0) { const ny = Math.round(holderY); chalOffer('fum', 0.3, () => { reSpot(ny); }, 'den Fumble'); }
 }
 let LASTT = null;
 // Spieluhr: zieht Sekunden ab, wechselt das Viertel. Rückgabe: 'end' (Abpfiff), 'half' (Halbzeit), 'q' (neues Viertel) oder ''.
@@ -5282,7 +5286,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='5.12.1',N=['Kickoff/Punt: letzter Mann greift den Returner an', 'Punt selbst schießen: zurückziehen & loslassen', 'Mitspieler blocken Verfolger'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='5.13.0',N=['Challenge: Assistent sagt dir die Chance in %', 'Punt selbst schießen', 'Letzter Mann greift den Returner an'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
