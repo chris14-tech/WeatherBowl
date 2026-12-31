@@ -359,7 +359,7 @@ h1,.sub,.help,.appver{display:none!important}
     <button class="chal" id="chalBtn" type="button" hidden title="Schiri-Entscheidung anfechten">🚩 CHALLENGE</button>
     <div class="fourth penpick" id="penPick" hidden><span id="penTxt"></span><button type="button" id="penAcc">Annehmen</button><button type="button" id="penDec">Ablehnen</button></div>
     <div class="joy" id="joy" aria-label="QB bewegen"><span>QB bewegen</span><i id="knob"></i></div>
-    <div class="fourth" id="fourth" hidden><span id="fourthLbl">4th Down – riskieren oder:</span><button type="button" id="punt">PUNT</button><span class="ptype" id="ptype" hidden><button type="button" data-pk="norm">Normal</button><button type="button" data-pk="corner">Coffin Corner</button><button type="button" data-pk="hang">Hoch (Hangtime)</button></span><button type="button" id="fg">FIELD GOAL</button><button type="button" id="fakeP" class="fk">FAKE PUNT</button><button type="button" id="fakeF" class="fk">FAKE FG</button></div>
+    <div class="fourth" id="fourth" hidden><span id="fourthLbl">4th Down – riskieren oder:</span><button type="button" id="punt">PUNT</button><span class="ptype" id="ptype" hidden></span><button type="button" id="fg">FIELD GOAL</button><button type="button" id="fakeP" class="fk">FAKE PUNT</button><button type="button" id="fakeF" class="fk">FAKE FG</button></div>
     <div class="snap" id="snap" hidden><button type="button" id="snapPass">PASS</button><button type="button" id="snapPA"><span class="lg">PLAY-ACTION</span><span class="sm">PA</span></button><button type="button" id="snapRB" title="RB-Lauf: danach Richtung wählen">RB<span class="lg">-LAUF</span></button><button type="button" id="snapOpt" title="Read Option: QB liest den Defensive End und gibt ab oder läuft selbst"><span class="lg">OPTION</span><span class="sm">OPT</span></button><button type="button" id="knee" hidden>KNIE</button></div>
     <div class="snap runpick" id="runPick" hidden><button type="button" id="snapOutL" title="Sweep nach links">◀ LINKS</button><button type="button" id="snapRun" title="Durch die Mitte (Loch siehe Pfeil)">MITTE</button><button type="button" id="snapOutR" title="Sweep nach rechts">RECHTS ▶</button><button type="button" id="runBack" title="Zurück">✕</button><span class="rvrow"><button type="button" class="rv" data-rv="counter" title="Täuschung zur einen Seite, dann Lauf zur anderen">COUNTER</button><button type="button" class="rv" data-rv="double" title="Der Receiver bekommt den Ball hinter der Line und wirft selbst">DOUBLE PASS</button></span><small class="rphelp"><b>◀ LINKS / RECHTS ▶</b> = Sweep außen herum (gelber Pfeil zur Seite) · <b>MITTE</b> = durch die Lücke am blauen Pfeil · <b>COUNTER</b> = erst Täuschung zur einen Seite, dann läuft der RB zur anderen – die Linebacker laufen falsch · <b>DOUBLE PASS</b> = ein Receiver bekommt den Ball hinter der Line und wirft selbst tief. Power, Draw, Sneak, RPO, Wildcat, Reverse und Flea Flicker wählt der Coach automatisch passend zur Situation.</small></div>
     <div class="overlay" id="intro">
@@ -979,27 +979,42 @@ function setupReturn(kind, cy, pre) {
   $('playname').textContent = `${ko ? 'Kickoff' : 'Punt'} · Returner ${R.pname} (Tempo ${R.at.tmp})`; flash(ko ? 'KICKOFF-RETURN' : 'PUNT-RETURN', pre + (ko ? 'Fang den Ball und lauf!' : 'Laufen oder Fair Catch?'), 2.2); hud();
 }
 // Dein Kickoff: Tief (meist Touchback an der 35), Landezone (Gegner muss zurücktragen) oder Onside (seit 2026 jederzeit erlaubt)
+// Dein Punt: selbst schießen – zurückziehen = Kraft und Richtung. Kürzer = höher (mehr Zeit für deine Coverage), an die Seitenlinie = Coffin Corner
+const punter = () => (S.car && CAR && CAR.roster && CAR.roster.P) || { n: 'Dein Punter', ovr: 84 };
+const puntMax = () => clamp(71 + (punter().ovr - 84) * 0.45, 60, 80) * (S && S.stad === 'alt' ? 1.06 : 1); // ab dem Punter, 13 Yards hinter der Line
+const koY0 = () => S.puntAim ? S.spot - 13 : 35;
+function puntChoice() { const L0 = S.spot; S.covCtx = { ev: '', note: '' }; S.puntK = null; S.puntAim = 1; S.koOn = false; S.koSq = false; setupCov('punt', Math.min(97, L0 + 46)); state = 'kochoice'; $('toast').hidden = true;
+  ball = { holder: null, air: null, x: 26.65, y: L0 - 13, h: 0 }; ['preBar', 'runPick', 'ptype', 'ko', 'comm'].forEach(id => $(id).hidden = true); S.koWind = Math.round(rnd(-14, 14) * (wx().wind || 1));
+  $('kickhint').hidden = false; $('kickhint').textContent = `${S.koWind ? `Wind ${Math.abs(S.koWind)} ${S.koWind > 0 ? '→' : '←'}` : 'Windstill'} · zurückziehen & loslassen`; flash('DEIN PUNT', 'Kürzer = höher · Seitenlinie = Coffin Corner', 1.4); hud(); }
+// Landepunkt: geht der Ball über die Seitenlinie, zählt die Stelle, an der er ins Aus fliegt
+function puntSpot(x, y) { const y0 = S.spot - 13; if (x >= 0 && x <= FW) return { x, y, oob: false }; const k = ((x < 0 ? 0 : FW) - 26.65) / (x - 26.65), yo = y0 + (y - y0) * k; return { x: x < 0 ? -0.6 : FW + 0.6, y: yo, oob: true }; }
+function shootPunt(pv) { const acc = clamp(1 - (punter().ovr - 84) * 0.02, 0.6, 1.5) * wx().kick, bad = Math.random() < 0.012, a = Math.atan2(pv.uy, pv.ux) + gauss() * 0.028 * acc, d = pv.d * (1 + gauss() * 0.045 * acc) * (bad ? 0.72 : 1), hang = 1 - pv.p;
+  const q = puntSpot(26.65 + Math.cos(a) * d + (S.koWind || 0) * 0.2 * d / 60 * rnd(0.8, 1.2), S.spot - 13 + Math.sin(a) * d), F = S.cov, R = P.find(p => p.role === 'RET'); S.punts++; S.puntAim = 0; $('kickhint').hidden = true;
+  F.land = Math.min(109, Math.max(S.spot + 3, q.y)); F.lx = q.oob ? q.x : clamp(q.x, 1, FW - 1); F.t = -0.5; F.dur = 3.9 + hang * 2.2 + rnd(-0.15, 0.25); F.pk = 15 + hang * 14; if (q.oob) F.field = false;
+  R.x = R.sx = clamp(26.65 + (F.lx - 26.65) * 0.5, 3, FW - 3); R.y = R.sy = Math.min(97, Math.max(S.spot + 20, F.land + rnd(-5, 3))); state = 'covfly';
+  flash(bad ? 'Schlechter Snap!' : 'PUNT!', bad ? 'Der Punter muss den Ball aufnehmen – kurzer Punt' : 'Deine Coverage läuft los', 1.1); }
 // Dein Kickoff: wie beim Field Goal zurückziehen = Kraft und Richtung. Die Weite hängt vom Kicker ab.
 // Endzone = meist Touchback (Gegner an der 35), Landezone (seine 20 bis Torlinie) = Return, zu kurz oder ins Aus = Ball an seiner 40
 const koKicker = () => { const k = S.car && CAR && CAR.roster && CAR.roster.K; return k || { n: 'Dein Kicker', ovr: 84 }; };
 const koMax = () => clamp(66 + (koKicker().ovr - 84) * 0.55, 55, 76) * (S && S.stad === 'alt' ? 1.08 : 1);
-function koChoice(ev, note) { if (S.autoSim) return oppPoss(ri(20, 35), ev, note); S.covCtx = { ev, note }; S.ret = null; S.spot = 35; S.koOn = false; setupCov('kickoff', 97); state = 'kochoice'; ball = { holder: null, air: null, x: 26.65, y: 35, h: 0 }; cam = camBase(40);
+function koChoice(ev, note) { if (S.autoSim) return oppPoss(ri(20, 35), ev, note); S.covCtx = { ev, note }; S.ret = null; S.spot = 35; S.koOn = false; S.puntAim = 0; setupCov('kickoff', 97); state = 'kochoice'; ball = { holder: null, air: null, x: 26.65, y: 35, h: 0 }; cam = camBase(40);
   const K = P.find(p => p.label === 'K'); if (K) { K.x = K.sx = 24.5; K.y = K.sy = 29.5; }
   ['snap', 'audible', 'timeout', 'spike', 'fourth', 'pat', 'runPick'].forEach(id => $(id).hidden = true); const on = true; // seit 2026 jederzeit erlaubt
   S.koSq = false; S.koWind = Math.round(rnd(-14, 14) * (wx().wind || 1)); $('ko').hidden = false; $('koOn').hidden = !on; $('koOn').textContent = 'Onside-Kick: aus'; $('koOn').classList.remove('on'); $('koSq').textContent = 'Squib: aus'; $('koSq').classList.remove('on');
   $('kickhint').hidden = false; $('kickhint').textContent = `${S.koWind ? `Wind ${Math.abs(S.koWind)} ${S.koWind > 0 ? '→' : '←'}` : 'Windstill'} · bis ${Math.round(koMax())} Yards · zurückziehen & loslassen`;
   $('comm').hidden = true; $('playname').textContent = 'Dein Kickoff'; flash('DEIN KICKOFF', (note || '') + 'Ziehen und loslassen', 1.4); hud(); }
 function koPreview() { if (!drag) return null; const len = Math.hypot(drag.fx, drag.fy); if (len < 0.6 || drag.fy <= 0) return null;
-  const a = Math.atan2(drag.fy, drag.fx), mx = S.koOn ? 16 : S.koSq ? Math.min(52, koMax()) : koMax(), d = Math.min(mx, len * (S.koOn ? 1.6 : 4.2)), ux = Math.cos(a), uy = Math.sin(a), x = 26.65 + ux * d + (S.koWind || 0) * 0.18 * d / 60, y = 35 + uy * d;
+  const a = Math.atan2(drag.fy, drag.fx), mx = S.puntAim ? puntMax() : S.koOn ? 16 : S.koSq ? Math.min(52, koMax()) : koMax(), d = Math.min(mx, len * (S.koOn ? 1.6 : 4.2)), ux = Math.cos(a), uy = Math.sin(a), x = 26.65 + ux * d + (S.koWind || 0) * 0.18 * d / 60, y = koY0() + uy * d;
+  if (S.puntAim) { const q = puntSpot(x, y), yl = Math.round(100 - q.y); return { d, ux, uy, x: clamp(q.x, 0, FW), y: Math.min(q.y, 109), p: d / mx, z: q.y >= 100 ? 'Endzone → Touchback (20)' : `${q.oob ? 'Aus an' : 'Landet an'} ${yl <= 50 ? 'seiner ' + Math.max(1, yl) : 'deiner ' + (100 - yl)}${yl <= 10 ? ' · Coffin Corner!' : ''}` }; }
   const z = S.koOn ? 'Onside' : x < 0 || x > FW ? 'Aus → Gegner an seiner 40' : y >= 100 ? 'Endzone → meist Touchback (35)' : y >= 80 ? 'Landezone → Return' : 'zu kurz → Gegner an seiner 40';
   return { d, ux, uy, x, y, z, p: d / mx }; }
-function drawKoAim() { const pv = koPreview(); if (!pv) return; const good = /Landezone|Endzone|Onside/.test(pv.z);
-  ctx.setLineDash([view.s * .4, view.s * .5]); ctx.strokeStyle = good ? '#fff' : '#ff7864'; ctx.lineWidth = view.s * 0.2; ctx.beginPath(); ctx.moveTo(sx(26.65), sy(35)); ctx.lineTo(sx(pv.x), sy(pv.y)); ctx.stroke(); ctx.setLineDash([]);
+function drawKoAim() { const pv = koPreview(); if (!pv) return; const good = S.puntAim ? pv.y < 100 : /Landezone|Endzone|Onside/.test(pv.z), k0 = koY0();
+  ctx.setLineDash([view.s * .4, view.s * .5]); ctx.strokeStyle = good ? '#fff' : '#ff7864'; ctx.lineWidth = view.s * 0.2; ctx.beginPath(); ctx.moveTo(sx(26.65), sy(k0)); ctx.lineTo(sx(pv.x), sy(pv.y)); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = good ? '#fff' : '#ff7864'; ctx.beginPath(); ctx.arc(sx(pv.x), sy(pv.y), view.s * 0.7, 0, 7); ctx.fill();
-  const bx = sx(26.65) + view.s * 3.5, by = sy(35) + view.s * 2, bh = view.s * 6; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(bx, by - bh, view.s * 0.9, bh);
+  const bx = sx(26.65) + view.s * 3.5, by = sy(k0) + view.s * 2, bh = view.s * 6; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(bx, by - bh, view.s * 0.9, bh);
   ctx.fillStyle = pv.p > 0.9 ? '#ff4d3d' : pv.p > 0.6 ? '#ffd23f' : '#7be08a'; ctx.fillRect(bx, by - bh * pv.p, view.s * 0.9, bh * pv.p);
   $('kickhint').textContent = `${Math.round(pv.d)} Yards · ${pv.z}`; }
-function shootKO() { sfx('kick'); const pv = koPreview(); if (!pv || state !== 'kochoice') return; $('kickhint').hidden = true; $('ko').hidden = true; const acc = clamp(1 - (koKicker().ovr - 84) * 0.02, 0.6, 1.5);
+function shootKO() { sfx('kick'); const pv = koPreview(); if (!pv || state !== 'kochoice') return; if (S.puntAim) return shootPunt(pv); $('kickhint').hidden = true; $('ko').hidden = true; const acc = clamp(1 - (koKicker().ovr - 84) * 0.02, 0.6, 1.5);
   const a = Math.atan2(pv.uy, pv.ux) + gauss() * 0.03 * acc * wx().kick, d = pv.d * (1 + gauss() * 0.045 * acc * wx().kick), x = 26.65 + Math.cos(a) * d + (S.koWind || 0) * 0.18 * d / 60 * rnd(0.8, 1.2), y = 35 + Math.sin(a) * d; S.playT = 0;
   if (S.koOn) { const ok = d >= 10 && Math.random() < clamp(0.1 + (koKicker().ovr - 84) * 0.006 + (d < 14 ? 0.05 : 0), 0.05, 0.22); S.pt = 4; S.ptLive = true; S.cov = null;
     if (ok) { state = 'dead'; pending = 'onside'; msgTime = 2.2; jubel(); return flash('ONSIDE ERFOLGREICH!', 'Dein Team hat den Ball – Own 46', 2.2); }
@@ -1281,7 +1296,7 @@ function showFourth() {
 // Punt: Ball weit in die Hälfte des Gegners – er startet schlechter und punktet seltener
 function doPunt(kind) {
   if (state !== 'pre' || S.down !== 4) return;
-  if (S.covOn && !S.scen && !S.defOnly && !kind) { $('ptype').hidden = !$('ptype').hidden; preBarSync(); return; }
+  if (S.covOn && !S.scen && !S.defOnly && !kind && !S.autoSim) return puntChoice();
   if (S.covOn && !S.scen && !S.defOnly) { $('ptype').hidden = true; S.punts++; S.covCtx = { ev: '', note: '' }; const pk = S.car && CAR && CAR.roster && CAR.roster.P ? (CAR.roster.P.ovr - 84) * 0.25 : 0, bad = Math.random() < 0.012;
     let land = Math.min(109, S.spot + ri(38, 50) + pk + (kind === 'hang' ? -5 : 0) - (bad ? 15 : 0)); if (kind === 'corner') land = Math.min(106, Math.max(S.spot + 25, 100 - ri(3, 12) + Math.round(gauss() * 6) - (Math.random() < 0.3 ? ri(8, 20) : 0)));
     S.puntK = kind; setupCov('punt', land); if (bad) setTimeout(() => flash('Schlechter Snap!', 'Der Punter muss den Ball aufnehmen – kurzer Punt', 1.2)); return; }
@@ -2944,7 +2959,7 @@ function hud() {
   $('scoreLbl').textContent = 'Du : Gegner'; $('downLbl').textContent = 'Down'; $('toLbl').textContent = 'QB-Turnover'; $('bestLbl').parentElement.style.display = '';
   $('score').textContent = S.score + ' : ' + S.opp;
   const togo = S.line >= 100 ? 'Goal' : S.line - S.spot;
-  $('down').textContent = state === 'kochoice' ? 'Kickoff' : S.cov ? (S.cov.kind === 'kickoff' ? 'Kickoff' : 'Punt') : S.ret ? 'Return' : S.conv ? '2-PT' : ['1st', '2nd', '3rd', '4th'][S.down - 1] + ' & ' + togo;
+  $('down').textContent = state === 'kochoice' && !S.puntAim ? 'Kickoff' : S.cov ? (S.cov.kind === 'kickoff' ? 'Kickoff' : 'Punt') : S.ret ? 'Return' : S.conv ? '2-PT' : ['1st', '2nd', '3rd', '4th'][S.down - 1] + ' & ' + togo;
   $('spot').textContent = lbl(S.spot).replace('Mittellinie', '50');
   // Defense-Serie: Down & Distance des Gegners anzeigen
   if (defCtx && ['defintro', 'defplay', 'defair', 'defrun'].includes(state)) {
@@ -2984,7 +2999,7 @@ function updateView(dt, snapNow) {
   if (narrow()) w = ['run', 'air', 'handoff', 'dead', 'loose', 'defplay', 'defair', 'defintro', 'defrun'].includes(state) ? 30 : 40;
   // Beim Kicken so weit herauszoomen, dass Kicker und Torstangen ins Bild passen
   if ((state === 'kick' || state === 'kickfly' || state === 'kickintro') && kick) w = Math.max(w, (110 - kick.y0 + 28) * canvas.width / canvas.height);
-  if (state === 'kochoice') w = Math.max(w, 86 * canvas.width / canvas.height);
+  if (state === 'kochoice') w = Math.max(w, (S.puntAim ? 113 - S.spot + 21 : 86) * canvas.width / canvas.height);
   const cb = camBall();
   if (S && S.camZoom && S.camZoom !== 1 && !['kick', 'kickfly', 'kickintro', 'kochoice'].includes(state)) w = Math.min(FW + 40, w * S.camZoom);
   if (cb && !narrow()) w = Math.max(w, FW + 16); // großer Bildschirm: Seitenlinie, Bank und Zuschauer mit im Bild
@@ -3454,6 +3469,7 @@ function simStart(k) { if (!S || S.practice || S.scen || S.sit || S.duel) return
   ['snap', 'audible', 'timeout', 'spike', 'fourth', 'runPick', 'pbPick', 'dcall', 'preBar', 'chalBtn', 'penPick', 'pat', 'ko'].forEach(id => { const e = $(id); if (e) e.hidden = true; });
   if (state === 'pre') return simOwn(S.spot, '');
   if (state === 'patchoice') { S.score += 1; S.qp[S.q - 1] += 1; pending = 'td'; state = 'dead'; msgTime = 0; return; }
+  if (state === 'kochoice' && S.puntAim) { S.puntAim = 0; S.cov = null; S.punts++; const ld = S.spot + ri(36, 48); S.pt = rnd(8, 12); pending = 'punt'; S.oppStart = ld >= 100 ? 20 : clamp(100 - ld + ri(0, 10), 1, 99); return endKick('Punt', `Gegner startet auf seiner ${S.oppStart}`); }
   if (state === 'kochoice') return oppPoss(ri(20, 35), '', '');
   if (state === 'half') return halfGo();
   if (state === 'defintro' && defCtx) return oppDrive(simOpp(defCtx.start), '', '');
@@ -5259,7 +5275,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='5.11.0',N=['Mitspieler blocken Verfolger des Ballträgers', 'Schiris als echte Figuren', 'Querformat: Meldungen schmal ganz oben'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='5.12.0',N=['Punt selbst schießen: zurückziehen & loslassen', 'Mitspieler blocken Verfolger', 'Schiris als echte Figuren'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
