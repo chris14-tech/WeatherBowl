@@ -303,6 +303,7 @@ h1,.sub,.help,.appver{display:none!important}
 .fourth.adv #fourthLbl{display:none}
 @media(max-height:560px) and (orientation:landscape){#fourth.adv{flex-wrap:nowrap;border-radius:999px;padding:4px 8px 4px 16px;bottom:54px;max-width:calc(100% - 140px)}.adv4{flex:0 1 auto;text-align:left;font-size:12.5px}.adv4 small{font-size:11.5px}.fourth.adv button{min-height:36px;padding:5px 10px;font-size:13px;white-space:nowrap}}
 @media(max-width:350px){.runpick>button{font-size:15px;padding-inline:4px}}
+#qtr{white-space:nowrap}@media(max-width:350px){#qtr{font-size:9px;letter-spacing:-.2px}.cell b{font-size:15px}}
 </style>
 </head>
 <body>
@@ -1087,7 +1088,7 @@ function covCatch(R, me, them) { const F = S.cov; ball.holder = R; ball.air = nu
   const free = me.slice(); them.forEach(b => { if (!free.length) return; const d = free.reduce((m, x) => dist(x, b) < dist(m, b) ? x : m); free.splice(free.indexOf(d), 1); b.block = d; b.eng = 0; b.blockUntil = t + 9; b.bdur = rnd(1.3, 2.9) + clamp((Z(b, 'kra') - Z(d, 'kra')) * 0.02, -0.5, 0.5); b.pushDir = d.x < R.x ? -1 : 1; });
   me.forEach(d => { d.oc = Math.random() < 0.22 ? rnd(1.8, 3) : 1; }); // manche verlieren ihre Bahn und laufen sich fest – so entstehen die Lücken
   flash('Return!', `${R.pname} läuft los`, 0.8); }
-function stepCov(dt) { const F = S.cov, R = P.find(p => p.role === 'RET'), me = P.filter(p => p.team === 'o'), them = P.filter(p => p.role === 'BLK');
+function stepCov(dt) { P.forEach(p => { p.py0 = p.y; }); const F = S.cov, R = P.find(p => p.role === 'RET'), me = P.filter(p => p.team === 'o'), them = P.filter(p => p.role === 'BLK');
   const fy = R.y, top = Math.min(110, fy + 12); cam += ((camBall() && state === 'covrun' ? fy - view.h * 0.24 : top - view.h * 0.72) - cam) * Math.min(1, dt * 3);
   if (state === 'covfly') { F.t += dt; const k = clamp(F.t / F.dur, 0, 1); ball.x = F.x0 + (F.lx - F.x0) * k; ball.y = F.y0 + (F.land - F.y0) * k; ball.h = Math.sin(k * Math.PI) * F.pk;
     if (F.field == null) F.field = oppMust() ? true : F.kind === 'kickoff' ? (F.land >= 100 ? Math.random() < 0.3 : Math.random() < 0.85) : F.land < 90 && Math.random() < 0.92;
@@ -1130,16 +1131,20 @@ function stepCov(dt) { const F = S.cov, R = P.find(p => p.role === 'RET'), me = 
   // Treffpunkt: wo kann ich den Returner bei seinem Tempo frühestens erwischen? (statt nur neben ihm herzulaufen)
   const meet = (d, v) => { const dx = R.x - d.x, dy = R.y - d.y, vx = rmx * rv, vy = rmy * rv, a = vx * vx + vy * vy - v * v, b = 2 * (dx * vx + dy * vy), c = dx * dx + dy * dy, D = b * b - 4 * a * c; let T = 9;
     if (Math.abs(a) < 0.01) T = b < 0 ? -c / b : 9; else if (D >= 0) { const q = Math.sqrt(D), r = [(-b - q) / (2 * a), (-b + q) / (2 * a)].filter(x => x > 0); if (r.length) T = Math.min(...r); } return T; };
-  me.forEach(d => { d.blkT = held(d) ? t + 0.05 : 0; if (d === defU && cm) return; if (d.blkT) return moveTo(d, R.x + (d.x < R.x ? -1 : 1), R.y - 1, 0.9, dt);
+  me.forEach(d => { d.blkT = held(d) ? t + 0.05 : 0; if (d === defU && cm) return; if (d.blkT) return moveTo(d, R.x + (d.x < R.x ? -1 : 1), Math.max(d.y, R.y - 1), 0.9, dt);
     const gap = dist(d, R), front = d.y < R.y - 0.5, near = R.y - d.y < 6 && gap < 15, v = t < (d.dvT || 0) ? 1 : d.v * (/^(K|P)$/.test(d.label || '') ? (near ? 1.24 : 0.95) : near ? 1.17 : 1), tt = Math.min(1.1, gap / Math.max(4, v)) * (front ? 0.7 : 0.4);
     const oc = front ? d.oc || 1 : 1; let tx = R.x + rmx * rv * tt * oc, ty = R.y + rmy * rv * tt * oc;
     const lane = clamp((R.y - d.y - 3) / 14, 0, 1); if (lane > 0 && d.sx != null && oc === 1) tx += (d.sx - 26.65) * 0.25 * lane; // noch vor ihm: in der eigenen Bahn bleiben, die Außenleute halten den Rand
     const T = meet(d, v), dyl = R.y - d.y;
     if (dyl < 6) { const Tm = Math.min(T, 1.6); tx = R.x + rmx * rv * Tm * 0.9; ty = R.y + rmy * rv * Tm * 0.9; if (T > 1.6) { tx = R.x; ty = R.y + rmy * rv * Math.min(0.5, gap / 14); } } // fast auf gleicher Höhe: angreifen
     else if (/^(K|P)$/.test(d.label || '') && gap > 9) ty = Math.min(ty, R.y - 5); // Kicker als letzter Mann: Weg zur Endzone zustellen
+    // Wer noch vor dem Returner steht, läuft NIE rückwärts: er greift nach vorn an und trifft ihn dort, wo der ankommt
+    if (dyl > 1.5) { const Y = Math.max(ty, Math.min(R.y - 0.5, d.y + clamp(dyl * 0.3, 0.6, 4))), tR = clamp((R.y - Y) / (Math.max(0.35, -rmy) * rv), 0, 1.3); ty = Y; tx = R.x + rmx * rv * tR * (d.oc > 1 && gap > 5 ? 1.6 : 1) + (dyl > 6 && d.sx != null ? (d.sx - 26.65) * 0.25 * lane : 0); }
     moveTo(d, clamp(tx, 0.5, FW - 0.5), ty, v, dt); });
   if (defU) { const m = cm, sl = defU.blkT ? 0.4 : 1; if (m) { const l = Math.hypot(m.x, m.y); moveTo(defU, defU.x + m.x / l * 3, defU.y + m.y / l * 3, 7.8 * sl, dt); } }
   separate();
+  // Solange der Returner noch vor ihm ist, kommt keiner aus der Coverage zurück: freie Spieler gar nicht, geblockte werden nur leicht geschoben
+  me.forEach(p => { if (R.y - p.y > 1) p.y = Math.max(p.y, p.py0 - ((p.blkT || 0) > t - 0.05 ? 0.4 * dt : 0)); });
   if (R.y <= 0) return covEnd('td');
   if (R.y >= 110) return covEnd(F.kind === 'kickoff' ? 'tb' : 'tb20');
   if (R.x < 0.3 || R.x > FW - 0.3) return covEnd('oob');
@@ -3128,13 +3133,14 @@ function drawWear(bot, top) { if (!S || S.stad === 'dome') return; const wx0 = S
     ctx.beginPath(); ctx.ellipse(sx(x), sy(y), (1 + h2 * 1.8) * view.s, (0.7 + h1 * 1.3) * view.s, h3 * 3, 0, 7); ctx.fill(); }
   if (wx0 === 'snow') { ctx.fillStyle = `rgba(250,252,255,${0.12 + prog * 0.1})`; ctx.fillRect(sx(0), sy(110), FW * view.s, 120 * view.s); } }
 // Anzeigetafel hinter beiden Endzonen
-function drawBoard(top, bot) { if (!S) return; [[118, 1], [-18, -1]].forEach(([y, d]) => { if (y - 5 > top || y + 5 < bot) return; const w = 26, X = sx(FW / 2 - w / 2), Y = sy(y + 3.5), W = w * view.s, H = 7 * view.s;
+function drawBoard(top, bot) { if (!S) return; [[121.2, 1], [-21.2, -1]].forEach(([y, d]) => { if (y - 5 > top || y + 5 < bot) return; const w = 26, X = sx(FW / 2 - w / 2), Y = sy(y + 3.5), W = w * view.s, H = 7 * view.s;
   ctx.fillStyle = '#0d1117'; ctx.fillRect(X - view.s * 0.4, Y - view.s * 0.4, W + view.s * 0.8, H + view.s * 0.8); ctx.fillStyle = '#1b2330'; ctx.fillRect(X, Y, W, H);
-  ctx.fillStyle = TEAMS[teamMe][1]; ctx.fillRect(X, Y, W * 0.36, H * 0.55); ctx.fillStyle = TEAMS[teamOpp][1]; ctx.fillRect(X + W * 0.64, Y, W * 0.36, H * 0.55);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = `700 ${view.s * 1.5}px Oswald, sans-serif`; const ab = i => TEAMS[i][0].split(' ').map(x => x[0]).join('').slice(0, 3);
-  ctx.fillText(ab(teamMe), X + W * 0.18, Y + H * 0.38); ctx.fillText(ab(teamOpp), X + W * 0.82, Y + H * 0.38);
-  ctx.fillStyle = '#ffd23f'; ctx.font = `700 ${view.s * 3}px Oswald, sans-serif`; ctx.fillText(`${S.score} : ${S.opp}`, X + W / 2, Y + H * 0.5);
-  ctx.fillStyle = '#9fe6ff'; ctx.font = `600 ${view.s * 1.3}px Oswald, sans-serif`; ctx.fillText(`${S.q > 4 ? 'OT' : 'Q' + S.q} · ${mmss(S.clock)}`, X + W / 2, Y + H * 0.88); }); }
+  // Punkte stehen groß im Feld des Teams (Platz für zwei- und dreistellig), in der Mitte zwischen den Torstangen nur Viertel und Uhr
+  const lum = h => { const m = /^#(..)(..)(..)$/.exec(h) || [0, '44', '44', '44']; return (parseInt(m[1], 16) * 0.3 + parseInt(m[2], 16) * 0.59 + parseInt(m[3], 16) * 0.11) / 255; }, ab = i => TEAMS[i][0].split(' ').map(x => x[0]).join('').slice(0, 3), u = view.s;
+  ctx.textAlign = 'center'; const fit = (tx, px, mw, w8) => { ctx.font = `${w8} ${px}px Oswald, sans-serif`; const m = ctx.measureText(tx).width; if (m > mw) ctx.font = `${w8} ${px * mw / m}px Oswald, sans-serif`; };
+  [[teamMe, 0, S.score], [teamOpp, 0.66, S.opp]].forEach(([tm, k, sc]) => { const c = TEAMS[tm][1], bw = W * 0.34, cx = X + W * k + bw / 2, dk = lum(c) > 0.6; ctx.fillStyle = c; ctx.fillRect(X + W * k, Y, bw, H); ctx.fillStyle = dk ? '#14202b' : '#fff';
+    fit(ab(tm), u * 1.5, bw * 0.8, 700); ctx.fillText(ab(tm), cx, Y + H * 0.27); fit(String(sc), u * 4, bw * 0.86, 700); ctx.fillText(sc, cx, Y + H * 0.88); });
+  ctx.fillStyle = '#ffd23f'; fit(S.q > 4 ? 'OT' : 'Q' + S.q, u * 1.9, W * 0.2, 700); ctx.fillText(S.q > 4 ? 'OT' : 'Q' + S.q, X + W / 2, Y + H * 0.38); ctx.fillStyle = '#9fe6ff'; fit(mmss(S.clock), u * 1.7, W * 0.19, 600); ctx.fillText(mmss(S.clock), X + W / 2, Y + H * 0.8); }); }
 // Schiedsrichter-Crew: Referee hinter der Offense, Umpire, Back Judge tief, Linesmen an den Seitenlinien
 // Schiedsrichter als richtige Figur: gestreiftes Hemd, schwarze Hose, Kappe (Referee weiß), Blick zum Ball
 const REFP = [];
@@ -3149,7 +3155,7 @@ function refFig(X, Y, r, k, i, b) { const o = REFP[i] = REFP[i] || { x: X, y: Y,
 function drawRefs() { if (!S || !P.length || ['kick', 'kickfly', 'kickintro', 'kochoice', 'kickintro', 'over', 'intro', 'half'].includes(state) || S.ret || S.cov) return;
   const inDef = defCtx && (state.startsWith('def') || pending === 'defnext' || pending === 'defdone'), los = inDef ? defCtx.Ly : S.spot, dir = inDef ? -1 : 1, mv = ['pre', 'defintro'].includes(state) ? 0 : 1, b = ball && (ball.holder || ball);
   const R = [[29.5, los - dir * 12, 'R'], [24, los - dir * 7, 'U'], [26.65, los + dir * 24, 'B'], [-0.9, los, 'H'], [FW + 0.9, los, 'L']];
-  R.forEach(([x, y, k], i) => { if (mv && b) { const f = k === 'H' || k === 'L' ? 0.8 : 0.25; y += (b.y - los) * f; if (k === 'B') y = Math.max(y * dir, (b.y + dir * 6) * dir) * dir; } const X = sx(x), Y = sy(y), r = pr() * 0.85; if (X < -30 || X > canvas.width + 30 || Y < -30 || Y > canvas.height + 30) return;
+  R.forEach(([x, y, k], i) => { if (mv && b) { const f = k === 'H' || k === 'L' ? 0.8 : 0.25; y += (b.y - los) * f; if (k === 'B') y = Math.max(y * dir, (b.y + dir * 6) * dir) * dir; } if (y > 111 || y < -11) { y = y > 0 ? 111 : -11; if (k === 'B') x = 21.5; } const X = sx(x), Y = sy(y), r = pr() * 0.85; if (X < -30 || X > canvas.width + 30 || Y < -30 || Y > canvas.height + 30) return;
     refFig(X, Y, r * 1.1, k, i, b);
     if (flagMark && i === 1) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(X + r * 0.6, Y - r * 2.2, r * 0.9, r * 0.7); } }); }
 // Cheerleader und Maskottchen am Spielfeldrand – jubeln bei Punkten
@@ -3189,7 +3195,7 @@ function drawField() {
   ctx.fillStyle = '#f4f4f0'; ctx.fillRect(sx(-1.8), sy(111.8), 1.8 * view.s, 123.6 * view.s); ctx.fillRect(sx(FW), sy(111.8), 1.8 * view.s, 123.6 * view.s);
   ctx.fillRect(sx(-1.8), sy(111.8), (FW + 3.6) * view.s, 1.8 * view.s); ctx.fillRect(sx(-1.8), sy(-10), (FW + 3.6) * view.s, 1.8 * view.s);
   ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `700 ${view.s * 4}px Oswald, sans-serif`; ctx.textAlign = 'center';
-  [[teamOpp, 103.5], [teamMe, -6.5]].forEach(([tm, y]) => { if (y < bot - 12 || y > top + 12) return; const nm = TEAMS[tm][0].toUpperCase(); ctx.save(); const w0 = ctx.measureText(nm).width, mx = FW * view.s * 0.82; if (w0 > mx) { ctx.font = `700 ${view.s * 4 * mx / w0}px Oswald, sans-serif`; } ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fillText(nm, sx(FW / 2), sy(y)); ctx.restore(); });
+  [[teamOpp, 103.5], [teamMe, -6.5]].forEach(([tm, y]) => { if (y < bot - 12 || y > top + 12) return; const nm = TEAMS[tm][0].toUpperCase(); ctx.save(); const w0 = ctx.measureText(nm).width, mx = Math.min(FW * view.s * 0.82, view.w * view.s * 0.94); if (w0 > mx) { ctx.font = `700 ${view.s * 4 * mx / w0}px Oswald, sans-serif`; } ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fillText(nm, sx(FW / 2), sy(y)); ctx.restore(); });
   drawBoard(top, bot);
   ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(1, view.s * 0.15);
   for (let y = 0; y <= 100; y += 5) { if (y < bot - 1 || y > top + 1) continue; ctx.beginPath(); ctx.moveTo(fx0, sy(y)); ctx.lineTo(fx0 + fw, sy(y)); ctx.stroke(); }
@@ -5343,7 +5349,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='5.15.1',N=['Laufmenü frei: Erklärung jetzt im Menü unter Laufspiel', '4th Down: Assistent gibt Chancen und Rat', 'Gegner verliert auch mal den Ball'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='5.15.2',N=['🏃 Kickoff und Punt: Deine Coverage läuft nicht mehr zurück', '🔢 Anzeigetafel: zweistellige Punkte gut lesbar', '🦓 Schiedsrichter verdeckt die Tafel nicht mehr'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
