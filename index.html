@@ -328,6 +328,9 @@ h1,.sub,.help,.appver{display:none!important}
 @keyframes tdin{from{transform:translateY(-110%)}}@keyframes tdsh{to{transform:translateX(100%)}}
 @media(max-height:560px) and (orientation:landscape){.toast.td{top:0;transform:none;max-width:none;border-radius:0;padding:2px 14px;border-width:3px 0;background:var(--t1)}.toast.td>div{display:flex;align-items:baseline;gap:12px}.toast.td b{font-size:26px}.toast.td span{font-size:13px;margin:0}.tdl{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.toast.td,.toast.td::after{animation:none}}
+.toast.td.sm{padding:4px 14px;border-width:3px 0}.toast.td.sm b{font-size:clamp(20px,6vw,28px)}.toast.td.sm span{font-size:12.5px;margin-top:1px}.toast.td.sm .tdl{width:34px;height:34px}
+@media(max-height:560px) and (orientation:landscape){.toast.td.sm{padding:1px 14px;border-width:2px 0}.toast.td.sm b{font-size:20px}.toast.td.sm .tdl{width:24px;height:24px}}
+.hs small{display:block;font:500 14px/1.35 Inter,sans-serif;opacity:.95}.hsm{font-weight:800}.qt td:first-child{text-align:left;line-height:1.25}.qt tr.mq td{font-weight:800}
 </style>
 </head>
 <body>
@@ -955,7 +958,7 @@ function simOwn(spot, pre) {
   S.score += pts; S.qp[S.q - 1] += pts; if (res === 'safety') { S.opp += 2; S.oqp[S.q - 1] += 2; }
   (S.dl = S.dl || []).push({ t: 'me', res, q: S.q, sim: true, time });
   const ev = runClock(time);
-  const note = pre + `Deine Offense: ${OWN_TXT[res]} (${mmss(time)} Min.)` + (pts ? ` – ${S.score} : ${S.opp}` : '') + ' · ';
+  const note = pre + `Deine Offense: ${OWN_TXT[res]} (${mmss(time)} Min.)` + (pts ? ` – ${stTx()}` : '') + ' · ';
   if (S.ot && otEnd('me', res === 'safety')) return;
   if (ev === 'end') return endOfReg(note);
   const fwd = ri(5, 35);
@@ -983,7 +986,7 @@ function halfStart(note) { if (S.scen || S.practice || S.autoSim) return halfGo0
   const adjT = halfAdjust();
   let others = '';
   if (S.car && CAR && CAR.weeks && CAR.phase === 'reg' && CAR.weeks[CAR.week]) others = CAR.weeks[CAR.week].filter(([a, b]) => a !== CAR.team && b !== CAR.team).slice(0, 6).map(([a, b]) => { const pa = 1 / (1 + Math.exp(-(CAR.R[a] - CAR.R[b]) / 7)), x = ri(0, 4) * 7 - (Math.random() < 0.3 ? 4 : 0), y = ri(0, 4) * 7 - (Math.random() < 0.3 ? 4 : 0), [h1, h2] = Math.random() < pa ? [Math.max(x, y), Math.min(x, y)] : [Math.min(x, y), Math.max(x, y)]; return row(`${TEAMS[a][0]} – ${TEAMS[b][0]}`, `${Math.max(0, h1)} : ${Math.max(0, h2)}`); }).join('');
-  $('halfCard').innerHTML = `<h2>HALBZEIT</h2><div class="hs">${S.score} : ${S.opp}</div><button type="button" class="btn kick" id="halfGo" style="margin:4px 0 10px;width:100%">Weiter zur 2. Halbzeit ▶</button><div class="show">🎆 Halbzeitshow: ${pick(SHOWS)}</div>
+  $('halfCard').innerHTML = `<h2>HALBZEIT</h2><div class="hs">${stHtml()}</div><button type="button" class="btn kick" id="halfGo" style="margin:4px 0 10px;width:100%">Weiter zur 2. Halbzeit ▶</button><div class="show">🎆 Halbzeitshow: ${pick(SHOWS)}</div>
     <h3>Deine erste Hälfte</h3><table>${row('Raumgewinn', `${ry + py} Yards`)}${row('Passspiel', `${py} Yards (${S.comp || 0}/${S.att || 0})`)}${row('Laufspiel', `${ry} Yards (${S.ra || 0} Läufe)`)}${row('First Downs', S.fd || 0)}${row('3rd Downs', `${S.d3m || 0}/${S.d3a || 0}`)}${row('Ballverluste', (S.int || 0) + (S.fum || 0))}${row('Sacks kassiert', S.sacks || 0)}${row('Strafen gegen dich', myFl())}${top && top[1] > 0 ? row('Bester Spieler', `${ROLEN[top[0]] || top[0]} · ${top[1]} Yards`) : ''}</table>
     <h3>🎙 Deine Halbzeitansprache</h3><div id="pepBox">${Object.entries(PEP).map(([k, [n]]) => `<button type="button" class="btn2" data-pep="${k}" style="width:100%;margin:3px 0">${n}</button>`).join('')}</div>
     ${adjT.length ? `<h3>🔁 ${S.hc.n} stellt um</h3><ul class="adjl">${adjT.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
@@ -1362,7 +1365,7 @@ const ddHtml = () => { const D = S.dd || {}, K = Object.keys(D).sort((a, b) => a
 // 39 Drive-Chart
 function dcHtml() { const L = (S.dl || []).filter(d => d.start != null || d.t === 'opp'); if (L.length < 2) return ''; const h = 13, H = L.length * h + 14, C = { td: '#a6f07a', fg: '#4da3ff', punt: '#8a8f98', int: '#d6452f', fumble: '#d6452f', downs: '#c77d1a', drive: '#d6452f', safety: '#d6452f', fgmiss: '#c77d1a' };
   return `<h3>Drive-Chart</h3><svg viewBox="0 0 300 ${H}" style="width:100%;height:auto;background:#2e7d3a;border-radius:10px;display:block" role="img" aria-label="Alle Drives über das Feld"><rect x="0" width="25" height="${H}" fill="rgba(255,255,255,.16)"/><rect x="275" width="25" height="${H}" fill="rgba(255,255,255,.16)"/>${[10, 20, 30, 40, 50, 60, 70, 80, 90].map(y => `<line x1="${25 + y * 2.5}" x2="${25 + y * 2.5}" y1="0" y2="${H}" stroke="rgba(255,255,255,${y === 50 ? 0.6 : 0.2})"/>`).join('')}${L.map((d, i) => { const me = d.t === 'me', st = d.start == null ? null : me ? d.start : 100 - d.start, en = d.res === 'td' ? (me ? 104 : -4) : d.end != null ? (me ? d.end : 100 - d.end) : me && d.plays ? clamp(d.start + (d.yds | 0), 0, 100) : null, y = 6 + i * h, x = v => 25 + v * 2.5; if (st == null) return ''; const c = C[d.res] || '#fff';
-    return `${en != null && Math.abs(en - st) >= 1 ? `<rect x="${Math.min(x(st), x(en)).toFixed(1)}" y="${y + 2}" width="${Math.abs(x(en) - x(st)).toFixed(1)}" height="7" rx="3" fill="${c}" stroke="${me ? '#ffd23f' : '#fff'}" stroke-width="1.2"/>` : ''}<circle cx="${x(st)}" cy="${y + 5.5}" r="3" fill="${me ? '#ffd23f' : '#fff'}"/>${en == null ? `<text x="${x(st) - 5}" y="${y + 8.5}" text-anchor="end" font-size="7.5" fill="#fff">${{ punt: 'Punt', fg: 'FG', int: 'INT', fumble: 'Fum', downs: '4th', safety: 'Saf' }[d.res] || ''}</text>` : ''}`; }).join('')}</svg><p class="pbhow" style="margin:2px 0 6px">Gelb = deine Drives (nach rechts), Weiß = Gegner (nach links). Punkt = Start. Hellgrün Touchdown, Blau Field Goal, Grau Punt, Rot Ballverlust. Bei simulierten Drives siehst du nur Start und Ausgang.</p>`; }
+    return `${en != null && Math.abs(en - st) >= 1 ? `<rect x="${Math.min(x(st), x(en)).toFixed(1)}" y="${y + 2}" width="${Math.abs(x(en) - x(st)).toFixed(1)}" height="7" rx="3" fill="${c}" stroke="${me ? '#ffd23f' : '#fff'}" stroke-width="1.2"/>` : ''}<circle cx="${x(st)}" cy="${y + 5.5}" r="3" fill="${me ? '#ffd23f' : '#fff'}"/>${en == null ? `<text x="${x(st) - 5}" y="${y + 8.5}" text-anchor="end" font-size="7.5" fill="#fff">${{ punt: 'Punt', fg: 'FG', int: 'INT', fumble: 'Fum', downs: '4th', safety: 'Saf' }[d.res] || ''}</text>` : ''}`; }).join('')}</svg><p class="pbhow" style="margin:2px 0 6px">Gelb = ${tEsc(teamMe)} (nach rechts), Weiß = ${tEsc(teamOpp)} (nach links). Punkt = Start. Hellgrün Touchdown, Blau Field Goal, Grau Punt, Rot Ballverlust. Bei simulierten Drives siehst du nur Start und Ausgang.</p>`; }
 // 41 Highlights
 function hlAdd(tx, pr, rep) { if (!S || S.practice || S.scen || S.autoSim || !rep || rep.length < 30) return; const L = S.hl = S.hl || []; if (L.some(h => h.rep === rep)) return; L.push({ q: S.q > 4 ? 'OT' : 'Q' + S.q, c: mmss(S.clock), tx: String(tx).replace(/[<>&]/g, ''), pr, rep }); if (L.length > 7) L.splice(L.reduce((m, h, i) => h.pr < L[m].pr ? i : m, 0), 1); }
 const hlHtml = () => (S.hl || []).length ? `<h3>Highlights</h3><div class="dfil" style="flex-direction:column;align-items:stretch">${S.hl.map((h, i) => `<button type="button" class="tbtn" data-hl="${i}" style="text-align:left;border-radius:12px">▶ ${h.q} ${h.c} · ${h.tx}</button>`).join('')}</div>` : '';
@@ -1916,6 +1919,7 @@ function defFourth(start, ser, note) {
       if (bl < (all ? 0.035 + 0.09 : 0.02)) { S.fgBlk = (S.fgBlk || 0) + 1; if (Math.random() < 0.18) { if (S.ot) S.otDef = 1; S.score += 6; S.qp[S.q - 1] += 6; S.defTd = (S.defTd || 0) + 1; S.cheer = t; jubel(); state = 'dead'; pending = 'pat'; S.pt = rnd(6, 10); S.ptLive = true; msgTime = 2.4; flash('BLOCKED – UND TOUCHDOWN!', 'Field Goal geblockt und bis in die Endzone zurückgetragen – +6!', 2.4); return hud(); }
         return oppDrive({ res: 'downs', time: rnd(4, 8), spot: Math.max(1, Math.min(99, 100 - (start - 7) + ri(-3, 12))), ftitle: 'FIELD GOAL GEBLOCKT!', mine: `Field Goal aus ${fgD} Yards GEBLOCKT` }, '', note); }
       const good = Math.random() < oppFgP(fgD) * (iced ? 0.94 : 1);
+      if (good && !S.autoSim) { S.oFg = { o: { res: 'fg', time: rnd(4, 8), mine: `Field Goal Gegner aus ${fgD} Yards${iced ? ' – trotz Icing' : ''}` }, note }; state = 'dead'; pending = 'oppfg'; msgTime = 1.6; ['dcall', 'comm'].forEach(id => { if ($(id)) $(id).hidden = true; }); flash('FIELD GOAL Gegner', `${fgD} Yards · +3 Punkte`, 1.6); return hud(); }
       if (good) return oppDrive({ res: 'fg', time: rnd(4, 8), mine: `Field Goal Gegner aus ${fgD} Yards${iced ? ' – trotz Icing' : ''}` }, '', note);
       return oppDrive({ res: 'downs', time: rnd(4, 8), spot: Math.max(20, 100 - (start - 7)), ftitle: iced ? 'ICING WIRKT!' : 'Field Goal verschossen!', mine: `Gegner verschießt aus ${fgD} Yards${iced ? ' – das Icing hat gewirkt' : ''}` }, '', note); };
     // Icing: kurz vor dem Kick ein Timeout nehmen, damit der Kicker nachdenkt
@@ -2894,7 +2898,7 @@ function endPlay(kind, note) {
   else if ((kind === 'tackle' && ball.holder.y < 0) || (kind === 'sack' && Q().y < 0)) {
     // SAFETY: in der eigenen Endzone gestoppt – 2 Punkte für den Gegner, danach Free Kick, der Gegner bekommt den Ball
     S.opp += 2; S.oqp[S.q - 1] += 2; S.safAg = (S.safAg || 0) + 1; S.safety = true;
-    title = 'SAFETY!'; sub = `In der eigenen Endzone gestoppt – 2 Punkte für den Gegner (${S.score} : ${S.opp}), Free Kick`;
+    title = 'SAFETY!'; sub = `In der eigenen Endzone gestoppt – 2 Punkte für den Gegner (${stTx()}), Free Kick`;
     pending = 'drive'; S.oppStart = ri(30, 45);
   }
   else if (kind === 'int') { S.lastTO = 'int'; title = 'INTERCEPTION!'; S.int++; S.to++; const tb = ball.y >= 100; sub = tb ? 'QB-Turnover · in der Endzone gefangen: Touchback an der 20' : 'QB-Turnover'; pending = 'drive'; S.oppStart = tb ? 20 : 100 - Math.round(ball.y); const IR = S.irDone; if (IR) { S.irDone = null; S.oppStart = 100 - IR.y; sub = 'QB-Turnover · ' + irTxt(IR); if (IR.td) { title = 'PICK SIX GEGEN DICH'; S.pickTD = 1; } } }
@@ -2982,6 +2986,7 @@ function afterPlay() {
   const pl0 = S.playT || 0, live0 = S.ptLive;
   S.ptLive = false; S.defHold = false; S.playT = 0; S.chal = null; $('chalBtn').hidden = true;
   if (S.practice) return nextRep(false);
+  if (pending === 'oppfg') { const c = S.oFg; pending = null; S.oFg = null; return oppDrive(c.o, '', c.note); }
   curEnd(); if (planClock(pl0, live0)) return;
   // 5× Pass Interference: der Coach nimmt dich raus – wie bei 5 QB-Turnovern
   if (pending === 'defnext') {
@@ -3065,10 +3070,10 @@ function newSit(i) { const c = SITS[i]; lastSit = i; newGame(); const q = c.q ||
 function sitOver(benched) { state = 'over'; const c = SITS[S.sit.i], win = !benched && S.score > S.opp; let stars = 0; if (win) { stars = 1; if (!S.int && !S.fum) stars++; if (!S.ot) stars++; }
   const st = loadStars(); if (stars > (st[c.id] || 0)) { st[c.id] = stars; try { localStorage.setItem('pp-scen', JSON.stringify(st)); } catch (_) {} }
   const tt = $('overTitle'); tt.classList.remove('benched', 'champ'); tt.innerHTML = win ? `Gewonnen! ${starHtml(stars)}` : S.score === S.opp ? 'Unentschieden' : 'Verloren'; document.querySelectorAll('#over .champbox, #over .confetti').forEach(x => x.remove());
-  $('overText').textContent = `${c.name}: Endstand ${S.score} : ${S.opp}${S.ot ? ' nach Overtime' : ''}. Sterne: gewonnen · ohne Ballverlust · ohne Overtime.`;
+  $('overText').textContent = `${c.name}: Endstand ${stTx()}${S.ot ? ' nach Overtime' : ''}. Sterne: gewonnen · ohne Ballverlust · ohne Overtime.`;
   $('overQ').innerHTML = ''; $('hofOver').innerHTML = ''; $('overPS').innerHTML = ''; { const ob = $('gbox'); if (ob) ob.remove(); } $('hofOverH').hidden = true;
   $('again').textContent = 'Nochmal'; $('scenPick').hidden = false;
-  $('overStats').innerHTML = [['Ergebnis', `${S.score} : ${S.opp}`], ['Pässe', `${S.comp}/${S.att}`], ['Yards', S.yds], ['Ballverluste', S.int + S.fum], ['Bestwertung', starHtml(Math.max(stars, st[c.id] || 0))]].map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
+  $('overStats').innerHTML = [['Ergebnis', `${stTx()}`], ['Pässe', `${S.comp}/${S.att}`], ['Yards', S.yds], ['Ballverluste', S.int + S.fum], ['Bestwertung', starHtml(Math.max(stars, st[c.id] || 0))]].map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
   $('replayBtn').hidden = true; $('over').hidden = false; ['snap', 'audible', 'timeout', 'spike', 'slide', 'fourth', 'pat', 'quitTrain'].forEach(id => $(id).hidden = true); renderScens(); hud(); }
 // 2. Stern: normal „mind. ein Viertel der Zeit übrig“. Bei der Hail Mary (6 Sek.) ist das unmöglich – dort zählt die 2-Point-Conversion.
 function scenBonus() {
@@ -3111,11 +3116,11 @@ function scenEnd(win, why) {
   const st = loadStars(); if (stars > (st[S.scen.i] || 0)) { st[S.scen.i] = stars; try { localStorage.setItem('pp-scen', JSON.stringify(st)); } catch (_) {} }
   if (SCENS.every((_, i) => (st[i] || 0) >= 3)) unlockAch('stars15');
   const tt = $('overTitle'); tt.classList.remove('benched'); tt.innerHTML = win ? `Geschafft! ${starHtml(stars)}` : 'Verloren';
-  $('overText').textContent = `${c.name}: ` + (win ? S.ot ? `Endstand ${S.score} : ${S.opp} nach Overtime.` : `Endstand ${S.score} : ${S.opp}, ${mmss(S.clock)} übrig.` : why) +
+  $('overText').textContent = `${c.name}: ` + (win ? S.ot ? `Endstand ${stTx()} nach Overtime.` : `Endstand ${stTx()}, ${mmss(S.clock)} übrig.` : why) +
     (win ? (c.bonus === '2pt' ? ' Sterne: gewonnen · mit 2-Point-Conversion · ohne Sack und Interception.' : ' Sterne: gewonnen · noch mindestens ein Viertel der Zeit übrig · ohne Sack und Interception.') : '');
   $('overQ').innerHTML = ''; $('hofOver').innerHTML = '';
   $('again').textContent = 'Nochmal'; $('scenPick').hidden = false; $('hofOverH').hidden = true;
-  $('overStats').innerHTML = [['Ergebnis', `${S.score} : ${S.opp}`], ['Pässe', `${S.comp}/${S.att}`], ['Yards', S.yds], ['Sacks', S.sacks], ['INT', S.int], ['Bestwertung', starHtml(Math.max(stars, st[S.scen.i] || 0))]]
+  $('overStats').innerHTML = [['Ergebnis', `${stTx()}`], ['Pässe', `${S.comp}/${S.att}`], ['Yards', S.yds], ['Sacks', S.sacks], ['INT', S.int], ['Bestwertung', starHtml(Math.max(stars, st[S.scen.i] || 0))]]
     .map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
   $('over').hidden = false; ['snap', 'audible', 'timeout', 'spike', 'slide', 'fourth', 'pat', 'quitTrain'].forEach(id => $(id).hidden = true); renderScens(); hud();
 }
@@ -3141,7 +3146,7 @@ function oppDrive(o, ev, note) {
     if (!no) { if (two) { const ok = Math.random() < 0.48; pts += ok ? 2 : 0; patTx = ok ? ' + 2-Point-Conversion' : ', 2-Point-Conversion gestoppt'; } else if (Math.random() < 0.95) pts++; else patTx = ', Extra Point verschossen'; } }
   S.opp += pts; S.oqp[S.q - 1] += pts; if (pts) S.cheerOpp = t;
   if (o.res === 'safety') { S.score += 2; S.qp[S.q - 1] += 2; }
-  note = (note || '') + (o.mine || OPP_TXT[o.res]) + patTx + ` (${mmss(o.time)} Min.)` + (pts || o.res === 'safety' ? ` – ${S.score} : ${S.opp}` : '') + ' · ';
+  note = (note || '') + (o.mine || OPP_TXT[o.res]) + patTx + ` (${mmss(o.time)} Min.)` + (pts || o.res === 'safety' ? ` – ${stTx()}` : '') + ' · ';
   if (S.ot && otEnd('opp', o.res === 'safety')) return;
   if (ev2 === 'end') return endOfReg(note);
   ev = ev2 || ev; S.lastRun = 0;
@@ -3166,7 +3171,7 @@ function benchFinish(why) {
   gameOver(false);
 }
 function gameOver(benched) {
-  if (S && S.sit && S.sit.hm) { pfiff(3, 0.42); S.scen = S.sit.hm; S.sit = null; const w = !benched && S.score > S.opp; return scenEnd(w, benched ? 'Zu viele Ballverluste in der Overtime.' : S.score === S.opp ? 'Unentschieden nach der Overtime.' : `In der Overtime verloren, ${S.score} : ${S.opp}.`); }
+  if (S && S.sit && S.sit.hm) { pfiff(3, 0.42); S.scen = S.sit.hm; S.sit = null; const w = !benched && S.score > S.opp; return scenEnd(w, benched ? 'Zu viele Ballverluste in der Overtime.' : S.score === S.opp ? 'Unentschieden nach der Overtime.' : `In der Overtime verloren, ${stTx()}.`); }
   if (S && S.sit) { pfiff(3, 0.42); return sitOver(benched); }
   if (S && S.duel && S.turn === 2) { [S.score, S.opp] = [S.opp, S.score]; [S.qp, S.oqp] = [S.oqp, S.qp]; [teamMe, teamOpp] = [teamOpp, teamMe]; S.turn = 1; }
   if (S && S.duel) setTimeout(() => { const h = $('overTitle'); if (h) h.textContent = S.score > S.opp ? 'Spieler 1 gewinnt!' : S.score < S.opp ? 'Spieler 2 gewinnt!' : 'Unentschieden!'; });
@@ -3189,18 +3194,18 @@ function gameOver(benched) {
   $('overText').textContent = (benched
     ? (why === 'dpi' ? `5× Pass Interference – zu viel geschoben! Der Coach setzt dich im ${S.q}. Viertel (${mmss(S.clock)} übrig) auf die Bank.` : `5 QB-Turnover (Interceptions / QB-Fumbles) – der Coach setzt dich im ${S.q}. Viertel (${mmss(S.clock)} übrig) auf die Bank.`)
     : S.ot ? (S.score > S.opp ? 'Sieg in der Overtime! ' : S.score < S.opp ? 'Niederlage in der Overtime. ' : 'Unentschieden – auch die Overtime brachte keine Entscheidung. ')
-    : (S.score > S.opp ? 'Sieg! ' : S.score < S.opp ? 'Niederlage. ' : 'Unentschieden. ') + `Die ${Math.round((S.qlen || 900) / 15)} Minuten sind um.`) + ` Endstand:\u00a0${S.score}\u00a0:\u00a0${S.opp}.` + (rec ? ' Neuer Rekord!' : '')
+    : (S.score > S.opp ? 'Sieg! ' : S.score < S.opp ? 'Niederlage. ' : 'Unentschieden. ') + `Die ${Math.round((S.qlen || 900) / 15)} Minuten sind um.`) + ` Endstand: ${stTx().replace(/ /g, '\u00a0')}.` + (rec ? ' Neuer Rekord!' : '')
     + (S.benchWhy ? ` Du wurdest im ${S.benchQ}. Viertel (${mmss(S.benchClock)} übrig) wegen ${S.benchWhy === 'dpi' ? '5× Pass Interference' : '5 QB-Turnovern'} auf die Bank gesetzt – dein Backup hat das Spiel zu Ende gespielt.` : '');
-  $('overQ').innerHTML = `<tr><th></th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th>${S.qp.slice(4).map((_, i) => `<th>OT${i ? i + 1 : ''}</th>`).join('')}<th>Gesamt</th></tr><tr><td>Du</td>${S.qp.map((v, i) => `<td>${i < S.q || !benched ? v : '–'}</td>`).join('')}<td>${S.score}</td></tr><tr><td>Gegner</td>${S.oqp.map((v, i) => `<td>${i < S.q || !benched ? v : '–'}</td>`).join('')}<td>${S.opp}</td></tr>`;
+  $('overQ').innerHTML = `<tr><th></th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th>${S.qp.slice(4).map((_, i) => `<th>OT${i ? i + 1 : ''}</th>`).join('')}<th>Gesamt</th></tr>${qRows((v, i) => i < S.q || !benched ? v : '–')}`;
   const pct = S.att ? Math.round(S.comp / S.att * 100) : 0;
   $('overStats').innerHTML = [['Extra Points', `${S.xpm}/${S.xpa}`], ['2-Point', `${S.tpm}/${S.tpa}`], ['QB-Rating', rating(S.comp, S.att, S.pyd, S.ptd, S.int).toFixed(1)], ['Field Goals', `${S.fgm}/${S.fga}`], ['Punts', S.punts], ['PI-Flaggen', S.dpi || 0], ['Punkte', S.score], ['Touchdowns', S.td], ['Pässe', `${S.comp}/${S.att}`], ['Quote', pct + ' %'], ['Yards gesamt', S.yds], ['Läufe / Yards', `${S.ra} / ${S.ry}`], ['INT / Fumbles', `${S.int} / ${S.fum}`], ['Sacks', S.sacks], ['First Downs', S.fd || 0]]
     .map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
-  if (S.defOnly) $('overStats').innerHTML = [['Deine Tackles', S.myTk || 0], ['D-Line-Sacks', S.defSk || 0], ['Deine INTs', S.myInt || 0], ['Abgewehrt', S.myPd || 0], ['Endstand', `${S.score}:${S.opp}`], ['Punkte Gegner', S.opp]].map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
+  if (S.defOnly) $('overStats').innerHTML = [['Deine Tackles', S.myTk || 0], ['D-Line-Sacks', S.defSk || 0], ['Deine INTs', S.myInt || 0], ['Abgewehrt', S.myPd || 0], ['Endstand', stTx()], ['Punkte Gegner', S.opp]].map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
   wpAdd(); const cg = S.scen || S.sit ? null : coachGrade(); if (cg && S.car && CAR && !S.car.pre) { const T = CAR.cgr = CAR.cgr && CAR.cgr.s === CAR.season ? CAR.cgr : { s: CAR.season, L: [] }; T.L.push(cg.v); }
   if (!S.defOnly) { const ry = S.ry || 0, py = S.pyd || 0, row = (l, v) => `<tr><td>${l}</td><td><b>${v}</b></td></tr>`;
     const DRN = { td: 'Touchdown', fg: 'Field Goal', punt: 'Punt', drive: 'Ballverlust', int: 'Interception', fumble: 'Fumble', downs: '4th Down', safety: 'Safety', fgmiss: 'FG verschossen' }, dl = S.dl || [], oc = k => dl.filter(d => d.t === 'opp' && d.res === k).length;
-    const drv = dl.length ? `<h3>Drives</h3><table class="gtab">${dl.map(d => `<tr><td>${d.t === 'me' ? '🟡 Du' : '⚪ Gegner'} · ${d.q >= 5 ? 'OT' : 'Q' + d.q}</td><td>${d.plays ? d.plays + ' Spielzüge, ' + Math.max(0, d.yds | 0) + ' Yds · ' : d.sim ? 'simuliert · ' : ''}<b>${DRN[d.res] || d.res}</b></td></tr>`).join('')}</table>` : '';
-    const opr = `<h3>Gegner</h3><table class="gtab"><tr><td>Punkte</td><td><b>${S.opp}</b></td></tr><tr><td>Drives</td><td><b>${dl.filter(d => d.t === 'opp').length}</b></td></tr><tr><td>Touchdowns / Field Goals</td><td><b>${oc('td')} / ${oc('fg')}</b></td></tr><tr><td>Punts</td><td><b>${oc('punt')}</b></td></tr><tr><td>Ballverluste (INT / Fumble / 4th Down)</td><td><b>${oc('int')} / ${oc('fumble')} / ${oc('downs')}</b></td></tr><tr><td>Sacks deiner D-Line</td><td><b>${S.defSk || 0}</b></td></tr><tr><td>Strafen gegen den Gegner</td><td><b>${(S.oppPen || 0) + (S.fO || 0)}</b></td></tr></table>`;
+    const drv = dl.length ? `<h3>Drives</h3><table class="gtab">${dl.map(d => `<tr><td>${d.t === 'me' ? `🟡 <b>${teamAb(teamMe).replace(/[<>&]/g, '')}</b>` : `⚪ ${teamAb(teamOpp).replace(/[<>&]/g, '')}`} · ${d.q >= 5 ? 'OT' : 'Q' + d.q}</td><td>${d.plays ? d.plays + ' Spielzüge, ' + Math.max(0, d.yds | 0) + ' Yds · ' : d.sim ? 'simuliert · ' : ''}<b>${DRN[d.res] || d.res}</b></td></tr>`).join('')}</table>` : '';
+    const opr = `<h3>${tEsc(teamOpp)}</h3><table class="gtab"><tr><td>Punkte</td><td><b>${S.opp}</b></td></tr><tr><td>Drives</td><td><b>${dl.filter(d => d.t === 'opp').length}</b></td></tr><tr><td>Touchdowns / Field Goals</td><td><b>${oc('td')} / ${oc('fg')}</b></td></tr><tr><td>Punts</td><td><b>${oc('punt')}</b></td></tr><tr><td>Ballverluste (INT / Fumble / 4th Down)</td><td><b>${oc('int')} / ${oc('fumble')} / ${oc('downs')}</b></td></tr><tr><td>Sacks deiner D-Line</td><td><b>${S.defSk || 0}</b></td></tr><tr><td>Strafen</td><td><b>${(S.oppPen || 0) + (S.fO || 0)}</b></td></tr></table>`;
     $('overStats').insertAdjacentHTML('afterend', `<div class="gbox" id="gbox">${cg ? `<h3>🧢 Deine Coach-Note: ${cg.l}</h3><p class="pbhow" style="margin:0 0 6px">${cg.tx}</p>` : ''}${hlHtml()}${wpHtml()}${dcHtml()}${opr}${heatHtml()}${drv}${S.pv ? `<h3>Deine Spielzüge</h3>${pvHtml(S.pv)}` : ''}${ddHtml()}<h3>Spielbericht</h3><table class="gtab">${row('Raumgewinn gesamt', `${ry + py} Yards`)}${row('davon Passspiel', `${py} Yards (${S.comp}/${S.att})`)}${row('davon Laufspiel', `${ry} Yards (${S.ra || 0} Läufe, ${S.ra ? (ry / S.ra).toFixed(1) : '0.0'} pro Lauf)`)}${row('First Downs', S.fd || 0)}${row('3rd Downs geschafft', `${S.d3m || 0}/${S.d3a || 0}${S.d3a ? ` (${Math.round((S.d3m || 0) / S.d3a * 100)} %)` : ''}`)}${row('4th Downs ausgespielt', `${S.d4m || 0}/${S.d4a || 0}`)}${S.irN ? row('Returns des Gegners nach Ballverlust', `${S.irN} · ${S.irY || 0} Yards${S.irT ? ` · ${S.irT} TD` : ''}`) : ''}${row('O-Line: Sacks zugelassen', Object.values(S.olS || {}).map(o => `${String(o.n).replace(/[<>&]/g, '')} ${o.c}`).join(', ') || 'keine')}${row('Red Zone (Touchdowns / Besuche)', `${S.rzT || 0}/${S.rzA || 0}`)}${row('Yards pro Pass / pro Spielzug', `${S.att ? (py / S.att).toFixed(1) : '0.0'} / ${(S.att + (S.ra || 0)) ? ((py + ry) / (S.att + (S.ra || 0))).toFixed(1) : '0.0'}`)}${row('Passquote', `${S.att ? Math.round(S.comp / S.att * 100) : 0} %`)}${row('Ballverluste', (S.int || 0) + (S.fum || 0))}${row('Sacks kassiert', S.sacks || 0)}${row('Strafen gegen dich', `${myFl()} (${S.penY || 0} Yards)`)}${row('Strafen gegen den Gegner', (S.oppPen || 0) + (S.fO || 0))}${row('Deine Tackles (Defense)', S.myTk || 0)}</table></div>`); }
   $('overPS').innerHTML = psTable(S.ps); S.press = !!(S.car && !S.car.pre && !benched && !S.scen);
   $('again').textContent = S.car ? 'Weiter zur Karriere' : 'Neues Spiel';
@@ -3230,13 +3235,21 @@ function celebrate(poSt) {
 
 let toastT = 0;
 // Touchdown wie im Fernsehen: breites Band ganz oben in den Farben des Teams, das gepunktet hat
-function tdBanner(el, title, sub) { const op = /Gegner/.test(title), i = op ? teamOpp : teamMe, T = TEAMS[i], esc = x => String(x).replace(/[<>&"]/g, ''), L = h => { const m = /^#(..)(..)(..)$/.exec(h) || [0, '22', '22', '22']; return (parseInt(m[1], 16) * 0.3 + parseInt(m[2], 16) * 0.59 + parseInt(m[3], 16) * 0.11) / 255; };
-  const again = el.classList.contains('td') && !el.hidden && el.dataset.td === String(i); el.dataset.td = i; el.style.setProperty('--t1', T[1]); el.style.setProperty('--t2', T[2]); el.style.setProperty('--tx', L(T[1]) > 0.55 ? '#101820' : '#fff');
+function tdBanner(el, title, sub, sm, op = /Gegner/.test(title)) { const i = op ? teamOpp : teamMe, T = TEAMS[i], esc = x => String(x).replace(/[<>&"]/g, ''), L = h => { const m = /^#(..)(..)(..)$/.exec(h) || [0, '22', '22', '22']; return (parseInt(m[1], 16) * 0.3 + parseInt(m[2], 16) * 0.59 + parseInt(m[3], 16) * 0.11) / 255; };
+  const again = el.classList.contains('td') && !el.hidden && el.dataset.td === i + title.slice(0, 5); el.dataset.td = i + title.slice(0, 5); el.classList.toggle('sm', !!sm); el.style.setProperty('--t1', T[1]); el.style.setProperty('--t2', T[2]); el.style.setProperty('--tx', L(T[1]) > 0.55 ? '#101820' : '#fff');
   el.innerHTML = `<i class="tdl">${logoSVG(i)}</i><div><b>${esc(title.replace(/ ?Gegner/, '!'))}</b><span><strong>${esc(T[0])}</strong>${sub ? ' · ' + esc(sub) : ''}</span></div>`; if (!again) { el.classList.remove('td'); void el.offsetWidth; } el.classList.add('td'); }
-function flash(title, sub, sec) { const el = $('toast'); if (/TOUCHDOWN|PICK SIX|SCOOP AND SCORE/.test(title) && !/^FLAGGE/.test(title)) { el.classList.remove('bad', 'flag', 'ctop'); tdBanner(el, title, sub); el.hidden = false; toastT = sec; return; } el.classList.remove('td'); el.textContent = title; el.classList.remove('bad', 'flag', 'ctop'); if (/^(🚩 CHALLENGE|BOOTH REVIEW|ENTSCHEIDUNG )/.test(title)) el.classList.add('ctop'); const rtn = state === 'defret' || S && S.cov && state === 'covrun'; if (rtn) el.classList.add('ctop'); else if (title === 'INTERCEPTION!') { void el.offsetWidth; el.classList.add('bad'); } if (title === 'FLAGGE!') el.classList.add('flag'); if (sub) { const s = document.createElement('span'); s.textContent = sub; el.append(s); } el.hidden = false; toastT = sec; }
+// Schmales Band für Field Goal, Safety und Interception: gleiche Farben, aber kleiner. Rückgabe: 0 = kein Band, 1 = dein Team, 2 = Gegner
+const smBand = (title, sub) => /^(FIELD GOAL – GOOD|FG-REKORD)/.test(title) ? 1 : /^FIELD GOAL Gegner/.test(title) ? 2 : title === 'SAFETY!' ? (/für dich/.test(sub || '') ? 1 : 2) : title === 'FLAGGE! SAFETY' ? 2 : title === 'INTERCEPTION!' ? (state === 'defret' ? 1 : 2) : title === 'BALL VERLOREN!' ? 2 : 0;
+function flash(title, sub, sec) { const el = $('toast'); if (/TOUCHDOWN|PICK SIX|SCOOP AND SCORE/.test(title) && !/^FLAGGE/.test(title)) { el.classList.remove('bad', 'flag', 'ctop'); tdBanner(el, title, sub); el.hidden = false; toastT = sec; return; } { const b = S && !S.practice ? smBand(title, sub) : 0; if (b) { el.classList.remove('bad', 'flag', 'ctop'); tdBanner(el, title, sub, true, b === 2); el.hidden = false; toastT = sec; return; } } el.classList.remove('td', 'sm'); el.textContent = title; el.classList.remove('bad', 'flag', 'ctop'); if (/^(🚩 CHALLENGE|BOOTH REVIEW|ENTSCHEIDUNG )/.test(title)) el.classList.add('ctop'); const rtn = state === 'defret' || S && S.cov && state === 'covrun'; if (rtn) el.classList.add('ctop'); else if (title === 'INTERCEPTION!') { void el.offsetWidth; el.classList.add('bad'); } if (title === 'FLAGGE!') el.classList.add('flag'); if (sub) { const s = document.createElement('span'); s.textContent = sub; el.append(s); } el.hidden = false; toastT = sec; }
 
 const AB = { 'Dublin Drizzle': 'DBL', 'Hong Kong Mist': 'HKG', 'Cape Town Gale': 'CPT' };
 const teamAb = i => AB[TEAMS[i][0]] || TEAMS[i][0].replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase();
+const tEsc = i => TEAMS[i][0].replace(/[<>&]/g, '');
+// Spielstand wie oben in der Leiste: Auswärtsteam zuerst
+const stTx = () => S.home === false ? `${teamAb(teamMe)} ${S.score} : ${S.opp} ${teamAb(teamOpp)}` : `${teamAb(teamOpp)} ${S.opp} : ${S.score} ${teamAb(teamMe)}`;
+const stHtml = () => { const m = `<b class="hsm">${tEsc(teamMe)}</b>`, o = `<span>${tEsc(teamOpp)}</span>`; return S.home === false ? `<small>${m} @ ${o}</small>${S.score} : ${S.opp}` : `<small>${o} @ ${m}</small>${S.opp} : ${S.score}`; };
+// Punkte nach Vierteln: Auswärtsteam oben, dein Team fett
+const qRows = f => { const r = (i, A, sum, me) => `<tr${me ? ' class="mq"' : ''}><td>${tEsc(i)}</td>${A.map((v, k) => `<td>${f(v, k)}</td>`).join('')}<td>${sum}</td></tr>`, a = r(teamMe, S.qp, S.score, 1), b = r(teamOpp, S.oqp, S.opp, 0); return S.home === false ? a + b : b + a; };
 function hud() {
   if (!S) return;
   if (S.practice) {
@@ -5701,7 +5714,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.0.2',N=['Touchdown als breites Band ganz oben in Teamfarben', 'Spielstand wie NFL: Auswärts @ Heim, dein Team fett', 'Kickoff: Hinweis Dein Kickoff entfernt'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.0.3',N=['Band in Teamfarben auch bei Field Goal, Safety und Interception', 'Halbzeit, Abpfiff und Spielbericht mit Teamnamen', 'Auch der Gegner bekommt eine Field-Goal-Anzeige'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
