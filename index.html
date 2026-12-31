@@ -291,6 +291,7 @@ h1,.sub,.help,.appver{display:none!important}
 @media(max-height:560px) and (orientation:landscape){.halfcard .hbtn{position:sticky;bottom:-14px;background:inherit;padding:6px 0 8px;margin-top:4px}}
 @media(max-width:600px){.ctl tr{display:flex;border-bottom:1px solid rgba(127,127,127,.25)}.ctl td,.ctl th{border:0;flex:1 1 0}.ctl td:first-child,.ctl th:first-child{flex:0 0 38%;width:auto}}
 .hbtn>[data-pgc]{flex:1 1 0;width:auto;margin-top:0}
+@media(max-height:560px) and (orientation:landscape){#ko{top:auto;bottom:14px}}
 </style>
 </head>
 <body>
@@ -2596,8 +2597,8 @@ function endPlay(kind, note) {
   }
   if (S.newRec) { sub = (sub ? sub + ' · ' : '') + 'NEUER REKORD!'; S.newRec = false; }
   flash(title, sub, 1.8); msgTime = 1.8; S.oob = false; hud(); comm(kind, gain); LASTREP = RPB.length > 30 ? RPB : null; RPB = []; $('replayBtn').hidden = !LASTREP;
-  // Große Szenen laufen automatisch noch einmal – aus der Nahaufnahme
-  if (LASTREP && !S.practice && !S.scen && G.autoRep !== 'off' && kind === 'int') { REPLAY = { i: LASTREP.length * 0.3, P, ball, cam, camX, zoom: true, vw: view.w }; $('replayBtn').hidden = true; $('rplStop').hidden = false; }
+
+  if (kind === 'int' || kind === 'fumble') msgTime = 3; // Wiederholung nur auf Knopfdruck – der Button bleibt etwas länger stehen
   // Enge Entscheidungen, die du anfechten kannst
   const reSpot = ns => { S.spot = clamp(ns, 1, 99); S.down = SNAP.down; S.line = SNAP.line; S.to = SNAP.to; S.fum = SNAP.fum; S.int = SNAP.int;
     if (S.spot >= S.line) { S.down = 1; S.line = Math.min(100, S.spot + 10); S.fd = (S.fd || 0) + 1; pending = 'next'; } else if (S.down >= 4) { pending = 'drive'; S.oppStart = 100 - S.spot; } else { S.down++; pending = 'next'; } };
@@ -2971,7 +2972,7 @@ function updateView(dt, snapNow) {
   view.w = snapNow ? w : view.w + (w - view.w) * Math.min(1, dt * 3);
   view.s = canvas.width / view.w; view.h = canvas.height / view.s;
   if (cb) { // Kamera folgt dem Ball bzw. dem Ballträger, auch über die Seitenlinie hinaus (bis zu den Zuschauern)
-    const b = ball && (ball.holder || ball), du = defU && ['defplay', 'defair', 'defrun', 'covrun', 'defret'].includes(state) ? defU : null, fx = b ? (du ? (b.x + du.x) / 2 : b.x) : FW / 2, tx = clamp(fx - view.w / 2, -SIDE, FW + SIDE - view.w);
+    const b = ball && (ball.holder || ball), du = defU && ['defplay', 'defair', 'defrun', 'covrun', 'defret'].includes(state) ? defU : null, fx = b ? (du ? (b.x + du.x) / 2 : b.x) : FW / 2, tx = view.w >= FW + 2 * SIDE ? (FW - view.w) / 2 : clamp(fx - view.w / 2, -SIDE, FW + SIDE - view.w); // weit herausgezoomt: Feld in die Mitte
     camX = snapNow ? tx : camX + (tx - camX) * Math.min(1, dt * 4); return; }
   const fx = ['defplay', 'defair', 'defrun', 'defret'].includes(state) && (defU || ball.holder) ? (defU || ball.holder).x : state === 'air' || state === 'loose' ? ball.x : (state === 'run' && ball.holder) ? ball.holder.x : FW / 2;
   const tx = view.w >= FW ? (FW - view.w) / 2 : Math.max(0, Math.min(FW - view.w, fx - view.w / 2));
@@ -3004,7 +3005,8 @@ function drawSides(top, bot) { const s0 = view.s, x0 = camX, x1 = camX + view.w,
   const tmA = TEAMS[teamMe], tmB = TEAMS[teamOpp], crowd = st === 'desert' || st === 'snow' ? 0.45 : 0.85, cols = [tmA[1], tmA[2], tmB[1], tmB[2], st === 'snow' ? '#3a3f47' : '#d9d4c7'];
   const cheer = S.cheer && t - S.cheer < 3;
   // Tribünen links und rechts
-  [[-60, -STAND_X], [FW + STAND_X, FW + 60]].forEach(([a, b]) => { if (b < x0 || a > x1) return; ctx.fillStyle = bg; ctx.fillRect(sx(a), 0, sx(b) - sx(a), H);
+  [[-STAND_X - 34, -STAND_X], [FW + STAND_X, FW + STAND_X + 34]].forEach(([a, b]) => { if (b < x0 || a > x1) return; ctx.fillStyle = bg; ctx.fillRect(sx(a), 0, sx(b) - sx(a), H);
+    const oa = a < 0 ? x0 - 1 : b, ob = a < 0 ? a : x1 + 1; if (ob > oa) { ctx.fillStyle = '#10161f'; ctx.fillRect(sx(oa), 0, sx(ob) - sx(oa), H); } // hinter der Tribüne: Dunkel statt Rasen
     for (let x = (a < 0 ? -STAND_X - 0.9 : FW + STAND_X + 0.9); a < 0 ? x > Math.max(a, x0 - 1) : x < Math.min(b, x1 + 1); x += a < 0 ? -1.15 : 1.15) for (let y = Math.floor(bot / 1.15) * 1.15; y < top + 1; y += 1.15) {
       if (y < -STAND_Y - 40 || y > 110 + STAND_Y + 40) continue; const h = hsh(Math.round(y * 10), Math.round(x * 10) + 7); if (h > crowd * FANS().dens) continue;
       fanDraw(x, y, h, a < 0 ? -1 : 1); }
@@ -3621,9 +3623,9 @@ function comm(kind, g) {
 }
 // ---------- Wiederholung ----------
 let RPB = [], LASTREP = null, REPLAY = null;
-// Wiederholung nach Defense-Spielzügen: bei Interception, Fumble, Pick Six oder Touchdown automatisch, sonst per Knopf
+// Wiederholung nach Defense-Spielzügen: nur per Knopf
 function defRep(auto) { if (RPB.length <= 30 && LASTREP && state === 'dead' && defCtx && defCtx.ret) { /* schon aufgenommen */ } else LASTREP = RPB.length > 30 ? RPB : null; RPB = []; $('replayBtn').hidden = !LASTREP;
-  if (auto && LASTREP && !S.practice && !S.scen && !S.autoSim && G.autoRep !== 'off') { REPLAY = { i: LASTREP.length * 0.25, P, ball, cam, camX, zoom: true, vw: view.w }; $('replayBtn').hidden = true; $('rplStop').hidden = false; } }
+  if (auto && LASTREP && !S.autoSim) { const my = LASTREP; setTimeout(() => { if (LASTREP === my && state === 'dead' && !REPLAY && msgTime < 2.6) msgTime = 2.6; }); } }
 function recFrame() { if (RPB.length > 1200) return; const arr = P.map(p => ({ ...p, trail: null })), hi = P.indexOf(ball.holder);
   RPB.push({ P: arr, b: { ...ball, holder: hi >= 0 ? arr[hi] : null, air: ball.air ? { ...ball.air } : null }, cam }); }
 // Wiederholung beenden: Spielstand wiederherstellen (am Ende automatisch oder per Button / Esc)
@@ -5229,7 +5231,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='5.10.0',N=['Feinschliff: über 15 kleine Fehler behoben', 'Gegner versucht 2-Point-Conversions', 'Nachfolger für Coordinators selbst wählen'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='5.10.1',N=['Kickoff im Querformat: Feld mittig, Knöpfe unten', 'Wiederholung nur noch per Button', 'Dazu 15+ kleine Fehler behoben'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
