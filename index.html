@@ -423,7 +423,7 @@ h1,.sub,.help,.appver{display:none!important}
         <button class="btn kick" id="gameOpen" type="button">🏈 Spiel</button>
         <button class="btn" id="carOpen" type="button" style="margin-top:10px;width:100%">🏟️ Karriere</button>
         <div class="menu2">
-          <button type="button" class="btn2" id="scenOpen">🧢 Situationen</button>
+          <button type="button" class="btn2" id="scenOpen">🎯 Missionen</button>
           <button type="button" class="btn2" id="trOpen">🎯 Training</button>
           <button type="button" class="btn2" data-open="teamModal">👕 Teams</button>
           <button type="button" class="btn2" data-open="hofModal">🏆 Bestenliste</button>
@@ -520,7 +520,7 @@ h1,.sub,.help,.appver{display:none!important}
     <div class="overlay modal" id="scenModal" hidden role="dialog" aria-modal="true" aria-labelledby="scenTitle">
       <div class="card">
         <button type="button" class="xbtn" id="scenBack" aria-label="Schließen">✕</button>
-        <h2 id="scenTitle">Coach-Situationen</h2><h3 class="hofh" style="margin:6px 0 0">Ein Drive zum Sieg</h3>
+        <h2 id="scenTitle">Missionen</h2><h3 class="hofh" style="margin:6px 0 0">Ein Drive zum Sieg</h3>
         <p class="scenhow">Gewinnen = ★ · dabei mindestens ein Viertel der Zeit übrig = ★ (bei der Hail Mary stattdessen: mit 2-Point-Conversion gewinnen) · ohne Sack und Interception = ★</p>
         <div class="scens" id="scenList"></div>
       </div>
@@ -753,7 +753,7 @@ const ACH = [
   ['noInt', '✨', 'Fehlerfrei', 'Spiel ohne Interception mit mindestens 15 Pässen'],
   ['comeback', '📈', 'Comeback', 'Nach 14 oder mehr Punkten Rückstand gewonnen'],
   ['otWin', '⚡', 'Overtime-Held', 'Sieg in der Overtime'],
-  ['stars15', '⭐', 'Comeback-König', 'Alle Comeback-Szenarien mit 3 Sternen'],
+  ['stars15', '⭐', 'Comeback-König', 'Alle Comeback-Missionen mit 3 Sternen'],
 ];
 const loadAch = () => { try { return JSON.parse(localStorage.getItem('pp-ach') || '{}'); } catch (_) { return {}; } };
 let achTimer = 0;
@@ -3075,7 +3075,7 @@ const SITS = [
   { id: 's2', name: '4th & Goal', desc: '0:20 übrig, 3 Punkte hinten, 4th & 2 an der gegnerischen 2, kein Timeout. Field Goal für die Overtime – oder Touchdown?', clock: 20, me: 21, opp: 24, spot: 98, down: 4, togo: 2, tol: 0 },
   { id: 's3', name: 'Der letzte Stopp', desc: '1:50 übrig, 4 Punkte vorn. Der Gegner hat den Ball an seiner 30 – deine Defense muss halten.', clock: 110, me: 24, opp: 20, kind: 'def', start: 30, tol: 1 },
   { id: 's4', name: 'Vier-Minuten-Offense', desc: '4:00 übrig, 3 Punkte vorn, Ball auf der eigenen 25. Hol First Downs und lass die Uhr laufen.', clock: 240, me: 20, opp: 17, spot: 25, down: 1, togo: 10, tol: 2 },
-  { id: 's5', name: 'Das ganz große Comeback', desc: 'Mitte des 3. Viertels, 3 : 28. 25 Punkte Rückstand – langes Szenario.', q: 3, share: 0.57, me: 3, opp: 28, spot: 25, down: 1, togo: 10, tol: 3 },
+  { id: 's5', name: 'Das ganz große Comeback', desc: 'Mitte des 3. Viertels, 3 : 28. 25 Punkte Rückstand – lange Mission.', q: 3, share: 0.57, me: 3, opp: 28, spot: 25, down: 1, togo: 10, tol: 3 },
 ];
 let lastSit = null;
 function newSit(i) { const c = SITS[i]; lastSit = i; newGame(); const q = c.q || 4, clock = c.share ? Math.round((S.qlen || 900) * c.share) : c.clock;
@@ -3843,7 +3843,7 @@ $('pauseGo').addEventListener('click', () => setPause(false)); $('tutOpen').addE
 addEventListener('keydown', e => { if (!S || !$('quitModal').hidden) return; if (e.code === 'KeyP') { e.preventDefault(); setPause($('pauseOv').hidden); } else if (!$('pauseOv').hidden && e.code === 'Space') { e.preventDefault(); setPause(false); } });
 $('quitTrain').addEventListener('click', () => {
   paused = true; drag = null;
-  $('quitText').textContent = S && S.practice ? 'Das Training wird beendet.' : S && (S.scen || S.sit) ? 'Das Szenario wird abgebrochen und nicht gewertet.' : 'Das Spiel wird beendet und nicht in der Bestenliste gewertet.';
+  $('quitText').textContent = S && S.practice ? 'Das Training wird beendet.' : S && (S.scen || S.sit) ? 'Die Mission wird abgebrochen und nicht gewertet.' : 'Das Spiel wird beendet und nicht in der Bestenliste gewertet.';
   $('quitModal').hidden = false; $('quitNo').focus();
 });
 $('quitNo').addEventListener('click', () => { $('quitModal').hidden = true; paused = false; });
@@ -5827,7 +5827,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.1.4',N=['Texte wie in der NFL: BYE, Owner, Training Camp, 2nd & 7', 'Playoff-Rennen: Wild Card Spiele wieder sichtbar', 'Statistik Teams mit Dropdown, Auswahl bleibt gemerkt'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.1.5',N=['Hauptmenü: Missionen statt Situationen', 'Texte wie in der NFL, z. B. BYE, Owner, 2nd & 7', 'Playoff-Rennen und Statistik Teams verbessert'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
