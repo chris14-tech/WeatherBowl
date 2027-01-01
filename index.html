@@ -4427,7 +4427,7 @@ function campHtml(esc) { const L = CAR.camp || []; if (!L.length) return ''; ret
 const planOk = () => { const O = CAR.own; if (!O || O.plan || CAR.phase !== 'reg' || CAR.week > 1 || O.trust < 35) return false; return CAR.league.filter(t => t !== CAR.team && (CAR.R[t] || 81) > teamOvr()).length >= 10; };
 const planTxt = () => { const p = CAR.own && CAR.own.plan; return p ? `<small>🏗 Umbau, Jahr ${p.y} von 3: ${p.y < 3 ? 'ein verfehltes Ziel kostet nur wenig Vertrauen' : 'jetzt wird die Wende erwartet'}</small>` : planOk() ? '<button type="button" class="tbtn" data-hcx="plan:1">🏗 3-Jahres-Umbau vorschlagen</button>' : ''; };
 // 28 Trade-KI: Titelkandidat, Umbruch oder Mittelfeld
-const MODN = { titel: '🏆 will jetzt gewinnen', umbau: '🏗 im Umbruch', mitte: 'Mittelfeld' };
+const MODN = { titel: '🏆 Titelanwärter', umbau: '🏗 Neuaufbau', mitte: 'Mittelfeld' };
 const tmode = t => { const T = CAR.tbl && CAR.tbl[t] || {}, g = (T.w || 0) + (T.l || 0) + (T.t || 0), rk = 1 - CAR.league.filter(x => x !== t && x !== CAR.team && (CAR.R[x] || 81) > (CAR.R[t] || 81)).length / 30, sc = g >= 4 ? rk * 0.45 + ((T.w + T.t / 2) / g) * 0.55 : rk; return sc > 0.64 ? 'titel' : sc < 0.36 ? 'umbau' : 'mitte'; };
 // 50–52 Draft-Vorbereitung: Mock Draft, Senior Bowl, Pro Day, Gespräche
 const SBG = { off: 'Offense', def: 'Defense' };
@@ -5728,7 +5728,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.0.6',N=['Teamkürzel oben gleich groß und auf einer Höhe'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.0.7',N=['Trades: Titelanwärter und Neuaufbau statt langer Texte'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
