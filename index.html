@@ -359,6 +359,8 @@ body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
 .mtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mtab{min-height:48px;padding:6px 8px;border-radius:12px;border:2px solid rgba(127,127,127,.4);background:transparent;color:inherit;font:700 15px Inter,sans-serif;cursor:pointer;line-height:1.2}.mtab small{display:block;font-weight:600;font-size:13px;opacity:.8}.mtab[aria-selected=true]{background:#ffd23f;border-color:#ffd23f;color:#1a1500}.mtab:focus-visible{outline:3px solid #2b7de9;outline-offset:2px}
 @media(max-width:360px){.mtab{font-size:14px;padding:6px 2px}}@media(max-height:560px) and (orientation:landscape){.mtabs{margin-top:16px}}
 .sideb{flex-wrap:nowrap}.sideb>.btn,.sideb>.btn2{flex:1 1 0;width:auto;margin:0;min-height:52px;padding:8px;box-sizing:border-box}
+@media(pointer:coarse){.pauseov small{display:none}}
+.to .mst{font-size:18px;line-height:1;letter-spacing:1px;white-space:nowrap}@media(max-width:360px){.to .mst{font-size:16px}}
 </style>
 </head>
 <body>
@@ -398,7 +400,7 @@ body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
     <button class="pausex" id="pauseBtn" type="button" hidden aria-label="Pause" title="Pause (Taste P)">❚❚</button>
     <div class="pclk" id="pclk" hidden title="Play-Clock: vor Ablauf snappen, sonst Delay of Game"><small>Play</small><b>40</b></div>
     <button class="pausex sndx" id="sndBtn" type="button" hidden aria-label="Ton an/aus" title="Ton an/aus (Taste M)">🔊</button>
-    <div class="pauseov" id="pauseOv" hidden><div><b>PAUSE</b><button type="button" class="btn kick" id="pauseGo">▶ Weiterspielen</button><span id="wpTxt" class="wpt"></span><button type="button" class="btn2" id="simQ">⏩ Viertel simulieren</button><button type="button" class="btn2" id="simAll">⏭ Rest des Spiels simulieren</button><small>Taste P oder Leertaste</small></div></div>
+    <div class="pauseov" id="pauseOv" hidden><div><b>PAUSE</b><button type="button" class="btn kick" id="pauseGo">▶ Weiterspielen</button><span id="wpTxt" class="wpt"></span><button type="button" class="btn2" id="simQ">⏩ Viertel simulieren</button><button type="button" class="btn2" id="simAll">⏭ Rest des Spiels simulieren</button><button type="button" class="btn2" id="misRe" hidden>↻ Neustart</button><small>Taste P oder Leertaste</small></div></div>
     <div class="overlay modal" id="quitModal" hidden role="dialog" aria-modal="true" aria-labelledby="quitTitle">
       <div class="card" style="max-width:420px">
         <h2 id="quitTitle">Abbrechen?</h2>
@@ -2983,7 +2985,7 @@ function endPlay(kind, note) {
   S.pt = Math.max(S.pt, S.playT || 0); S.ptLive = true;
   psPlay(kind); useEnergy(ball.holder, ball.holder ? ball.holder.y - S.spot : 0);
   if (kind === 'td') S.cheer = t;
-  if (kind === 'td') { if (S.rzIn) S.rzT = (S.rzT || 0) + 1; unlockAch('td1'); jubel(); title = 'TOUCHDOWN!'; sub = '+6 Punkte'; if (S.to > 0 && !(S.trick === 'double' && S.trickDone) && (!rush || ball.holder && ball.holder.role === 'QB')) { S.to--; S.healT = t; sub += ' · ein QB-Turnover gelöscht'; } S.score += 6; S.qp[S.q - 1] += 6; S.td++; S.yds += 100 - S.spot; if (rush) S.ry += 100 - S.spot; else { S.pyd += 100 - S.spot; S.ptd++; } pending = 'pat'; if (recordPlay(100 - S.spot)) sub += ` · ${100 - S.spot}-Yard-Rekord!`; }
+  if (kind === 'td') { if (S.rzIn) S.rzT = (S.rzT || 0) + 1; unlockAch('td1'); jubel(); title = 'TOUCHDOWN!'; sub = '+6 Punkte'; if (S.to > 0 && !S.sit && !S.scen && !(S.trick === 'double' && S.trickDone) && (!rush || ball.holder && ball.holder.role === 'QB')) { S.to--; S.healT = t; sub += ' · ein QB-Turnover gelöscht'; } S.score += 6; S.qp[S.q - 1] += 6; S.td++; S.yds += 100 - S.spot; if (rush) S.ry += 100 - S.spot; else { S.pyd += 100 - S.spot; S.ptd++; } pending = 'pat'; if (recordPlay(100 - S.spot)) sub += ` · ${100 - S.spot}-Yard-Rekord!`; }
   else if (kind === 'fumble') {
     const IR = S.irDone, fy0 = Math.round(IR ? IR.y0 : ball.holder.y), g = fy0 - S.spot; S.yds += g; if (rush) S.ry += g; else S.pyd += g;
     S.oppStart = 100 - (IR ? IR.y : fy0);
@@ -3119,8 +3121,8 @@ function afterPlay() {
   if (S.ot && S.pickTD) { pk6(); S.otDone = 1; return gameOver(); }
   if (S.ot && ['td', 'fg', 'drive', 'punt'].includes(pending) && otEnd('me', saf0)) return;
   if (S.ot && !S.duel && pending === 'next' && otWalk()) return;
-  if (S.to >= toMax() && !S.duel) pk6();
-  if (S.to >= toMax() && !S.duel) return S.car ? benchFinish('to') : gameOver(true);
+  const bn = S.to >= toMax() && !S.duel && !S.sit; if (bn) pk6(); // in Missionen kein BENCHED: dort zählen Sterne statt QB-Turnover
+  if (bn) return S.car ? benchFinish('to') : gameOver(true);
   if (pending === 'pat') { S.ptSave = S.pt; return showPat(); }
   // Two-Minute-Warning: Uhr bleibt in Q2/Q4 bei 2:00 stehen
   const before = S.clock, qBefore = S.q, twoMin = (S.q === 2 || S.q === 4) && before > 120 && before - S.pt < 120;
@@ -3187,6 +3189,7 @@ function scenBonus() {
   if (SCENS[S.scen.i].bonus === '2pt') return { lbl: '2-Point', ok: S.tpm > 0, may: S.tpm > 0 || (!S.xpa && !S.tpa) };
   const ok = S.clock >= S.scen.startClock * 0.25; return { lbl: 'Zeit', ok, may: ok };
 }
+const misMay = () => S.scen ? 1 + (scenBonus().may ? 1 : 0) + (!S.sacks && !S.int ? 1 : 0) : S.sit && S.sit.hm ? 1 + (S.tpm > 0 ? 1 : 0) + (!S.sacks && !S.int ? 1 : 0) : 1 + (!S.int && !S.fum ? 1 : 0) + (S.ot ? 0 : 1);
 const loadStars = () => { try { return JSON.parse(localStorage.getItem('pp-scen') || '{}'); } catch (_) { return {}; } };
 const starHtml = n => `<span class="stg">${'★'.repeat(n)}</span><span class="sto">${'☆'.repeat(3 - n)}</span>`;
 const starTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
@@ -3401,10 +3404,10 @@ function hud() {
     $('toLbl').textContent = 'Rekord'; $('tos').innerHTML = `<b class="rec rec2">${REC.defInt.yd} INT<br>${REC.defTk.yd} Tackles</b>`;
     $('bestLbl').textContent = 'Dieses Spiel'; $('best').innerHTML = `<span class="two">${S.myInt || 0} INT<br>${S.myTk || 0} Tackles</span>`;
   }
-  // Missionen: Sterne-Rekord und was bei einem Sieg ab jetzt noch drin ist
+  // Missionen: statt QB-Turnover die Sterne, die es bei einem Sieg voraussichtlich gibt
+  if (S.scen || S.sit) { const n = misMay(), e = $('tos'); $('toLbl').textContent = 'Sterne'; e.innerHTML = `<b class="mst">${starHtml(n)}</b>`; e.title = `Bei einem Sieg voraussichtlich ${n} von 3 Sternen`; e.setAttribute('aria-label', e.title); } else if ($('tos').title) { $('tos').title = ''; $('tos').removeAttribute('aria-label'); }
   if (S.scen) {
-    const bo = scenBonus(), clean = !S.sacks && !S.int, may = 1 + bo.may + clean;
-    $('toLbl').textContent = 'Sterne'; $('tos').innerHTML = `<b class="rec rec2">Rekord ${starHtml(loadStars()[S.scen.i] || 0)}<br>Möglich ${starHtml(may)}</b>`;
+    const bo = scenBonus(), clean = !S.sacks && !S.int;
     $('bestLbl').textContent = 'Für die Sterne'; $('best').innerHTML = `<span class="two">${bo.lbl} ${bo.ok ? '✓' : bo.may ? '…' : '✗'}<br>ohne Sack/INT ${clean ? '✓' : '✗'}</span>`;
   }
   $('qtr').textContent = S.q === 5 ? 'Overtime' : S.q + '. Viertel';
@@ -3930,17 +3933,24 @@ function tutShow(i) { tutI = clamp(i, 0, TUT.length - 1); const [h, b] = TUT[tut
   $('tutOv').hidden = false; $('tutBack').onclick = () => tutShow(tutI - 1); $('tutNext').onclick = () => tutI === TUT.length - 1 ? tutEnd() : tutShow(tutI + 1); $('tutSkip').onclick = tutEnd; }
 function tutEnd() { $('tutOv').hidden = true; try { localStorage.setItem('wb-tut', '1'); } catch (_) {} }
 setTimeout(() => { let seen = '1'; try { seen = localStorage.getItem('wb-tut'); } catch (_) {} if (!seen && state === 'intro') tutShow(0); }, 900);
-function setPause(on) { if (!S || state === 'over') return; paused = on; drag = null; $('pauseOv').hidden = !on; if (on) { const ok = !S.practice && !S.scen && !S.duel; $('simQ').hidden = $('simAll').hidden = !ok; $('wpTxt').hidden = !ok; if (ok) { const w = Math.round(winP() * 100); $('wpTxt').innerHTML = `Siegchance <b>${w} %</b><i style="--w:${w}%"></i>`; } } }
+function setPause(on) { if (!S || state === 'over') return; paused = on; drag = null; $('pauseOv').hidden = !on; if (on) { const mis = !!(S.scen || S.sit), ok = !S.practice && !S.scen && !S.duel; $('simQ').hidden = $('simAll').hidden = !ok || mis; $('misRe').hidden = !mis; $('wpTxt').hidden = !ok; if (ok) { const w = Math.round(winP() * 100); $('wpTxt').innerHTML = `Siegchance <b>${w} %</b><i style="--w:${w}%"></i>`; } } }
 // Simulieren: der Rest des Viertels bzw. des Spiels wird Drive für Drive ausgewürfelt (wie bei den anderen Spielen der Liga)
 function simStart(k) { if (!S || S.practice || S.scen || S.sit || S.duel) return; S.autoSim = k; setPause(false); flash(k === 'q' ? 'Viertel wird simuliert …' : 'Spiel wird simuliert …', '', 0.8);
   ['snap', 'audible', 'timeout', 'spike', 'fourth', 'runPick', 'pbPick', 'dcall', 'preBar', 'chalBtn', 'penPick', 'pat', 'ko'].forEach(id => { const e = $(id); if (e) e.hidden = true; });
+  if (S.conv && (state === 'pre' || state === 'live')) { S.conv = false; const ok = Math.random() < 0.48; S.tpa++; if (ok) { S.tpm++; S.score += 2; S.qp[S.q - 1] += 2; } pending = 'td'; S.pt = S.ptSave || 0; state = 'dead'; msgTime = 0.8; flash(ok ? '2 PUNKTE!' : '2-Point gescheitert', '', 0.8); return hud(); }
   if (state === 'pre') return simOwn(S.spot, '');
-  if (state === 'patchoice') { S.score += 1; S.qp[S.q - 1] += 1; pending = 'td'; state = 'dead'; msgTime = 0; return; }
+  if (state === 'patchoice') return showPat();
+  if (state === 'kickintro' || state === 'kick') { const d = 110 - kick.y0; $('kickhint').hidden = true; return resolveKick(Math.random() < (kick.kind === 'pat' ? clamp(1 - 0.05 * wx().kick - windLoss(33, 1), 0.6, 0.98) : clamp(1 - (1 - oppFgP(d)) * wx().kick - windLoss(d, 1), 0.05, 0.985)), 'vorbei'); }
+  if (S.ret && state !== 'dead') { const y = S.ret.kind === 'kickoff' ? ri(20, 35) : clamp(Math.round(S.ret.cy) + ri(0, 9), 5, 60); S.ret = null; ball.air = null; return simOwn(y, ''); }
   if (state === 'kochoice' && S.puntAim) { S.puntAim = 0; S.cov = null; S.punts++; const ld = S.spot + ri(36, 48); S.pt = rnd(8, 12); pending = 'punt'; S.oppStart = ld >= 100 ? 20 : clamp(100 - ld + ri(0, 10), 1, 99); return endKick('Punt', `Gegner startet auf seiner ${S.oppStart}`); }
   if (state === 'kochoice') return oppPoss(ri(20, 35), '', '');
   if (state === 'half') return halfGo();
   if (state === 'defintro' && defCtx) return oppDrive(simOpp(defCtx.start), '', '');
   if (pending === 'penpick' && PENCB) return penPick(true); }
+// Mission sofort von vorn, ohne Umweg über das Menü
+function misRestart() { if (!S || !(S.scen || S.sit)) return; const sit = S.sit && !S.sit.hm; setPause(false); HALFCB = null; REPLAY = null; S.chal = null; S.oCh = null; pending = null;
+  ['halfOv', 'penPick', 'chalBtn', 'rplStop', 'runPick', 'pbPick', 'fourth', 'pat', 'ko', 'dcall', 'dBtn', 'kickhint', 'preBar'].forEach(id => { const e = $(id); if (e) e.hidden = true; }); return sit ? newSit(lastSit) : newScenario(lastScen); }
+$('misRe').addEventListener('click', misRestart);
 $('pauseBtn').addEventListener('click', () => setPause(true));
 $('pauseGo').addEventListener('click', () => setPause(false)); $('tutOpen').addEventListener('click', () => tutShow(0)); $('simQ').addEventListener('click', () => simStart('q')); $('simAll').addEventListener('click', () => simStart('all'));
 addEventListener('keydown', e => { if (!S || !$('quitModal').hidden) return; if (e.code === 'KeyP') { e.preventDefault(); setPause($('pauseOv').hidden); } else if (!$('pauseOv').hidden && e.code === 'Space') { e.preventDefault(); setPause(false); } });
@@ -5940,7 +5950,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.5.0',N=['Missionen kürzer, per Button getrennt, 5 neue', 'Gegner: Challenges und müde Ballträger wie du', 'Mit Kickoff wählst du, wann Rückenwind kommt'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.5.1',N=['Mission: Neustart in der Pause', 'Mission: Sterne statt QB-Turnover oben', 'Simulieren klappt auch mitten im Return'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
