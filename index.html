@@ -356,6 +356,9 @@ body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
 @media(max-height:560px) and (orientation:landscape){#dcall{width:104px}#dcall>span{display:none}#dcall button{flex:0 0 auto;min-height:44px;font-size:14px}}
 #scenNext{order:-1}#again.ghost,#scenPick{background:transparent;color:inherit;border:2px solid var(--yellow)}.stl{list-style:none;margin:0 0 12px!important;padding:0!important;display:flex;flex-direction:column;gap:3px}.stl li{display:flex;gap:8px;opacity:.75}.stl li b{width:18px;color:#d9534f}.stl li.ok{opacity:1}.stl li.ok b{color:#2fae5b}
 @media(max-width:350px){#best .two,.to .rec2{font-size:10px!important}}
+.mtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mtab{min-height:48px;padding:6px 8px;border-radius:12px;border:2px solid rgba(127,127,127,.4);background:transparent;color:inherit;font:700 15px Inter,sans-serif;cursor:pointer;line-height:1.2}.mtab small{display:block;font-weight:600;font-size:13px;opacity:.8}.mtab[aria-selected=true]{background:#ffd23f;border-color:#ffd23f;color:#1a1500}.mtab:focus-visible{outline:3px solid #2b7de9;outline-offset:2px}
+@media(max-width:360px){.mtab{font-size:14px;padding:6px 2px}}@media(max-height:560px) and (orientation:landscape){.mtabs{margin-top:16px}}
+.sideb{flex-wrap:nowrap}.sideb>.btn,.sideb>.btn2{flex:1 1 0;width:auto;margin:0;min-height:52px;padding:8px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -503,7 +506,7 @@ body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
             <li><b>Overtime</b> bei Gleichstand nach 4 Vierteln: Münzwurf, 10 Minuten, 2 Timeouts. Beide Teams bekommen den Ball mindestens einmal; steht es danach nicht unentschieden, ist Schluss. Ein Defense-Touchdown oder eine Safety im ersten Ballbesitz beendet das Spiel sofort. In den Playoffs geht es mit 3 Timeouts weiter, bis es einen Sieger gibt.</li>
             <li>Beim 4th Down: riskieren, punten oder Field Goal. Je weiter der Gegner hinten startet, desto seltener punktet er.</li>
             <li>Zu lange gehalten? Die D-Line sackt dich. Enge Pässe können incomplete oder abgefangen werden.</li>
-            <li><b>Wind</b> (Pfeil unter der Uhr) gilt für beide Teams gleich: bei Field Goals, Kickoffs, Punts und tiefen Pässen. Jedes Viertel wird die Seite gewechselt.</li>
+            <li><b>Wind</b> (Pfeil unter der Uhr) gilt für beide Teams gleich: bei Field Goals, Kickoffs, Punts und tiefen Pässen. Jedes Viertel wird die Seite gewechselt. Wer den Kickoff hat, wählt die Seite: du bestimmst dann, in welchem Viertel du Rückenwind hast.</li>
             <li>Fumbles springen übers Feld – wer zuerst dran ist, hat den Ball.</li>
             <li><b>Safety:</b> Wirst du mit dem Ball in der eigenen Endzone getackelt oder gesackt, bekommt der Gegner 2 Punkte und danach den Ball. Umgekehrt genauso, wenn du in der Defense den Gegner in seiner Endzone stoppst.</li>
             <li>Zu viele QB-Turnover (Interceptions oder QB-Fumbles) = <b>BENCHED</b>, Spiel vorbei. Grenze: Schwach (Leicht) 6, Normal 5, Stark (Schwer) 4, Legende 3. Ein Touchdown per Pass oder QB-Lauf löscht einen roten Punkt.</li>
@@ -530,8 +533,9 @@ body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
     <div class="overlay modal" id="scenModal" hidden role="dialog" aria-modal="true" aria-labelledby="scenTitle">
       <div class="card">
         <button type="button" class="xbtn" id="scenBack" aria-label="Schließen">✕</button>
-        <h2 id="scenTitle">Missionen</h2><h3 class="hofh" style="margin:6px 0 0">Ein Drive zum Sieg</h3>
-        <p class="scenhow">Gewinnen = ★ · dabei mindestens ein Viertel der Zeit übrig = ★ (bei der Hail Mary stattdessen: mit 2-Point-Conversion gewinnen) · ohne Sack und Interception = ★</p>
+        <h2 id="scenTitle">Missionen</h2>
+        <div class="mtabs" role="tablist" id="misTabs"></div>
+        <p class="scenhow" id="misHow"></p>
         <div class="scens" id="scenList"></div>
       </div>
     </div>
@@ -924,7 +928,7 @@ function newGame(full) {
   const GO = CG && CG.opt ? { ...G, ...CG.opt } : G; // Karriere: eigene Spieloptionen
   const home = CG ? CG.home : G.place === 'rand' ? Math.random() < 0.5 : G.place === 'home';
   const night = CG && CG.day === 'Mo' || CG && CG.day === 'Do' && !CG.tgv ? true : GO.time === 'rand' ? Math.random() < 0.4 : GO.time === 'night';
-  S.stad = CG ? CG.stad : G.stad || 'classic'; S.wx = stadWx(S.stad, CG ? CG.season : season); S.car = CG || null; S.tc = S.stad === 'dome' ? 21 : tempOf(S.wx, CG ? CG.season : season, night); S.ps = newPS(); RPB = []; LASTREP = null; S.chN = 2; S.chW = 0; S.fans = null; S.cheerOpp = 0; S.dl = []; S.dCur = null; S.lastTO = null;
+  S.stad = CG ? CG.stad : G.stad || 'classic'; S.wx = stadWx(S.stad, CG ? CG.season : season); S.car = CG || null; S.tc = S.stad === 'dome' ? 21 : tempOf(S.wx, CG ? CG.season : season, night); S.ps = newPS(); RPB = []; LASTREP = null; S.chN = 2; S.chW = 0; S.ochN = 2; S.ochW = 0; S.fans = null; S.cheerOpp = 0; S.dl = []; S.dCur = null; S.lastTO = null;
   Object.assign(S, { qlen: GO.qlen * 60, clock: GO.qlen * 60, oppMul: (CG ? CG.mul : { weak: 0.8, normal: 1, strong: 1.4, legend: 1.75 }[G.oppStr]) * (home ? 0.92 : 1.08) * (1 + U.dOpp * 0.18),
     home, night, loud: LOUD(TEAMS[home ? teamMe : teamOpp][0]), tod: night ? 'night' : (CG && CG.tgv) ? 'tgv' : Math.random() < 0.35 ? 'dusk' : 'day', defFreq: GO.def === 'only' ? 1 : GO.def, defOnly: GO.def === 'only', retOn: GO.ret !== 'off', myInt: 0, myPd: 0, recv2: 'me' });
   if (CG && CG.day === 'Do') { S.short = 1; S.en = {}; ['RB', 'RB2', 'WR1', 'WR2', 'WR3', 'WR4', 'TE', 'QB'].forEach(r => { S.en[r] = 78; }); }
@@ -945,7 +949,7 @@ function newGame(full) {
 // Pregame-Show: Aufstellung, Wetter, Hymne – dann der Münzwurf an der Mittellinie (das Auswärtsteam ruft)
 function pregame(pre) { state = 'intro'; P = []; ball = { holder: null, air: null, x: 26.65, y: 50, h: 0 }; const C = $('halfCard'), esc = x => String(x).replace(/[<>&]/g, ''), me = TEAMS[teamMe][0], op = TEAMS[teamOpp][0], away = S.home === false;
   const key = side => { const r = S.car && side === 'o' && CAR && CAR.roster ? CAR.roster : null; return r ? `QB ${esc(r.QB.n)} · RB ${esc(r.RB.n)} · WR ${esc(r.WR1.n)}` : ''; };
-  const go = first => { $('halfOv').hidden = true; S.recv2 = first === 'me' ? 'opp' : 'me'; const tx = `Münzwurf: ${first === 'me' ? 'Du empfängst' : 'Gegner empfängt'} · `; if (first === 'opp') return startOppPossession(tx); startDrive('kickoff', tx); };
+  const go = first => { $('halfOv').hidden = true; S.recv2 = first === 'me' ? 'opp' : 'me'; const tx = `Münzwurf: ${first === 'me' ? 'Du empfängst' : 'Gegner empfängt'} · `; if (first === 'opp') return sideAsk(1, w => startOppPossession(tx + w)); startDrive('kickoff', tx + sideOpp(1)); };
   const toss = call => { const res = Math.random() < 0.5 ? 'kopf' : 'zahl', iWin = away ? call === res : Math.random() < 0.5 ? false : true, oc = away ? call : (Math.random() < 0.5 ? 'kopf' : 'zahl'), win2 = away ? iWin : oc !== res;
     C.innerHTML = `<h3>🪙 ${res === 'kopf' ? 'Kopf' : 'Zahl'}!</h3><p>${away ? `Du hast „${call === 'kopf' ? 'Kopf' : 'Zahl'}“ gerufen` : `${esc(op)} ruft „${oc === 'kopf' ? 'Kopf' : 'Zahl'}“`} – ${win2 ? '<b>du gewinnst den Münzwurf!</b>' : `<b>${esc(op)} gewinnt</b> und wählt: ${Math.random() < 0.7 ? 'Wahl aufschieben – ihr bekommt den Ball zuerst' : 'Empfangen'}.`}</p>`
       + (win2 ? `<div class="hbtn"><button type="button" class="btn kick" id="pgRecv">🏈 Ball empfangen</button><button type="button" class="btn2" id="pgDefer">⏭ Wahl aufschieben (2. Halbzeit Ball)</button></div>` : `<button type="button" class="btn kick" id="pgGo">Weiter zum Kickoff</button>`);
@@ -1021,8 +1025,8 @@ function halfStart(note) { if (S.scen || S.practice || S.autoSim) return halfGo0
 function halfGo() { if (!HALFCB) return; const cb = HALFCB; HALFCB = null; $('halfOv').hidden = true; state = 'dead'; cb(); }
 function halfGo0(note) {
   if (S.duel && S.recv2 === 'opp') { S.recv2 = 'done'; return duelSwap('Halbzeit! ' + note, ri(20, 35)); }
-  if (S.recv2 === 'opp') { S.recv2 = 'done'; return startOppPossession('Halbzeit! ' + note); }
-  startDrive('kickoff', 'Halbzeit! ' + note);
+  if (S.recv2 === 'opp') { S.recv2 = 'done'; return sideAsk(2, w => startOppPossession('Halbzeit! ' + w + note)); }
+  startDrive('kickoff', 'Halbzeit! ' + sideOpp(2) + note);
 }
 const teamAbc = () => TEAMS.map((_, i) => i).sort((a, b) => TEAMS[a][0].localeCompare(TEAMS[b][0], 'de'));
 const DN = d => ['1st', '2nd', '3rd', '4th'][d - 1] || d + '.';
@@ -1568,7 +1572,7 @@ function startDefPlay(start, ev, note, ser) {
   // Gegner-Offense (läuft Richtung deiner Endzone, also nach unten)
   [22.6, 24.6, 26.65, 28.7, 30.7].forEach(x => add('d', 'OL', x, Ly + 0.8, 1.2, 'OL'));
   const rbSide = Math.random() < 0.5 ? -1 : 1;
-  const oq = add('d', 'QB', 26.65, Ly + 6, 0, 'QB'), orb = add('d', 'RB', 26.65 + rbSide * 2.5, Ly + 6, S.ostyle === 'run' ? 7.8 : 7.5, 'RB');
+  const oq = add('d', 'QB', 26.65, Ly + 6, 0, 'QB'), orb = add('d', 'RB', 26.65 + rbSide * 2.5, Ly + 6, S.ostyle === 'run' ? 7.8 : 7.5, 'RB'); oppEnergy(); orb.ek = 'RB'; if (S.oRb2) { orb.ek = 'RB2'; orb.sk = 'RB2'; }
   HC(); const TD0 = oppTend(teamOpp), inw = x => x < 26.65 ? 1 : -1, R = [], togo0 = ser.line - start, o2m = oppHurry() && !ser.hail;
   if (!ser.cont) S.dPlays = 0; S.dPlays = (S.dPlays || 0) + 1; S.dEn = clamp((S.short ? 95 : 100) - Math.max(0, S.dPlays - 3) * 5, 55, 100);
   // Gegner-Formation – lesbar: aus ihr erkennst du, ob eher Lauf oder Pass kommt
@@ -1580,7 +1584,7 @@ function startDefPlay(start, ev, note, ser) {
   OSET.forEach(([x, v, lab]) => {
     const r = add('d', 'TGT', x, lab === 'FB' ? Ly + 4 : Ly + 0.8, v, lab), d = lab === 'FB' ? ri(1, 4) : ri(5, 16) + (S.ostyle === 'pass' ? 3 : 0) + (oppQB().t === 'Kanonenarm' ? 2 : 0) + (S.hc.t === 'kurz' ? -3 : S.hc.t === 'zock' ? 1 : 0) - (adj('schnell') ? 3 : 0) + (ser.down === 3 ? ({ kurz: -3, tief: 4 }[TD0.d3] || 0) : 0) - (o2m ? 2 : 0) + (S.car && CAR && CAR.phil ? ({ cons: -3, agg: 1 }[CAR.phil.def] || 0) : 0), opt = o2m && lab === 'WR' ? 0.9 : adj('kreuz') && Math.random() < 0.5 ? 0.5 : Math.random();
     r.route = (opt < 0.33 ? [[0, -d]] : opt < 0.66 ? [[0, -d], [inw(x) * 9, -d - 4]] : [[0, -d], [-inw(x) * 7, -d - 3]]).map(([dx, dy]) => ({ x: Math.max(2, Math.min(FW - 2, x + dx)), y: Math.max(-8, Ly + 0.8 + dy) }));
-    R.push(r);
+    R.push(r); if (lab !== 'FB') r.ek = lab === 'TE' ? 'TE' : 'WR' + Math.min(3, R.filter(q => q.label === 'WR').length);
   });
   // Deine Defense
   [23, 25.6, 27.7, 30.3].forEach(x => add('o', 'DL', x, Ly - 1, 2.2, 'DL'));
@@ -1688,7 +1692,7 @@ function stepDef(dt) {
       // wie bei dir: False Start (auswärts öfter), Illegal Formation und Offside der Defense – der Down wird wiederholt
       if (r < fs + 0.004) { S.flags = (S.flags || 0) + 1; S.fO = (S.fO || 0) + 1; c.down--; return defNext(Math.max(1, c.start - bk), 'FLAG!', `${r < fs ? 'False Start' : 'Illegal Formation'} des Gegners – ${bk} Yards zurück`, 0, false, true); }
       if (r < fs + 0.013) { S.flags = (S.flags || 0) + 1; S.myPen = (S.myPen || 0) + 1; const dl = defenders().find(d => d.role === 'DL'); if (dl) flagMark = { x: dl.x, y: dl.y }; c.down--; return defNext(c.start + fw, 'FLAG gegen dich!', `Offside${dl && dl.pname ? ' von ' + dl.pname : ' deiner Defense'} – ${fw} Yards für den Gegner`, 0, false, true); } }
-    if (c.intro <= 0) { state = 'defplay'; S.playT = 0; const sh = t - (c.t0 || t) - 1.4; P.forEach(p => { if (p.holdUntil) p.holdUntil += sh; }); applyCall(c); $('dcall').hidden = true; $('timeout').hidden = true; } return; }
+    if (c.intro <= 0) { state = 'defplay'; S.playT = 0; S.oPlayed = 1; const sh = t - (c.t0 || t) - 1.4; P.forEach(p => { if (p.holdUntil) p.holdUntil += sh; }); applyCall(c); $('dcall').hidden = true; $('timeout').hidden = true; } return; }
   c.t += dt; autoRush();
   // Gegner: Routen / Lauf
   const DF = defenders().filter(d => d.role !== 'DL');
@@ -1901,7 +1905,8 @@ function defRetEnd(td, how) { const c = defCtx, R = c.ret, p = R.p, yds = Math.r
   if (td) { S.hlT = R.kind === 'int' ? 'PICK SIX!' : 'Scoop and Score!'; S.hlP = 95; defRep(false); if (S.ot) S.otDef = 1; }
   if (td) { S.score += 6; S.qp[S.q - 1] += 6; S.defTd = (S.defTd || 0) + 1; S.cheer = t; jubel(); unlockAch('pick6'); pending = 'pat'; S.pt = rnd(6, 11); S.ptLive = true; msgTime = 2.2; comm('td', 100 - Math.round(R.y0)); return flash(R.kind === 'int' ? 'PICK SIX!' : 'SCOOP AND SCORE!', `${Math.max(0, 100 - Math.round(R.y0))} Yards zurückgetragen · +6 Punkte`, 2.2); }
   const spot = p.y <= 0 ? 20 : clamp(Math.round(p.y), 1, 99);
-  defEnd({ res: R.kind, time: rnd(5, 12), spot, ftitle: R.kind === 'int' ? 'Interception von DIR!' : 'Fumble erobert!', mine: `${R.kind === 'int' ? 'DEINE Interception' : 'DEIN Fumble-Gewinn'}${yds > 0 ? `, ${yds} Yards zurückgetragen` : ''}` }, how === 'Ins Aus' ? 'Ins Aus' : 'Return beendet', p.y <= 0 ? 'In der Endzone gestoppt – Touchback, dein Ball an der 20' : `Dein Ball auf ${lbl(spot)}`); }
+  if (R.kind === 'fumble' && !S.scen && !R.ch) { R.ch = 1; const sp = clamp(c.start + Math.round(c.Ly - R.y0), 1, 99); if (oppChal('fum', 0.3, (a, b) => { S.myFF = Math.max(0, (S.myFF || 0) - 1); c.ret = null; defNext(sp, a, b, rnd(25, 35), false, true); }, (a, b) => { S.chNote = `${a} – ${b}`; defRetEnd(false, how); })) return; }
+  defEnd({ res: R.kind, time: rnd(5, 12), spot, ftitle: R.kind === 'int' ? 'Interception von DIR!' : 'Fumble erobert!', mine: `${R.kind === 'int' ? 'DEINE Interception' : 'DEIN Fumble-Gewinn'}${yds > 0 ? `, ${yds} Yards zurückgetragen` : ''}` }, (() => { const n = S.chNote; S.chNote = ''; return n ? 'ENTSCHEIDUNG BLEIBT' : how === 'Ins Aus' ? 'Ins Aus' : 'Return beendet'; })(), p.y <= 0 ? 'In der Endzone gestoppt – Touchback, dein Ball an der 20' : `Dein Ball auf ${lbl(spot)}`); }
 function defStrip() { const c = defCtx, k = c && c.carrier; if (!defU) return; vib(15);
   if (state === 'defair' && ball.air && !S.defl) { S.defl = t; flash('Hand hoch!', '', 0.4); return; }
   if (state !== 'defrun' || !k || t < (c.stripT || 0)) return; c.stripT = t + 1.2;
@@ -1910,7 +1915,7 @@ function defStrip() { const c = defCtx, k = c && c.carrier; if (!defU) return; v
 function defTackle(how, who) {
   vib(how.startsWith('DEIN') ? 45 : 20);
   if (how !== 'Ins Aus gedrängt') { if (who && !/BIG HIT/.test(how)) fallFwd(defCtx.carrier, who, -1); goDown(defCtx.carrier, who || null); }
-  dStat(who, 'tk'); const c = defCtx, gain = Math.max(-3, Math.round(c.Ly - c.carrier.y));
+  dStat(who, 'tk'); const c = defCtx, gain = Math.max(-3, Math.round(c.Ly - c.carrier.y)); S.oLast = { k: c.carrier.ek, g: gain };
   if (how.startsWith('DEIN')) { S.myTk = (S.myTk || 0) + 1; bumpDefRec(); }
   if (c.carrier.y > 100) return defSafety('Ballträger in seiner eigenen Endzone gestoppt');
   if (gain >= 100 - c.start) return defEnd(simOppTD(), 'TOUCHDOWN Gegner', 'Nicht mehr erwischt');
@@ -1934,6 +1939,9 @@ function defNext(spot, title, sub, pt, auto1st, noPen) {
     return penChoice(`🚩 <b>Holding gegen die Gegner-Offense</b> – Strafe: ${back} Yards zurück, ${DN(c.down)} Down wird wiederholt. Oder das Ergebnis behalten: ${g >= 0 ? '+' : ''}${g} Yards, ${nd}.`, `Strafe (−${back})`, `Ergebnis (${nd})`,
       () => { S.oppPen2 = (S.oppPen2 || 0) + 1; c.down--; defNext(acc, 'Strafe angenommen', `${back} Yards zurück`, pt, false, true); },
       () => { flagMark = null; defNext(spot, title, sub + ' · Strafe abgelehnt', pt, false, true); }); }
+  if (!noPen && !auto1st && !c.noCh && !S.scen && !c.hail && !/FLAG|SACK|FUMBLE/.test(title || '')) { const A = ball.air, inc = /^(Incomplete|Pass Breakup|Fallen)/.test(title || ''), ex = c.carrier ? c.start + c.Ly - c.carrier.y : spot, again = (sp, tt, tx) => { const g = sp - c.start; defNext(sp, tt, `${tx}${sp !== spot ? ` · ${g >= 0 ? '+' : ''}${g} Yards` : ''}`, pt, false, true); };
+    if (inc && A && A.target && A.ty > 0 && A.ty < 100 && dist(A.target, { x: A.tx, y: A.ty }) < 1.7) { c.noCh = 1; const sp = Math.round(100 - A.ty); if (oppChal('catch', 0.35, (a, b) => again(sp, a, b), (a, b) => again(spot, a, b))) return; }
+    else if (!inc && c.carrier && c.down !== 1 && c.line < 100 && spot < c.line && c.line - ex < 0.7) { c.noCh = 1; if (oppChal('spot', 0.45, (a, b) => again(c.line, a, b), (a, b) => again(spot, a, b))) return; } }
   let down = c.down + 1, line = c.line, msg;
   if (auto1st || spot >= c.line) { down = 1; line = Math.min(100, spot + 10); msg = 'First Down für den Gegner'; }
   else if (c.down >= 4) return defEnd({ res: 'downs', time: pt, spot: 100 - spot, ftitle: 'Gestoppt beim 4th Down!' }, title, sub + ' · Turnover on Downs – dein Ball!');
@@ -1986,7 +1994,7 @@ function defEnd(o, title, sub) {
   ball.air = null; defCtx.o = o; state = 'dead'; pending = 'defdone'; msgTime = 1.8; flash(title, sub, 1.8);
 }
 // ---- Extrapunkt oder 2-Point ----
-function showPat() { if (S.autoSim) { S.score += 1; S.qp[S.q - 1] += 1; pending = 'td'; state = 'dead'; msgTime = 0.1; return; } state = 'patchoice'; $('pat').hidden = false; $('patRep').hidden = !LASTREP; $('replayBtn').hidden = true; $('pat').querySelector('span').innerHTML = `Nach dem Touchdown<small>🧠 Assistent: ${patAdv()}</small>`; S.celDone = false; document.querySelectorAll('[data-cel]').forEach(b => { b.disabled = false; if (b.dataset.cel === 'leap') b.hidden = S.home === false; }); flash('TOUCHDOWN!', 'Extra Point oder 2-Point?', 1.2); }
+function showPat() { if (S.autoSim) { const ok = Math.random() < clamp(1 - 0.05 * wx().kick - windLoss(33, 1), 0.6, 0.98) ? 1 : 0; S.score += ok; S.qp[S.q - 1] += ok; pending = 'td'; state = 'dead'; msgTime = 0.1; return; } state = 'patchoice'; $('pat').hidden = false; $('patRep').hidden = !LASTREP; $('replayBtn').hidden = true; $('pat').querySelector('span').innerHTML = `Nach dem Touchdown<small>🧠 Assistent: ${patAdv()}</small>`; S.celDone = false; document.querySelectorAll('[data-cel]').forEach(b => { b.disabled = false; if (b.dataset.cel === 'leap') b.hidden = S.home === false; }); flash('TOUCHDOWN!', 'Extra Point oder 2-Point?', 1.2); }
 // Touchdown-Jubel: einmal pro Touchdown; Provozieren kann eine Flagge geben (Unsportsmanlike Conduct: Extra Point 15 Yards weiter)
 const CEL = { spike: ['SPIKE!', 'Der Ball knallt auf den Rasen'], dance: ['TANZEINLAGE!', 'Die Fans feiern mit'], leap: ['SPRUNG ZU DEN FANS!', 'Ab in die Tribüne hinter der Endzone'], team: ['TEAM-JUBEL!', 'Die ganze Offense feiert zusammen'], taunt: ['PROVOKATION!', 'In Richtung der gegnerischen Bank …'] };
 function celebrateTD(k) { if (state !== 'patchoice' || S.celDone) return; S.celDone = true; document.querySelectorAll('[data-cel]').forEach(b => b.disabled = true); S.cheer = t; jubel();
@@ -2041,10 +2049,21 @@ const POST_L = 23.57, POST_R = 29.73;
 // Ein Wind für das ganze Spiel, passend zum Wetter: gilt für Field Goal, Extra Point, Kickoff und Punt. Jedes Viertel wird die Seite gewechselt
 const WNDR = { sun: [3, 16], rain: [5, 18], snow: [4, 14], storm: [20, 32], fog: [0, 5], heat: [2, 9], thunder: [14, 26], sand: [18, 28] };
 function gameWind() { if (S.stad === 'dome') return { sp: 0, an: 0 }; if (!S.wnd || S.wnd.wx !== S.wx || S.practice) { const r = S.practice ? [0, 20] : WNDR[S.wx] || WNDR.sun; S.wnd = { wx: S.wx, sp: rnd(r[0], r[1]), an: rnd(-0.45, 0.45) + (Math.random() < 0.5 ? Math.PI : 0) }; } return S.wnd; }
-const windSide = () => { const g = gameWind(); return Math.cos(g.an) * ((S.q || 1) % 2 ? 1 : -1); };
-function kickWind() { const g = gameWind(), sp = g.sp * rnd(0.88, 1.12), an = g.an + rnd(-0.15, 0.15), d = (S.q || 1) % 2 ? 1 : -1; return { side: Math.round(Math.cos(an) * sp) * d || 0, head: Math.round(Math.sin(an) * sp) * d || 0 }; }
+// Seitenwahl: wf1 gilt für die 1., wf2 für die 2. Halbzeit (und Overtime). Wer den Kickoff hat, wählt die Seite
+const windDir = () => ((S.q || 1) % 2 ? 1 : -1) * ((S.q || 1) <= 2 ? S.wf1 || 1 : S.wf2 || S.wf1 || 1);
+const windLong = () => { const g = gameWind(); return Math.round(Math.abs(Math.sin(g.an) * g.sp)); };
+function setSide(who, q) { const h = Math.sin(gameWind().an), d = (who === 'me' ? -1 : 1) * (h < 0 ? -1 : 1); S[q <= 2 ? 'wf1' : 'wf2'] = d * (q % 2 ? 1 : -1); hud(); }
+// du wählst: in welchem Viertel soll der Wind von hinten kommen? Bei wenig Wind in Spielrichtung entfällt die Frage
+function sideAsk(half, cb) { const w = windLong(), a = half === 1 ? 1 : 3, b = a + 1; if (w < 3 || S.autoSim || S.scen || S.sit || S.practice) return cb('');
+  const pick = q => { setSide('me', q); cb(`Rückenwind im ${q}. Viertel · `); }; HALFCB = () => pick(b); state = 'half'; P = P || [];
+  $('halfCard').innerHTML = `<h3>🧭 Wann willst du Rückenwind?</h3><p>Du hast Kickoff und wählst die Seite. Wind in Spielrichtung: <b>${w} mph</b></p><div class="hbtn sideb"><button type="button" class="btn2" id="sdA">${a}. Viertel</button><button type="button" class="btn kick" id="sdB">${b}. Viertel</button></div>`;
+  $('halfOv').hidden = false; $('sdA').onclick = () => { HALFCB = () => pick(a); halfGo(); }; $('sdB').onclick = halfGo; }
+// der Gegner nimmt den Rückenwind am Ende der Halbzeit
+function sideOpp(half) { if (windLong() < 3 || S.practice || S.scen || S.sit) return ''; const q = half * 2; setSide('opp', q); return `${teamAb(teamOpp)} nimmt Rückenwind im ${q}. Viertel · `; }
+const windSide = () => { const g = gameWind(); return Math.cos(g.an) * windDir(); };
+function kickWind() { const g = gameWind(), sp = g.sp * rnd(0.88, 1.12), an = g.an + rnd(-0.15, 0.15), d = windDir(); return { side: Math.round(Math.cos(an) * sp) * d || 0, head: Math.round(Math.sin(an) * sp) * d || 0 }; }
 // Gleicher Wind für beide Teams: die Seite gilt fürs Bild, Gegenwind für dich ist Rückenwind für den Gegner
-const windNow = () => { const g = gameWind(), d = (S.q || 1) % 2 ? 1 : -1; return { side: Math.cos(g.an) * g.sp * d, head: Math.sin(g.an) * g.sp * d }; };
+const windNow = () => { const g = gameWind(), d = windDir(); return { side: Math.cos(g.an) * g.sp * d, head: Math.sin(g.an) * g.sp * d }; };
 // So viel Trefferchance kostet der Wind beim Field Goal (who: 1 = du, -1 = Gegner)
 const windLoss = (d, who) => { const w = windNow(); return clamp((Math.max(0, Math.abs(w.side) - 5) + who * w.head) * 0.008 * lv().wind * d / 45, -0.04, 0.35); };
 // Tiefe Pässe treibt der Wind leicht ab – bei dir und beim Gegner gleich (kurze Pässe bis 12 Yards nicht)
@@ -2305,8 +2324,8 @@ function dress() { const usedId = new Set(), car = S.car && CAR, used = {}, nums
     if (!x && car && p.team === 'o' && CAR.roster) x = slotMan(SLOTS[b] === 1 ? b : b + i) || (CAR.bench || []).filter(y => baseP(y.pos) === b && !y.inj && !P.some(q => q !== p && q.src === y)).sort((a, b2) => b2.ovr - a.ovr)[i - SLOTS[b] - 1];
     if (car && p.team === 'o' && CAR.bench && (p.role === 'FB' || p.sk === 'RB2')) { const B = CAR.bench.filter(y => baseP(y.pos) === 'RB' && !y.inj).sort((a, b) => b.ovr - a.ovr); x = (p.sk === 'RB2' ? B[0] : B[1] || B[0]) || x; }
     if (!car && p.sk === 'RB2') x = genMan(teamMe, 'RB', 5, 82);
-    if (!x && p.team === 'd') x = opp.filter(y => baseP(y.pos) === b)[i - 1];
-    if (!x) x = genMan(p.team === 'o' ? teamMe : teamOpp, b, i, p.team === 'o' ? 84 : bo);
+    const r2 = p.team === 'd' && p.sk === 'RB2' ? 1 : 0; if (!x && p.team === 'd') x = opp.filter(y => baseP(y.pos) === b)[i - 1 + r2];
+    if (!x) x = genMan(p.team === 'o' ? teamMe : teamOpp, b, i + r2, p.team === 'o' ? 84 : bo);
     if (x && (usedId.has(x.id) || S.gInj && S.gInj[x.id])) { const y = subFor(b, p.team, usedId, p.team === 'o' ? 80 : bo - 4); if (y) { x = y; if (p.team === 'o' && S.car && /^(RB|WR\d|TE)$/.test(p.role) && !p.sk) { p.sk = 'S' + y.id; (S.subs = S.subs || {})[p.sk] = { id: y.id, n: y.n }; } } }
     usedId.add(x.id);
     const a = attrs({ ...x, pos: b }), B = ATB[b]; p.pl = x; p.at = a; p.pname = x.n; if (p.team === 'o' && (p.sk === 'RB2' || p.role === 'WR4')) (S.subs = S.subs || {})[p.sk || p.role] = { id: x.id, n: x.n }; p.dz = {}; { const mv = car && p.team === 'o' && x.id > 0 ? (fitOf(x) > 0 ? 2 : fitOf(x) < 0 ? -1 : 0) - (x.hurt ? 4 : 0) : 0; for (const k in a) p.dz[k] = a[k] - 84 - B[k] + mv; }
@@ -2319,7 +2338,12 @@ function dress() { const usedId = new Set(), car = S.car && CAR, used = {}, nums
 const DEFST = ['defplay', 'defair', 'defrun', 'defintro', 'defret'];
 // Lange Drives machen auch die Gegner-Defense müde, nach derselben Formel wie deine
 const oppDEn = () => clamp(100 - Math.max(0, (S.oPl || 0) - 3) * 5, 55, 100);
-const tired = p => p.team === 'd' && !DEFST.includes(state) && !S.ret && !S.cov && !S.practice ? 1 - (100 - oppDEn()) / 100 * 0.14 : p.team === 'o' && DEFST.includes(state) ? 1 - (100 - (S.dEn || 100)) / 100 * 0.14 : p.team === 'o' && S.en && S.en[p.sk || p.role] != null && !['defplay', 'defair', 'defrun', 'defintro'].includes(state) ? 1 - Math.max(0, 70 - S.en[p.sk || p.role]) / 70 * 0.09 : 1;
+const tired = p => p.team === 'd' && p.ek && S.oen && DEFST.includes(state) ? 1 - Math.max(0, 70 - S.oen[p.ek]) / 70 * 0.09 : p.team === 'd' && !DEFST.includes(state) && !S.ret && !S.cov && !S.practice ? 1 - (100 - oppDEn()) / 100 * 0.14 : p.team === 'o' && DEFST.includes(state) ? 1 - (100 - (S.dEn || 100)) / 100 * 0.14 : p.team === 'o' && S.en && S.en[p.sk || p.role] != null && !['defplay', 'defair', 'defrun', 'defintro'].includes(state) ? 1 - Math.max(0, 70 - S.en[p.sk || p.role]) / 70 * 0.09 : 1;
+// Gegner: gleiche Formel wie useEnergy. Nach jedem Spielzug kostet es den Ballträger Energie, die anderen erholen sich
+const OEK = ['RB', 'RB2', 'WR1', 'WR2', 'WR3', 'TE'];
+function oppEnergy() { const e0 = S.short ? 78 : 100, L = S.oLast; if (!S.oen) { S.oen = {}; OEK.forEach(k => { S.oen[k] = e0; }); S.oLast = null; return; } if (!S.oPlayed) return; S.oPlayed = 0;
+  OEK.forEach(k => { S.oen[k] = clamp(S.oen[k] + (L && L.k === k ? -(9 + (S.short ? 1.5 : 0) + Math.max(0, L.g) * 0.4 + Math.max(0, L.g - 25) * 0.35) : 7), 0, 100); }); S.oLast = null;
+  const e = S.oen.RB; if (!S.oRb2 && e < 45) S.oRb2 = true; else if (S.oRb2 && (e >= 85 || S.oen.RB2 < 30)) S.oRb2 = false; }
 function useEnergy(h, g) { S.en = S.en || {}; ['RB', 'RB2', 'WR1', 'WR2', 'WR3', 'WR4', 'TE', 'QB'].forEach(r => S.en[r] = clamp((S.en[r] == null ? 100 : S.en[r]) + (h && (h.sk || h.role) === r ? -(9 + (S.short ? 1.5 : 0) + Math.max(0, g) * 0.4 + Math.max(0, g - 25) * 0.35) : 7), 0, 100)); }
 // Kasten mit Balken für Kader, Draft, Free Agency und Antippen auf dem Feld
 function attrHtml(x) { const a = attrs(x); if (!a) return ''; const K = Object.keys(a).filter(k => a[k] >= 0 && !((k === 'blk') && /RB|WR/.test(baseP(x.pos))));
@@ -2889,6 +2913,15 @@ function chalResolve(booth) { const c = S.chal; if (!c) return; S.chal = null; $
   if (c.wrong) { c.apply(); if (!booth) { S.chN = (S.chN ?? 2) - 1; S.chW = (S.chW || 0) + 1; if (S.chW === 1) S.chN++; } flash(booth ? 'BOOTH REVIEW' : 'ENTSCHEIDUNG GEÄNDERT!', c.k === 'spot' ? 'Der Ball war weit genug – First Down!' : c.k === 'catch' ? 'Der Pass war gefangen!' : 'Der Ballträger war schon down – kein Fumble!', 2.2); }
   else { if (booth) return; S.chN = (S.chN ?? 2) - 1; S.tol = Math.max(0, (S.tol || 0) - 1); flash(booth ? 'BOOTH REVIEW' : 'ENTSCHEIDUNG BLEIBT', booth ? 'Die Entscheidung auf dem Feld wird bestätigt' : 'Challenge verloren – ein Timeout weg', 2); }
   msgTime = 2.2; hud(); }
+// Der Gegner hat dieselben Challenges wie du (2 pro Spiel, 3. nach einem Erfolg, Fehlschlag kostet ein Timeout) und wirft die Flagge ab 50 % Chance
+// Anfechten kann er seinen knappen Ballspot, einen Pass, der incomplete gegeben wurde, und einen verlorenen Fumble
+const CHX = { spot: ['die Ballposition', 'Der Ball war weit genug – First Down'], catch: ['den Pass', 'Der Pass war gefangen'], fum: ['den Fumble', 'Der Ballträger war schon down – kein Fumble'] };
+function oppChal(k, base, yes, no) { const pc = Math.round(clamp(base + gauss() * 0.75, 0.05, 0.95) * 20) * 5, wrong = Math.random() * 100 < pc, booth = chalBooth(), ab = teamAb(teamOpp);
+  if (booth ? !wrong : pc < 50 || (S.ochN ?? 2) < 1 || (S.otol ?? 3) < 1) return false;
+  state = 'dead'; drag = null; ball.air = null; $('dBtn').hidden = true; pending = 'ochal'; msgTime = 2; S.pt = 0; S.ptLive = false; S.ochT = (S.ochT || 0) + 1;
+  S.oCh = () => { if (wrong) { if (!booth) { S.ochN = (S.ochN ?? 2) - 1; S.ochW = (S.ochW || 0) + 1; if (S.ochW === 1) S.ochN++; } return yes(booth ? 'BOOTH REVIEW' : 'ENTSCHEIDUNG GEÄNDERT!', CHX[k][1]); }
+    S.ochN = (S.ochN ?? 2) - 1; S.otol = Math.max(0, (S.otol ?? 3) - 1); no('ENTSCHEIDUNG BLEIBT', `${ab} verliert ein Timeout`); };
+  flash(booth ? 'BOOTH REVIEW' : `🚩 CHALLENGE ${ab}`, booth ? `Der Replay-Assistent prüft ${CHX[k][0]} …` : `Der Gegner zweifelt ${CHX[k][0]} an …`, 2); hud(); return true; }
 const vib = p => { try { if (G.vib !== 'off' && navigator.vibrate) navigator.vibrate(p); } catch (_) {} };
 function endPlay(kind, note) {
   if (kind === 'int' && pickGo('int')) return;
@@ -3052,6 +3085,7 @@ function afterPlay() {
   const pl0 = S.playT || 0, live0 = S.ptLive;
   S.ptLive = false; S.defHold = false; S.playT = 0; S.chal = null; $('chalBtn').hidden = true;
   if (S.practice) return nextRep(false);
+  if (pending === 'ochal') { const go = S.oCh; S.oCh = null; pending = null; if (go) return go(); }
   if (pending === 'oppfg') { const c = S.oFg; pending = null; S.oFg = null; return oppDrive(c.o, '', c.note); }
   curEnd(); if (planClock(pl0, live0)) return;
   // 5× Pass Interference: der Coach nimmt dich raus – wie bei 5 QB-Turnovern
@@ -3111,28 +3145,35 @@ function afterPlay() {
 }
 // ---- Comeback-Szenarien: kurze Situationen im 4. Viertel, 1–3 Sterne ----
 const SCENS = [
-  { name: 'Two-Minute Drill', desc: '1:45 übrig, 4 Punkte hinten, Own 20, 1 Timeout – du brauchst einen Touchdown.', clock: 105, me: 16, opp: 20, spot: 20, tol: 1 },
-  { name: 'Field Goal zum Sieg', desc: '0:40 übrig, 2 Punkte hinten, Own 45, 2 Timeouts – ein Field Goal reicht.', clock: 40, me: 17, opp: 19, spot: 45, tol: 2 },
-  { name: 'Goal-Line-Drama', desc: '0:12 übrig, 4 Punkte hinten, Ball auf der gegnerischen 3 – Touchdown oder nichts.', clock: 12, me: 14, opp: 18, spot: 97, tol: 0 },
-  { name: 'Aus der eigenen Endzone', desc: '2:30 übrig, 3 Punkte hinten, Ball auf der eigenen 2, 3 Timeouts.', clock: 150, me: 21, opp: 24, spot: 2, tol: 3 },
-  { name: 'Hail Mary', desc: '0:06 übrig, 24 : 31, Ball auf der gegnerischen 45 – ein letzter Wurf. Danach: Extra Point und Overtime oder 2-Point zum Sieg?', clock: 6, me: 24, opp: 31, spot: 55, tol: 0, bonus: '2pt' },
+  { name: 'Two-Minute Drill', desc: '1:45 · 16:20 · Own 20 · 1 Timeout. Du brauchst einen Touchdown.', clock: 105, me: 16, opp: 20, spot: 20, tol: 1 },
+  { name: 'Field Goal zum Sieg', desc: '0:40 · 17:19 · Own 45 · 2 Timeouts. Ein Field Goal reicht.', clock: 40, me: 17, opp: 19, spot: 45, tol: 2 },
+  { name: 'Goal-Line-Drama', desc: '0:12 · 14:18 · Opp 3. Touchdown oder nichts.', clock: 12, me: 14, opp: 18, spot: 97, tol: 0 },
+  { name: 'Aus der eigenen Endzone', desc: '2:30 · 21:24 · Own 2 · 3 Timeouts. Ein Touchdown muss her.', clock: 150, me: 21, opp: 24, spot: 2, tol: 3 },
+  { name: 'Hail Mary', desc: '0:06 · 24:31 · Opp 45. Letzter Wurf, danach XP oder 2-Point.', clock: 6, me: 24, opp: 31, spot: 55, tol: 0, bonus: '2pt' },
 ];
-// Entscheidungen des Head Coach: normales Spiel ab einer bestimmten Lage, bis zum Abpfiff (auch Overtime)
+// Bis zum Abpfiff: normales Spiel ab einer bestimmten Lage, bis zum Abpfiff (auch Overtime)
 const SITS = [
-  { id: 's0', name: '4th & 2', desc: '1:10 übrig, 3 Punkte hinten, 4th & 2 an der gegnerischen 40, 1 Timeout. Field Goal aus 57 Yards zum Ausgleich – oder ausspielen?', clock: 70, me: 17, opp: 20, spot: 60, down: 4, togo: 2, tol: 1 },
-  { id: 's1', name: '2-Point zum Sieg?', desc: 'Touchdown 6 Sekunden vor Schluss, jetzt 20 : 21. Extra Point und Overtime – oder die 2-Point-Conversion zum Sieg?', clock: 6, me: 20, opp: 21, kind: 'pat', tol: 0 },
-  { id: 's2', name: '4th & Goal', desc: '0:20 übrig, 3 Punkte hinten, 4th & 2 an der gegnerischen 2, kein Timeout. Field Goal für die Overtime – oder Touchdown?', clock: 20, me: 21, opp: 24, spot: 98, down: 4, togo: 2, tol: 0 },
-  { id: 's3', name: 'Der letzte Stopp', desc: '1:50 übrig, 4 Punkte vorn. Der Gegner hat den Ball an seiner 30 – deine Defense muss halten.', clock: 110, me: 24, opp: 20, kind: 'def', start: 30, tol: 1 },
-  { id: 's4', name: 'Four-Minute Offense', desc: '4:00 übrig, 3 Punkte vorn, Ball auf der eigenen 25. Hol First Downs und lass die Uhr laufen.', clock: 240, me: 20, opp: 17, spot: 25, down: 1, togo: 10, tol: 2 },
-  { id: 's5', name: 'Das ganz große Comeback', desc: 'Mitte des 3. Viertels, 3 : 28. 25 Punkte Rückstand – lange Mission.', q: 3, share: 0.57, me: 3, opp: 28, spot: 25, down: 1, togo: 10, tol: 3 },
+  { id: 's0', name: '4th & 2', desc: '1:10 · 17:20 · Opp 40 · 1 Timeout. Field Goal aus 57 Yards oder ausspielen?', clock: 70, me: 17, opp: 20, spot: 60, down: 4, togo: 2, tol: 1 },
+  { id: 's1', name: '2-Point zum Sieg?', desc: '0:06 · 20:21 nach Touchdown. Extra Point oder 2-Point zum Sieg?', clock: 6, me: 20, opp: 21, kind: 'pat', tol: 0 },
+  { id: 's2', name: '4th & Goal', desc: '0:20 · 21:24 · 4th & 2 an der Opp 2. Field Goal oder Touchdown?', clock: 20, me: 21, opp: 24, spot: 98, down: 4, togo: 2, tol: 0 },
+  { id: 's3', name: 'Der letzte Stopp', desc: '1:50 · 24:20 · Gegner an seiner 30. Deine Defense muss halten.', clock: 110, me: 24, opp: 20, kind: 'def', start: 30, tol: 1 },
+  { id: 's4', name: 'Four-Minute Offense', desc: '4:00 · 20:17 · Own 25. First Downs holen, Uhr laufen lassen.', clock: 240, me: 20, opp: 17, spot: 25, down: 1, togo: 10, tol: 2 },
+  { id: 's5', name: 'Das ganz große Comeback', desc: '3. Viertel · 3:28 · Own 25. Lange Mission.', q: 3, share: 0.57, me: 3, opp: 28, spot: 25, down: 1, togo: 10, tol: 3 },
+  { id: 's6', name: 'Onside Kick?', desc: '1:50 · 17:20 · 3 Timeouts. Onside Kick oder tief kicken?', clock: 110, me: 17, opp: 20, kind: 'ko', tol: 3 },
+  { id: 's7', name: 'Goal-Line-Stopp', desc: '0:45 · 21:17 · Gegner 1st & Goal an deiner 3. Halte ihn auf.', clock: 45, me: 21, opp: 17, kind: 'def', start: 97, goal: 1, tol: 2 },
+  { id: 's8', name: 'Field Goal im Sturm', desc: '0:04 · 17:19 · Field Goal aus 49 Yards. Ziel gegen den Wind.', clock: 4, me: 17, opp: 19, spot: 68, down: 4, togo: 8, tol: 0, wx: 'storm' },
+  { id: 's9', name: 'Comeback im Schnee', desc: '6:00 · 10:20 · Own 25. Du brauchst zwei Scores.', clock: 360, me: 10, opp: 20, spot: 25, down: 1, togo: 10, tol: 3, wx: 'snow' },
+  { id: 's10', name: 'Hail Mary abwehren', desc: '0:05 · 24:20 · Gegner an der 50. Ein letzter Wurf.', clock: 5, me: 24, opp: 20, kind: 'def', start: 50, hail: 1, tol: 0 },
 ];
 let lastSit = null;
-function newSit(i) { const c = SITS[i]; lastSit = i; newGame(); const q = c.q || 4, clock = c.share ? Math.round((S.qlen || 900) * c.share) : c.clock;
+function newSit(i) { const c = SITS[i]; lastSit = i; misTab = 1; newGame(); const q = c.q || 4, clock = c.share ? Math.round((S.qlen || 900) * c.share) : c.clock;
   const qp = [0, 0, 0, 0], oqp = [0, 0, 0, 0]; qp[q - 1] = c.me; oqp[q - 1] = c.opp;
   Object.assign(S, { sit: { i }, scen: null, q, clock, score: c.me, opp: c.opp, qp, oqp, spot: c.spot || 97, down: c.down || 1, line: Math.min(100, (c.spot || 97) + (c.togo || 10)), tol: c.tol, ret: null, lastRun: 0, recv2: 'opp', tmw: {} });
-  if (c.kind === 'def') { S.defFreq = 1; S.oppStart = c.start; startDefPlay(c.start, '', ''); }
+  if (c.wx) { S.stad = 'classic'; S.wx = c.wx; S.tc = c.wx === 'snow' ? -3 : 11; S.wnd = c.wx === 'storm' ? { wx: 'storm', sp: rnd(25, 30), an: rnd(-0.15, 0.15) + (Math.random() < 0.5 ? Math.PI : 0) } : null; }
+  if (c.kind === 'def') { S.defFreq = 1; S.oppStart = c.start; if (c.goal || c.hail) startDefPlay(c.start, '', '', { down: 1, line: c.goal ? 100 : Math.min(100, c.start + 10), hail: !!c.hail }); else startDefPlay(c.start, '', ''); }
+  else if (c.kind === 'ko') { S.defFreq = 1; S.covOn = true; koChoice('', ''); }
   else { setupPlay(); if (c.kind === 'pat') { S.ptSave = 0; S.pt = 0; S.td = 1; LASTREP = null; ['snap', 'audible', 'timeout', 'spike', 'fourth', 'formBtn'].forEach(id => $(id).hidden = true); showPat(); } }
-  hud(); flash(c.name, c.desc, 4); }
+  $('replayBtn').hidden = true; hud(); flash(c.name, c.desc, 4); }
 function sitOver(benched) { state = 'over'; const c = SITS[S.sit.i], win = !benched && S.score > S.opp; let stars = 0; if (win) { stars = 1; if (!S.int && !S.fum) stars++; if (!S.ot) stars++; }
   const st = loadStars(); if (stars > (st[c.id] || 0)) { st[c.id] = stars; try { localStorage.setItem('pp-scen', JSON.stringify(st)); } catch (_) {} }
   const tt = $('overTitle'); tt.classList.remove('benched', 'champ'); tt.innerHTML = win ? `Gewonnen! ${starHtml(stars)}` : S.score === S.opp ? 'Unentschieden' : 'Verloren'; document.querySelectorAll('#over .champbox, #over .confetti').forEach(x => x.remove());
@@ -3153,20 +3194,24 @@ let lastScen = null;
 // Sterne mit Häkchen: geholt oder nicht
 const starList = L => `<ul class="stl">${L.map(([t0, ok]) => `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓' : '✗'}</b>${t0}</li>`).join('')}</ul>`;
 function starShow(L) { const e = $('starL') || (() => { const d = document.createElement('div'); d.id = 'starL'; $('overText').after(d); return d; })(); e.innerHTML = L ? starList(L) : ''; e.hidden = !L; }
-// Reihenfolge wie in der Liste: erst die Drives, dann die Entscheidungen
+// Reihenfolge wie in der Liste: erst Letzter Drive, dann Bis zum Abpfiff
 function nextMis() { const k = S && S.sit ? SCENS.length + lastSit : S && S.scen && S.scen.i != null ? S.scen.i : -1; return k >= 0 && k + 1 < SCENS.length + SITS.length ? k + 1 : -1; }
 function misNextSync(win) { const n = win ? nextMis() : -1, b = $('scenNext'); b.hidden = n < 0; if (n >= 0) b.title = n < SCENS.length ? SCENS[n].name : SITS[n - SCENS.length].name; $('again').classList.toggle('ghost', n >= 0); }
+let misTab = 0; // 0 = Letzter Drive, 1 = Bis zum Abpfiff; merkt sich den zuletzt gespielten Bereich
 function renderScens() {
   const st = loadStars();
-  $('scenList').innerHTML = SCENS.map((c, i) => `<button type="button" class="scen" data-i="${i}"><span>${c.name}<small>${c.desc}</small></span><span class="st">${starTxt(st[i] || 0)}</span></button>`).join('') +
-    `<h3 class="hofh" style="margin:12px 0 0">Entscheidungen des Head Coach</h3><p class="scenhow" style="margin:0">Du spielst bis zum Spielende weiter, mit allen Möglichkeiten: Punt, Field Goal, Defense, Overtime. Gewinnen = ★ · ohne Turnover = ★ · ohne Overtime = ★</p>` +
-    SITS.map((c, i) => `<button type="button" class="scen" data-s="${i}"><span>${c.name}<small>${c.desc}</small></span><span class="st">${starTxt(st[c.id] || 0)}</span></button>`).join('');
+  const sum = L => L.reduce((a, k) => a + (st[k] || 0), 0), T = [['Letzter Drive', sum(SCENS.map((c, i) => i)), SCENS.length], ['Bis zum Abpfiff', sum(SITS.map(c => c.id)), SITS.length]];
+  $('misTabs').innerHTML = T.map(([n, v, m], i) => `<button type="button" role="tab" class="mtab" data-mt="${i}" aria-selected="${misTab === i}">${n}<small>★ ${v}/${m * 3}</small></button>`).join('');
+  $('misHow').textContent = misTab ? 'Du spielst die Partie zu Ende, mit Offense und Defense. ★ Sieg · ★ ohne Turnover · ★ ohne Overtime' : 'Ein Drive entscheidet. ★ Sieg · ★ ein Viertel der Zeit übrig (Hail Mary: 2-Point) · ★ ohne Sack und Interception';
+  $('scenList').innerHTML = misTab ? SITS.map((c, i) => `<button type="button" class="scen" data-s="${i}"><span>${c.name}<small>${c.desc}</small></span><span class="st">${starTxt(st[c.id] || 0)}</span></button>`).join('') :
+    SCENS.map((c, i) => `<button type="button" class="scen" data-i="${i}"><span>${c.name}<small>${c.desc}</small></span><span class="st">${starTxt(st[i] || 0)}</span></button>`).join('');
+  document.querySelectorAll('.mtab').forEach(b => b.addEventListener('click', () => { misTab = +b.dataset.mt; renderScens(); $('scenModal').querySelector('.card').scrollTop = 0; $('misTabs').children[misTab].focus(); }));
   document.querySelectorAll('.scen').forEach(b => b.addEventListener('click', () => { $('scenModal').hidden = true; if (b.dataset.s != null) newSit(+b.dataset.s); else newScenario(+b.dataset.i); }));
 }
 function newScenario(i) {
-  const c = SCENS[i]; lastScen = i; newGame();
+  const c = SCENS[i]; lastScen = i; misTab = 0; newGame();
   Object.assign(S, { scen: { i, startClock: c.clock }, q: 4, clock: c.clock, score: c.me, opp: c.opp, qp: [0, 0, 0, c.me], oqp: [0, 0, 0, c.opp], spot: c.spot, down: 1, line: Math.min(100, c.spot + 10), tol: c.tol });
-  setupPlay(); flash(c.name, `Wetter: ${wx().name} · ${c.desc}`, 3);
+  $('replayBtn').hidden = true; setupPlay(); flash(c.name, `Wetter: ${wx().name} · ${c.desc}`, 3);
 }
 function scenAfter() {
   if (S.score > S.opp) { S.clock = Math.max(0, S.clock - (pending === 'pat' ? 0 : S.pt)); return scenEnd(true); }
@@ -5895,7 +5940,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.4.0',N=['Gleiche Regeln für dich und den Gegner', 'Knopf für die nächste Mission', 'Sterne als Liste: geholt oder nicht'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.5.0',N=['Missionen kürzer, per Button getrennt, 5 neue', 'Gegner: Challenges und müde Ballträger wie du', 'Mit Kickoff wählst du, wann Rückenwind kommt'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
