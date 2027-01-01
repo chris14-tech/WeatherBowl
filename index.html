@@ -354,6 +354,8 @@ body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
 .wnd u{display:inline-block;text-decoration:none;font:700 12px/9px Inter,sans-serif;color:#cfd8e6}.wnd em{font-size:10px;margin:0 0 0 3px;white-space:nowrap}.wnd.hi u,.wnd.hi em{color:#ffd23f}
 #dcall{gap:6px}#dcall>span{flex:1 1 100%;text-align:center;font-size:12.5px;opacity:.9}#dcall button{flex:1 1 0;min-height:48px;font-size:16px;white-space:nowrap;padding:6px 8px}@media(max-width:600px){#dcall{width:auto}}
 @media(max-height:560px) and (orientation:landscape){#dcall{width:104px}#dcall>span{display:none}#dcall button{flex:0 0 auto;min-height:44px;font-size:14px}}
+#scenNext{order:-1}#again.ghost,#scenPick{background:transparent;color:inherit;border:2px solid var(--yellow)}.stl{list-style:none;margin:0 0 12px!important;padding:0!important;display:flex;flex-direction:column;gap:3px}.stl li{display:flex;gap:8px;opacity:.75}.stl li b{width:18px;color:#d9534f}.stl li.ok{opacity:1}.stl li.ok b{color:#2fae5b}
+@media(max-width:350px){#best .two,.to .rec2{font-size:10px!important}}
 </style>
 </head>
 <body>
@@ -625,7 +627,7 @@ body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
       <div class="card wide" style="max-width:980px">
         <h2 id="overTitle">Spiel vorbei</h2>
         <p id="overText"></p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px"><button class="btn" id="again" type="button">Neues Spiel</button><button class="btn" id="scenPick" type="button" hidden>Andere Mission</button><button class="btn" id="toMenu" type="button" style="background:transparent;color:inherit;border:2px solid rgba(127,127,127,.5)">Menü</button></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px"><button class="btn" id="again" type="button">Neues Spiel</button><button class="btn" id="scenNext" type="button" hidden>▶ Nächste Mission</button><button class="btn" id="scenPick" type="button" hidden>Andere Mission</button><button class="btn" id="toMenu" type="button" style="background:transparent;color:inherit;border:2px solid rgba(127,127,127,.5)">Menü</button></div>
         <table class="qt" id="overQ"></table>
         <div class="stats" id="overStats"></div>
         <div id="overPS"></div>
@@ -973,12 +975,12 @@ const OWN_TXT = { td: 'Touchdown', fg: 'Field Goal', punt: 'Punt', int: 'Interce
 const offM = () => S && S.car && CAR && CAR.roster && CAR.roster.QB ? clamp(1 + (unitOvr(POS_O) - 76) * 0.014, 0.65, 1.32) : 1;
 function simOwn(spot, pre) {
   const lvlMul = { easy: 1.25, mid: 1, hard: 0.8, legend: 0.68 }[S.lvl] || 1;
-  const td = Math.min(0.6, Math.max(0.07, 0.1 + (spot - 20) * 0.0065)) * lvlMul * offM(), fg = Math.min(0.3, Math.max(0.08, 0.12 + (spot - 20) * 0.003));
+  const td = Math.min(0.6, Math.max(0.07, 0.1 + (spot - 20) * 0.0065)) * lvlMul * offM(), fg = Math.min(0.3, Math.max(0.08, 0.12 + (spot - 20) * 0.003)) * (1 - windLoss(42, 1) * 1.3);
   const r = Math.random(); let res;
   if (r < td) res = 'td'; else if (r < td + fg) res = 'fg';
   else { const k = Math.random(); res = k < 0.7 ? 'punt' : k < 0.82 ? 'int' : k < 0.9 ? 'fumble' : 'downs'; }
   if (spot <= 5 && Math.random() < 0.06) res = 'safety';
-  const time = rnd(110, 330) * (S.qlen || 900) / 900, pts = res === 'td' ? 7 : res === 'fg' ? 3 : 0;
+  const time = rnd(110, 330) * (S.qlen || 900) / 900, pts = res === 'td' ? 6 + (Math.random() < clamp(1 - 0.05 * wx().kick - windLoss(33, 1), 0.6, 0.98) ? 1 : 0) : res === 'fg' ? 3 : 0;
   S.score += pts; S.qp[S.q - 1] += pts; if (res === 'safety') { S.opp += 2; S.oqp[S.q - 1] += 2; }
   (S.dl = S.dl || []).push({ t: 'me', res, q: S.q, sim: true, time });
   const ev = runClock(time);
@@ -1043,7 +1045,7 @@ const DRIVES = {
   downs: [[1, () => [ri(30, 70), 'Defense hält beim 4th Down', y => `Ballbesitz auf ${lbl(y)}`]]],
 };
 function startDrive(kind, pre = '', fixed, ftitle) {
-  S.dCur = null; S.rzIn = 0;
+  S.dCur = null; S.oPl = 0; S.rzIn = 0;
   const list = DRIVES[kind], sum = list.reduce((a, [w]) => a + w, 0);
   let r = Math.random() * sum, pick = list[0];
   for (const e of list) { r -= e[0]; if (r <= 0) { pick = e; break; } }
@@ -1252,7 +1254,7 @@ function covEnd(how, who) { if (S.cov && S.cov.pick) return pickEnd(how, who); c
   // Fumble beim Return: selten, dann gehört der Ball dir
   if (how === 'tackle' && Math.random() < 0.01) { pending = 'covfum'; S.covSpot = y; return flash('FUMBLE!', 'Deine Coverage erobert den Ball!', 2); }
   // Holding des Return-Teams: 6 %
-  if ((how === 'tackle' || how === 'td' || how === 'oob') && Math.random() < 0.06) { const h = P.filter(p => p.role === 'BLK' && p.eng); if (h.length) { const b = pick(h), fy = clamp(Math.max(y, Math.round(b.y)) + 10, 1, 99); flagMark = { x: b.x + 0.8, y: b.y }; S.oppStart = 100 - fy; S.flags = (S.flags || 0) + 1; S.fO = (S.fO || 0) + 1;
+  if ((how === 'tackle' || how === 'td' || how === 'oob') && Math.random() < 0.05) { const h = P.filter(p => p.role === 'BLK' && p.eng); if (h.length) { const b = pick(h), fy = clamp(Math.max(y, Math.round(b.y)) + 10, 1, 99); flagMark = { x: b.x + 0.8, y: b.y }; S.oppStart = 100 - fy; S.flags = (S.flags || 0) + 1; S.fO = (S.fO || 0) + 1;
     return flash('FLAG!', `Holding beim Return${how === 'td' ? ' – Touchdown zählt nicht!' : ''} · Gegner startet auf seiner ${S.oppStart}`, 2.2); } }
   if (how === 'td') { pending = 'covtd'; return flash('TOUCHDOWN Gegner', `${Math.round(F.land)}-Yard-Return – nicht erwischt`, 2); }
   const st = how === 'tb' ? 35 : how === 'tb20' ? 20 : ko && (how === 'tackle' || how === 'oob') && R.y >= 100 ? (F.land >= 100 ? 35 : 20) : how === 'oob40' ? 40 : 100 - (how === 'downed' ? Math.min(99, Math.round(F.land)) : how === 'fair' ? Math.min(99, Math.round(R.y)) : y); S.oppStart = clamp(st, 1, 99);
@@ -1620,6 +1622,7 @@ function startDefPlay(start, ev, note, ser) {
   hud();
 }
 const defenders = () => P.filter(p => p.team === 'o');
+const STRIPSK = 0.1; // Fumble beim Sack: bei beiden Teams gleich
 const OM = () => clamp((S && S.oppMul) || 1, 0.6, 1.8); // Stärke des Gegners (Gegnerwahl, Karriere-Stufe, Regler, Taktiker)
 const OFN = { sg: 'Shotgun', i: 'I-Formation', jumbo: 'Jumbo', trips: 'Trips', empty: 'Empty' }, OFH = { sg: 'eher Pass', i: 'oft Lauf', jumbo: 'fast immer Lauf', trips: 'Pass zur starken Seite', empty: 'sicher Pass' };
 const oppHurry = () => (S.q === 2 && S.clock <= 120) || (S.q >= 4 && S.clock <= 150 && S.opp <= S.score);
@@ -1681,7 +1684,10 @@ function defSwitch() { if (!defU || !['defplay', 'defair', 'defrun'].includes(st
 function stepDef(dt) {
   const c = defCtx, Ly = c.Ly, focusY = c.carrier ? c.carrier.y : ball.air ? ball.y : Ly;
   cam += ((camBall() && state === 'defrun' ? focusY - view.h * 0.24 : Math.min(Ly + 9, focusY + 12) - view.h * 0.72 + (state === 'defintro' && narrow() ? 3.5 : 0)) - cam) * Math.min(1, dt * 4);
-  if (state === 'defintro') { c.intro -= dt; if (c.intro <= 0 && !S.scen && Math.random() < (S.home !== false && (S.loud || S.stad === 'dome') ? 0.025 : 0.01)) { state = 'dead'; S.flags = (S.flags || 0) + 1; S.fO = (S.fO || 0) + 1; return defNext(Math.max(1, c.start - Math.min(5, Math.floor(c.start / 2))), 'FLAG!', 'False Start des Gegners – 5 Yards zurück', 0); }
+  if (state === 'defintro') { c.intro -= dt; if (c.intro <= 0 && !S.scen && !c.pf) { c.pf = 1; const r = Math.random(), nz = S.home !== false ? (S.loud ? 0.06 : S.stad === 'dome' ? 0.045 : 0.025) : 0, fs = 0.009 + nz, bk = Math.min(5, Math.floor(c.start / 2)), fw = Math.min(5, Math.floor((100 - c.start) / 2));
+      // wie bei dir: False Start (auswärts öfter), Illegal Formation und Offside der Defense – der Down wird wiederholt
+      if (r < fs + 0.004) { S.flags = (S.flags || 0) + 1; S.fO = (S.fO || 0) + 1; c.down--; return defNext(Math.max(1, c.start - bk), 'FLAG!', `${r < fs ? 'False Start' : 'Illegal Formation'} des Gegners – ${bk} Yards zurück`, 0, false, true); }
+      if (r < fs + 0.013) { S.flags = (S.flags || 0) + 1; S.myPen = (S.myPen || 0) + 1; const dl = defenders().find(d => d.role === 'DL'); if (dl) flagMark = { x: dl.x, y: dl.y }; c.down--; return defNext(c.start + fw, 'FLAG gegen dich!', `Offside${dl && dl.pname ? ' von ' + dl.pname : ' deiner Defense'} – ${fw} Yards für den Gegner`, 0, false, true); } }
     if (c.intro <= 0) { state = 'defplay'; S.playT = 0; const sh = t - (c.t0 || t) - 1.4; P.forEach(p => { if (p.holdUntil) p.holdUntil += sh; }); applyCall(c); $('dcall').hidden = true; $('timeout').hidden = true; } return; }
   c.t += dt; autoRush();
   // Gegner: Routen / Lauf
@@ -1758,7 +1764,7 @@ function stepDef(dt) {
   if (!c.run && state === 'defplay' && defenders().some(d => (d.role === 'DL' || d.blitz) && dist(d, c.oq) < 1.7)) {
     S.defSk = (S.defSk || 0) + 1; dStat(defenders().find(d => (d.role === 'DL' || d.blitz) && dist(d, c.oq) < 1.7), 'sk');
     if (c.oq.y > 100) return defSafety('Deine D-Line sackt den QB in seiner eigenen Endzone');
-    if (!S.scen && Math.random() < 0.08) { defU = defenders().find(d => (d.role === 'DL' || d.blitz) && dist(d, c.oq) < 1.7) || defU; return looseBall(c.oq, 'STRIP-SACK!'); }
+    if (!S.scen && Math.random() < STRIPSK) { defU = defenders().find(d => (d.role === 'DL' || d.blitz) && dist(d, c.oq) < 1.7) || defU; return looseBall(c.oq, 'STRIP-SACK!'); }
     return defNext(Math.max(1, c.start - 7), 'SACK!', 'Deine D-Line erwischt den QB – −7 Yards', rnd(28, 38));
   }
   defenders().forEach(d => {
@@ -1855,7 +1861,7 @@ function defLand() {
   if (ai < 1.1 && Math.random() < (c.rsk ? 0.06 : 0.02) * (1 + gp('dball') * 0.5) * clamp(1 + Z(aiD, 'fng') * 0.03, 0.4, 2) * (1 + (c.press || 0) * 0.5)) { S.myInt = (S.myInt || 0) + 1; dStat(aiD, 'dint'); aiD.x = pt.x; aiD.y = pt.y; defU = aiD; return defRet(aiD, 'INTERCEPTION!', `${aiD.pname || 'Deine Defense'} fängt den Pass ab`, 'int'); }
   if (ai < 1.5 && Math.random() < ({ easy: 0.36, mid: 0.29, hard: 0.24, legend: 0.19 }[S.lvl] || 0.38) * (ai < 1 ? 1 : 0.6) * clamp(1 - (OM() - 1) * 0.4, 0.7, 1.2)) return Math.random() < 0.2 ? tipBall(aiD) : defNext(c.start, 'Pass Breakup!', 'Deine Defense wehrt ab – incomplete', rnd(5, 9));
   if (dist(a.target, pt) > 1.6 + wx().catchR) return defNext(c.start, 'Incomplete', 'Ungenau geworfen – der Receiver kommt nicht ran', rnd(5, 9));
-  if (!S.scen && Math.random() < 0.012) { const back = Math.min(10, Math.floor(c.start / 2)); S.flags = (S.flags || 0) + 1; S.fO = (S.fO || 0) + 1; S.oppPen2 = (S.oppPen2 || 0) + 1; flagMark = { x: a.target.x, y: a.target.y }; c.down--; ruleTip('opi'); return defNext(Math.max(1, c.start - back), 'FLAG!', `Offensive Pass Interference – ${a.target.label} stößt deinen Verteidiger weg, ${back} Yards zurück, Down wird wiederholt`, rnd(5, 9), false, true); }
+  if (!S.scen && Math.random() < 0.004) { const back = Math.min(10, Math.floor(c.start / 2)); S.flags = (S.flags || 0) + 1; S.fO = (S.fO || 0) + 1; S.oppPen2 = (S.oppPen2 || 0) + 1; flagMark = { x: a.target.x, y: a.target.y }; c.down--; ruleTip('opi'); return defNext(Math.max(1, c.start - back), 'FLAG!', `Offensive Pass Interference – ${a.target.label} stößt deinen Verteidiger weg, ${back} Yards zurück, Down wird wiederholt`, rnd(5, 9), false, true); }
   if (Math.random() < dropP(a.target)) return defNext(c.start, 'Fallen gelassen!', `${a.target.pname || 'Der Receiver'} lässt den Ball durch die Hände rutschen`, rnd(5, 9));
   // Gefangen: jetzt den Receiver tackeln
   c.carrier = a.target; ball.holder = a.target; ball.air = null; state = 'defrun'; a.target.cs = (a.target.cs || 0) * 0.3; // nach dem Fang erst drehen, dann beschleunigen
@@ -1910,15 +1916,20 @@ function defTackle(how, who) {
   if (gain >= 100 - c.start) return defEnd(simOppTD(), 'TOUCHDOWN Gegner', 'Nicht mehr erwischt');
   if (Math.random() < 0.003 && c.start + gain < 85 && !S.scen) { const ej = Math.random() < 0.15, w = who || defU; S.myPen = (S.myPen || 0) + 1; S.flags = (S.flags || 0) + 1; flagMark = { x: c.carrier.x, y: c.carrier.y }; if (ej && w) { S.myEj = (S.myEj || 0) + 1; if (w.src) { w.src.ej = 1; (S.gInj = S.gInj || {})[w.src.id] = 1; } } ruleTip('rough'); const fy = Math.min(15, Math.floor((100 - c.start - gain) / 2)); return defNext(Math.min(99, c.start + gain + fy), 'FLAG gegen dich!', `Unnecessary Roughness – +${gain + fy} Yards für den Gegner, First Down${ej ? ` · EJECTION: ${w && w.pname ? w.pname : 'dein Spieler'} muss vom Feld` : ''}`, rnd(25, 35), true); }
   if (Math.random() < 0.005 && c.start + gain < 99) { const fy = Math.min(15, Math.floor((100 - c.start - gain) / 2)); S.flags = (S.flags || 0) + 1; S.myPen = (S.myPen || 0) + 1; flagMark = { x: c.carrier.x, y: c.carrier.y }; return defNext(Math.min(99, c.start + gain + fy), 'FLAG gegen dich!', `Facemask beim Tackle – +${gain + fy} Yards für den Gegner, First Down`, rnd(25, 35), true); }
-  if (how !== 'Ins Aus gedrängt' && !S.scen && Math.random() < 0.011 * wx().fum) { defU = who || defU || nearestDef(c.carrier); return looseBall(c.carrier, 'FUMBLE!'); } // auch normale Tackles schlagen den Ball mal raus (NFL: etwa jeder 100.)
+  if (how !== 'Ins Aus gedrängt' && !S.scen && Math.random() < 0.011 * wx().fum * clamp(1 - Z(c.carrier, 'fng') * 0.03 + Z(who, 'kra') * 0.015, 0.4, 1.9)) { defU = who || defU || nearestDef(c.carrier); return looseBall(c.carrier, 'FUMBLE!'); } // auch normale Tackles schlagen den Ball mal raus (NFL: etwa jeder 100.)
   defNext(Math.min(99, c.start + gain), how, `${gain >= 0 ? '+' : ''}${gain} Yards für den Gegner`, how === 'Ins Aus gedrängt' ? ((S.q === 2 && S.clock <= 120) || (S.q >= 4 && S.clock <= 300) ? rnd(5, 9) : rnd(15, 24)) : rnd(25, 40));
 }
 function defSafety(why) { unlockAch('safety'); S.mySaf = (S.mySaf || 0) + 1; defEnd({ res: 'safety', time: rnd(6, 12) }, 'SAFETY!', `${why} – +2 Punkte für dich und der Ball`); }
 // Gegner-Serie Down für Down: nach jedem Spielzug geht es mit dem nächsten Versuch weiter
 function defNext(spot, title, sub, pt, auto1st, noPen) {
   const c = defCtx; spot = Math.max(1, Math.min(99, spot)); S.oE = spot;
+  // Strafen deiner Defense beim Pass – so oft wie bei der Gegner-Defense gegen dich
+  if (!noPen && !auto1st && !S.scen && !c.run && !c.scr && !c.hail && !/FLAG|SACK/.test(title || '')) { const r = Math.random(), A = ball.air, inc = /^(Incomplete|Pass Breakup|Fallen)/.test(title || ''), cb = defenders().find(d => d.label === 'CB'), go = (sp, tx, w) => { S.flags = (S.flags || 0) + 1; S.myPen = (S.myPen || 0) + 1; if (w) flagMark = { x: w.x, y: w.y }; return defNext(Math.min(99, sp), 'FLAG gegen dich!', tx, rnd(5, 9), true, true); }, hf = (b, n) => Math.min(n, Math.floor((100 - b) / 2));
+    if (r < 0.006) { ruleTip('rough'); return go(spot + hf(spot, 15), `Roughing the Passer – +${hf(spot, 15)} Yards, First Down`, c.oq); }
+    if (r < 0.02 && spot < c.line) return go(c.start + hf(c.start, 5), `Defensive Holding – +${hf(c.start, 5)} Yards, First Down`, cb);
+    if (inc && A && A.target && r > 0.985 && 100 - A.ty > c.start && A.ty > 0 && dist(A.target, { x: A.tx, y: A.ty }) < 2.5) return go(Math.round(100 - A.ty), `Pass Interference – Ball am Ort des Fouls, First Down`, A.target); }
   // Holding der Gegner-Offense: du nimmst die Strafe (10 Yards zurück, Down wiederholen) oder das Ergebnis (z. B. wenn er Yards verloren hat und jetzt 4th Down ist)
-  if (!noPen && !auto1st && !S.scen && !/FLAG|SACK/.test(title || '') && Math.random() < 0.018) { const back = Math.min(10, Math.floor(c.start / 2)), acc = Math.max(1, c.start - back), g = spot - c.start, nd = spot >= c.line ? 'First Down' : c.down >= 4 ? 'Turnover on Downs' : `${DN(c.down + 1)} Down`;
+  if (!noPen && !auto1st && !S.scen && !/FLAG|SACK/.test(title || '') && !/^(Incomplete|Pass Breakup|Fallen)/.test(title || '') && Math.random() < (c.run ? 0.02 : 0.012)) { const back = Math.min(10, Math.floor(c.start / 2)), acc = Math.max(1, c.start - back), g = spot - c.start, nd = spot >= c.line ? 'First Down' : c.down >= 4 ? 'Turnover on Downs' : `${DN(c.down + 1)} Down`;
     S.flags = (S.flags || 0) + 1; S.fO = (S.fO || 0) + 1; const ol = P.find(p => p.role === 'OL' && p.team === 'd'); flagMark = ol ? { x: ol.x, y: ol.y } : null;
     return penChoice(`🚩 <b>Holding gegen die Gegner-Offense</b> – Strafe: ${back} Yards zurück, ${DN(c.down)} Down wird wiederholt. Oder das Ergebnis behalten: ${g >= 0 ? '+' : ''}${g} Yards, ${nd}.`, `Strafe (−${back})`, `Ergebnis (${nd})`,
       () => { S.oppPen2 = (S.oppPen2 || 0) + 1; c.down--; defNext(acc, 'Strafe angenommen', `${back} Yards zurück`, pt, false, true); },
@@ -2306,7 +2317,9 @@ function dress() { const usedId = new Set(), car = S.car && CAR, used = {}, nums
 }
 // Müdigkeit: wer oft läuft, wird langsamer und erholt sich, wenn andere den Ball haben
 const DEFST = ['defplay', 'defair', 'defrun', 'defintro', 'defret'];
-const tired = p => p.team === 'o' && DEFST.includes(state) ? 1 - (100 - (S.dEn || 100)) / 100 * 0.14 : p.team === 'o' && S.en && S.en[p.sk || p.role] != null && !['defplay', 'defair', 'defrun', 'defintro'].includes(state) ? 1 - Math.max(0, 70 - S.en[p.sk || p.role]) / 70 * 0.09 : 1;
+// Lange Drives machen auch die Gegner-Defense müde, nach derselben Formel wie deine
+const oppDEn = () => clamp(100 - Math.max(0, (S.oPl || 0) - 3) * 5, 55, 100);
+const tired = p => p.team === 'd' && !DEFST.includes(state) && !S.ret && !S.cov && !S.practice ? 1 - (100 - oppDEn()) / 100 * 0.14 : p.team === 'o' && DEFST.includes(state) ? 1 - (100 - (S.dEn || 100)) / 100 * 0.14 : p.team === 'o' && S.en && S.en[p.sk || p.role] != null && !['defplay', 'defair', 'defrun', 'defintro'].includes(state) ? 1 - Math.max(0, 70 - S.en[p.sk || p.role]) / 70 * 0.09 : 1;
 function useEnergy(h, g) { S.en = S.en || {}; ['RB', 'RB2', 'WR1', 'WR2', 'WR3', 'WR4', 'TE', 'QB'].forEach(r => S.en[r] = clamp((S.en[r] == null ? 100 : S.en[r]) + (h && (h.sk || h.role) === r ? -(9 + (S.short ? 1.5 : 0) + Math.max(0, g) * 0.4 + Math.max(0, g - 25) * 0.35) : 7), 0, 100)); }
 // Kasten mit Balken für Kader, Draft, Free Agency und Antippen auf dem Feld
 function attrHtml(x) { const a = attrs(x); if (!a) return ''; const K = Object.keys(a).filter(k => a[k] >= 0 && !((k === 'blk') && /RB|WR/.test(baseP(x.pos))));
@@ -2427,7 +2440,7 @@ function autoCoach(run) { const togo = S.line - S.spot, pass = !run || run === '
   if (!S.hcDone && !S.conv && !S.scen && !S.practice && S.down >= 3 && togo <= 2 && Math.random() < 0.45) { S.hcDone = true; S.hcN = (S.hcN || 0) + 1; const r = Math.random(); if (r < 0.2) { preFlag('off'); flashMenu('📢 Hard Count – die Defense springt ins Offside!'); return true; } if (r < 0.24) { preFlag('fs'); flashMenu('📢 Hard Count ging schief – False Start'); return true; } }
   return false; }
 function snap(run, side) {
-  if (state !== 'pre') return;
+  if (state !== 'pre') return; S.oPl = (S.oPl || 0) + 1;
   if (run !== 'kneel' && run !== 'spike' && autoCoach(run)) return;
   if (!S.practice && !S.scen && !S.conv && run !== 'kneel' && run !== 'spike') { const r = Math.random(); if (r < 0.009) return preFlag('fs'); if (r < 0.018) { if (r < 0.012) return preFlag('off'); S.free = 1; { const dl = P.find(p => p.role === 'DL'); if (dl) flagMark = { x: dl.x, y: dl.y }; } setTimeout(() => flash('FREE PLAY!', 'Offside der Defense – riskier den tiefen Ball!', 1)); } if (r >= 0.018 && r < 0.022) return preFlag('form'); }
   $('runPick').hidden = true; S.pick = false;
@@ -2847,7 +2860,7 @@ function land() {
 function grab(r) { S.comp++; ball.holder = r; ball.air = null; if (S.ps) { S.ps.QB.comp++; psr(r.sk || r.role).rec++; } if (S.practice) S.tr.caught = (S.tr.caught || 0) + 1; }
 function sack() { olSack(defense().filter(d => d.role === 'DL').sort((a, b) => dist(a, Q()) - dist(b, Q()))[0]);
   S.sacks++; Q().y -= 0.5;
-  if (Math.random() < 0.12) { startLoose(Q()); flash('STRIP-SACK!', 'Fumble des QB – schnapp dir den Ball!', 1.2); return; }
+  if (Math.random() < STRIPSK) { startLoose(Q()); flash('STRIP-SACK!', 'Fumble des QB – schnapp dir den Ball!', 1.2); return; }
   endPlay('sack');
 }
 
@@ -3013,7 +3026,7 @@ function runClock(sec) {
 function simOpp(start, tdMul = 1) {
   const m = (S && S.oppMul) || 1;
   let td = Math.min(0.6, Math.max(0.07, 0.1 + (start - 20) * 0.0065)) * tdMul * m;
-  let fg = Math.min(0.3, Math.max(0.08, 0.12 + (start - 20) * 0.003)) * Math.min(1.2, m);
+  let fg = Math.min(0.3, Math.max(0.08, 0.12 + (start - 20) * 0.003)) * Math.min(1.2, m) * (S ? 1 - windLoss(42, -1) * 1.3 : 1);
   if (S && S.car && CAR && CAR.roster && CAR.roster.CB1) { const dm = Math.max(0.78, Math.min(1.22, 1 - (unitOvr(POS_D) - 76) * 0.011)); td *= dm; fg *= dm; }
   const r = Math.random(); let res;
   if (start <= 5 && Math.random() < 0.06) return { res: 'safety', time: rnd(20, 90) };
@@ -3123,7 +3136,7 @@ function newSit(i) { const c = SITS[i]; lastSit = i; newGame(); const q = c.q ||
 function sitOver(benched) { state = 'over'; const c = SITS[S.sit.i], win = !benched && S.score > S.opp; let stars = 0; if (win) { stars = 1; if (!S.int && !S.fum) stars++; if (!S.ot) stars++; }
   const st = loadStars(); if (stars > (st[c.id] || 0)) { st[c.id] = stars; try { localStorage.setItem('pp-scen', JSON.stringify(st)); } catch (_) {} }
   const tt = $('overTitle'); tt.classList.remove('benched', 'champ'); tt.innerHTML = win ? `Gewonnen! ${starHtml(stars)}` : S.score === S.opp ? 'Unentschieden' : 'Verloren'; document.querySelectorAll('#over .champbox, #over .confetti').forEach(x => x.remove());
-  $('overText').textContent = `Endstand ${miTx()}${S.ot ? ' nach Overtime' : ''}. Sterne: gewonnen · ohne Turnover · ohne Overtime.`;
+  $('overText').textContent = `Endstand ${miTx()}${S.ot ? ' nach Overtime' : ''}.`; starShow([['Gewonnen', win], ['Ohne Turnover', win && !S.int && !S.fum], ['Ohne Overtime', win && !S.ot]]); misNextSync(win);
   $('overQ').innerHTML = ''; $('hofOver').innerHTML = ''; $('overPS').innerHTML = ''; { const ob = $('gbox'); if (ob) ob.remove(); } $('hofOverH').hidden = true;
   $('again').textContent = 'Nochmal'; $('scenPick').hidden = false;
   $('overStats').innerHTML = [['Ergebnis', miTx()], ['Pässe', `${S.comp}/${S.att}`], ['Yards', S.yds], ['Turnovers', S.int + S.fum], ['Bestwertung', starHtml(Math.max(stars, st[c.id] || 0))]].map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
@@ -3137,6 +3150,12 @@ const loadStars = () => { try { return JSON.parse(localStorage.getItem('pp-scen'
 const starHtml = n => `<span class="stg">${'★'.repeat(n)}</span><span class="sto">${'☆'.repeat(3 - n)}</span>`;
 const starTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 let lastScen = null;
+// Sterne mit Häkchen: geholt oder nicht
+const starList = L => `<ul class="stl">${L.map(([t0, ok]) => `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓' : '✗'}</b>${t0}</li>`).join('')}</ul>`;
+function starShow(L) { const e = $('starL') || (() => { const d = document.createElement('div'); d.id = 'starL'; $('overText').after(d); return d; })(); e.innerHTML = L ? starList(L) : ''; e.hidden = !L; }
+// Reihenfolge wie in der Liste: erst die Drives, dann die Entscheidungen
+function nextMis() { const k = S && S.sit ? SCENS.length + lastSit : S && S.scen && S.scen.i != null ? S.scen.i : -1; return k >= 0 && k + 1 < SCENS.length + SITS.length ? k + 1 : -1; }
+function misNextSync(win) { const n = win ? nextMis() : -1, b = $('scenNext'); b.hidden = n < 0; if (n >= 0) b.title = n < SCENS.length ? SCENS[n].name : SITS[n - SCENS.length].name; $('again').classList.toggle('ghost', n >= 0); }
 function renderScens() {
   const st = loadStars();
   $('scenList').innerHTML = SCENS.map((c, i) => `<button type="button" class="scen" data-i="${i}"><span>${c.name}<small>${c.desc}</small></span><span class="st">${starTxt(st[i] || 0)}</span></button>`).join('') +
@@ -3169,8 +3188,7 @@ function scenEnd(win, why) {
   const st = loadStars(); if (stars > (st[S.scen.i] || 0)) { st[S.scen.i] = stars; try { localStorage.setItem('pp-scen', JSON.stringify(st)); } catch (_) {} }
   if (SCENS.every((_, i) => (st[i] || 0) >= 3)) unlockAch('stars15');
   const tt = $('overTitle'); tt.classList.remove('benched'); tt.innerHTML = win ? `Geschafft! ${starHtml(stars)}` : 'Verloren';
-  $('overText').textContent = (win ? S.ot ? `Endstand ${miTx()} nach Overtime.` : `Endstand ${miTx()}, ${mmss(S.clock)} übrig.` : why) +
-    (win ? (c.bonus === '2pt' ? ' Sterne: gewonnen · mit 2-Point-Conversion · ohne Sack und Interception.' : ' Sterne: gewonnen · noch mindestens ein Viertel der Zeit übrig · ohne Sack und Interception.') : '');
+  $('overText').textContent = (win ? S.ot ? `Endstand ${miTx()} nach Overtime.` : `Endstand ${miTx()}, ${mmss(S.clock)} übrig.` : why); starShow([['Gewonnen', win], [c.bonus === '2pt' ? 'Mit 2-Point-Conversion' : 'Ein Viertel der Zeit übrig', win && scenBonus().ok], ['Ohne Sack und Interception', win && !S.sacks && !S.int]]); misNextSync(win);
   $('overQ').innerHTML = ''; $('hofOver').innerHTML = '';
   $('again').textContent = 'Nochmal'; $('scenPick').hidden = false; $('hofOverH').hidden = true;
   $('overStats').innerHTML = [['Ergebnis', miTx()], ['Pässe', `${S.comp}/${S.att}`], ['Yards', S.yds], ['Sacks', S.sacks], ['INT', S.int], ['Bestwertung', starHtml(Math.max(stars, st[S.scen.i] || 0))]]
@@ -3240,7 +3258,7 @@ function gameOver(benched) {
   if (rec) { best = S.score; try { localStorage.setItem('pp-best', best); } catch (_) {} }
   if (!benched && S.score > S.opp) { unlockAch('win'); if (HARD(S.lvl)) unlockAch('winHard'); if (S.lvl === 'legend') unlockAch('winLegend'); if (!S.opp) unlockAch('shutout'); if (S.ot) unlockAch('otWin'); if ((S.maxBehind || 0) >= 14) unlockAch('comeback'); }
   if (!benched && !S.defOnly && !S.int && S.att >= 15) unlockAch('noInt');
-  $('again').textContent = 'Neues Spiel'; $('scenPick').hidden = true; $('hofOverH').hidden = false;
+  $('again').textContent = 'Neues Spiel'; $('scenPick').hidden = true; starShow(null); misNextSync(false); $('hofOverH').hidden = false;
   const tt = $('overTitle'); tt.textContent = benched ? 'BENCHED!' : 'FINAL'; tt.classList.toggle('benched', benched); tt.classList.remove('champ');
   document.querySelectorAll('#over .champbox, #over .confetti').forEach(x => x.remove());
   const poSt = S.car && typeof CAR !== 'undefined' && CAR && CAR.phase === 'po' && CAR.po ? CAR.po.stage : '';
@@ -3926,6 +3944,7 @@ function toMenu() {
 }
 $('toMenu').addEventListener('click', () => leaveOver(toMenu));
 // Nach einer Mission: direkt die Missionsauswahl öffnen
+$('scenNext').addEventListener('click', () => { const n = nextMis(); if (n < 0) return; leaveOver(() => n < SCENS.length ? newScenario(n) : newSit(n - SCENS.length)); });
 $('scenPick').addEventListener('click', () => { toMenu(); $('scenModal').hidden = false; $('scenList').querySelector('button').focus(); });
 renderScens();
 $('scenBack').addEventListener('click', () => { $('scenModal').hidden = true; });
@@ -5876,7 +5895,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.3.0',N=['Defense: nur noch BLITZ, MAN und ZONE', 'Dein Coordinator regelt Coverage, Press und QB Spy', 'Im Spielzug nur noch HIT und WECHSELN'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.4.0',N=['Gleiche Regeln für dich und den Gegner', 'Knopf für die nächste Mission', 'Sterne als Liste: geholt oder nicht'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
