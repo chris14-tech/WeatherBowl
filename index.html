@@ -5332,10 +5332,9 @@ function openCareer() { const c = $('carC').closest('.card'), y = c ? c.scrollTo
 function openCareer0() { if (CAR && !carMenu && CAR.phase !== 'done') autoPerk();
   $('carModal').hidden = false; const C = $('carC'); $('carT').textContent = carMenu ? 'Karriere' : CAR ? `Karriere · Platz ${carSlot + 1}` : 'Neue Karriere';
   if (carMenu) {
-    const sl = loadSlots(), free = sl.findIndex(x => !x), esc2 = x => String(x).replace(/[<>&]/g, '');
+    const sl = loadSlots(), esc2 = x => String(x).replace(/[<>&]/g, '');
     C.innerHTML = `<p>Führe ein Team durch 10 Saisons. Du hast <b>3 Speicherplätze</b>.</p>
-      <button type="button" class="btn kick" data-slotnew="${free}" ${free < 0 ? 'disabled' : ''} style="width:100%">${free < 0 ? 'Alle 3 Plätze belegt – lösche zuerst einen' : '+ Neue Karriere'}</button>
-      <h3 class="hofh">Karriere laden</h3><div class="slots">${sl.map((c, i) => c ? `<div class="slot"><span class="slogo">${logoSVG(c.team)}</span><div class="sinfo"><b>Platz ${i + 1}: ${esc2(TEAMS[c.team] ? TEAMS[c.team][0] : 'Team')}</b><small>${c.phase === 'done' ? 'Beendet' : 'Saison ' + c.season + (c.season <= 10 ? ' von 10' : '')} · ${c.titles || 0} Titel · Stufe ${CLV[c.lvl] || 'automatisch'}${c.opt ? ' · ' + c.opt.qlen + ' Min.-Viertel' : ''}${c.saved ? ' · zuletzt ' + esc2(c.saved) : ''}</small></div><div class="sbtns"><button type="button" class="tbtn on" data-slotload="${i}">Laden</button><button type="button" class="tbtn" data-slotdel="${i}">Löschen</button></div></div>`
+      <div class="slots">${sl.map((c, i) => c ? `<div class="slot"><span class="slogo">${logoSVG(c.team)}</span><div class="sinfo"><b>Platz ${i + 1}: ${esc2(TEAMS[c.team] ? TEAMS[c.team][0] : 'Team')}</b><small>${c.phase === 'done' ? 'Beendet' : 'Saison ' + c.season + (c.season <= 10 ? ' von 10' : '')} · ${c.titles || 0} Titel · Stufe ${CLV[c.lvl] || 'automatisch'}${c.opt ? ' · ' + c.opt.qlen + ' Min.-Viertel' : ''}${c.saved ? ' · zuletzt ' + esc2(c.saved) : ''}</small></div><div class="sbtns"><button type="button" class="tbtn on" data-slotload="${i}">Laden</button><button type="button" class="tbtn" data-slotdel="${i}">Löschen</button></div></div>`
         : `<div class="slot empty"><div class="sinfo"><b>Platz ${i + 1}</b><small>leer</small></div><div class="sbtns"><button type="button" class="tbtn" data-slotnew="${i}">Neue Karriere</button></div></div>`).join('')}</div>`;
     return;
   }
@@ -5828,7 +5827,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.1.6',N=['Teams nach ABC sortiert, Situationen heißen jetzt Missionen', 'Texte wie in der NFL, z. B. BYE, Owner, 2nd & 7', 'Playoff-Rennen und Statistik Teams verbessert'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.1.7',N=['Karriere-Menü: nur noch ein Knopf je Speicherplatz', 'Teams nach ABC, Missionen statt Situationen', 'Texte wie in der NFL, z. B. BYE, Owner, 2nd & 7'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
