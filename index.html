@@ -927,7 +927,7 @@ function newGame(full) {
   S.duel = false; G.duel = 'one'; if (S.duel) Object.assign(S, { defFreq: 0, defOnly: false, covOn: false, retOn: false, turn: 1, tolB: S.tol || 3 });
   $('intro').hidden = true; $('over').hidden = true;
   if (CG) S.lvl = CG.lvl || (CG.mul < 0.85 ? 'easy' : CG.mul > 1.15 ? 'hard' : 'mid');
-  const pre = (CG ? CG.title + ' · ' : '') + `${home ? 'Heimspiel' : 'Auswärts'}: ${TEAMS[teamMe][0]} gegen ${TEAMS[teamOpp][0]} · ${STADS[S.stad].name}${S.loud ? ' · Lautes Stadion' : ''} · ${{ night: 'Flutlicht', dusk: 'Sonntag, später Nachmittag', day: 'Sonntagnachmittag', tgv: '🦃 Thanksgiving' }[S.tod] || 'Tag'} · Wetter: ${wx().name}, ${S.tc} °C${S.tc <= -2 && S.stad !== 'dome' ? ' (harter Ball)' : ''} · Gegner: ${STYLES[S.ostyle]} · Coach: ${HC().n} · `;
+  const pre = (CG ? CG.title + ' · ' : '') + `${home ? 'Heimspiel' : 'Auswärts'}: ${TEAMS[teamMe][0]} gegen ${TEAMS[teamOpp][0]} · ${STADS[S.stad].name}${S.loud ? ' · Lautes Stadion' : ''} · ${{ night: 'Flutlicht', dusk: 'Sonntag, später Nachmittag', day: 'Sonntagnachmittag', tgv: '🦃 Thanksgiving' }[S.tod] || 'Tag'} · Wetter: ${wx().name}, ${S.stad === 'dome' ? '' : `Wind ${Math.round(gameWind().sp)} mph, `}${S.tc} °C${S.tc <= -2 && S.stad !== 'dome' ? ' (harter Ball)' : ''} · Gegner: ${STYLES[S.ostyle]} · Coach: ${HC().n} · `;
   if (!full) return startDrive('kickoff', pre);
   if (GO.kick === 'coin' && !S.scen && !S.practice && !S.autoSim && !S.defOnly) return pregame(pre);
   const first = GO.kick === 'coin' ? (Math.random() < 0.5 ? 'me' : 'opp') : GO.kick;
@@ -1078,12 +1078,12 @@ const punter = () => (S.car && CAR && CAR.roster && CAR.roster.P) || { n: 'Dein 
 const puntMax = () => clamp(71 + (punter().ovr - 84) * 0.45, 60, 80) * (S && S.stad === 'alt' ? 1.06 : 1); // ab dem Punter, 13 Yards hinter der Line
 const koY0 = () => S.puntAim ? S.spot - 13 : 35;
 function puntChoice() { const L0 = S.spot; S.covCtx = { ev: '', note: '' }; S.puntK = null; S.puntAim = 1; S.pnT = t; S.koOn = false; S.koSq = false; setupCov('punt', Math.min(97, L0 + 46)); state = 'kochoice'; $('toast').hidden = true;
-  ball = { holder: null, air: null, x: 26.65, y: L0 - 13, h: 0 }; ['preBar', 'runPick', 'ptype', 'ko', 'comm'].forEach(id => $(id).hidden = true); S.koWind = Math.round(rnd(-14, 14) * (wx().wind || 1));
-  $('kickhint').hidden = false; $('kickhint').textContent = `${S.koWind ? `Wind ${Math.abs(S.koWind)} ${S.koWind > 0 ? '→' : '←'}` : 'Windstill'} · zurückziehen & loslassen`; flash('DEIN PUNT', 'Kürzer = höher · Seitenlinie = Coffin Corner', 1.4); hud(); }
+  ball = { holder: null, air: null, x: 26.65, y: L0 - 13, h: 0 }; ['preBar', 'runPick', 'ptype', 'ko', 'comm'].forEach(id => $(id).hidden = true); S.koWind = kickWind().side;
+  $('kickhint').hidden = false; $('kickhint').textContent = `${S.koWind ? `Wind ${Math.abs(S.koWind)} mph ${S.koWind > 0 ? '→' : '←'}` : 'Windstill'} · zurückziehen & loslassen`; flash('DEIN PUNT', 'Kürzer = höher · Seitenlinie = Coffin Corner', 1.4); hud(); }
 // Landepunkt: geht der Ball über die Seitenlinie, zählt die Stelle, an der er ins Aus fliegt
 function puntSpot(x, y) { const y0 = S.spot - 13; if (x >= 0 && x <= FW) return { x, y, oob: false }; const k = ((x < 0 ? 0 : FW) - 26.65) / (x - 26.65), yo = y0 + (y - y0) * k; return { x: x < 0 ? -0.6 : FW + 0.6, y: yo, oob: true }; }
 function shootPunt(pv) { const acc = clamp(1 - (punter().ovr - 84) * 0.02, 0.6, 1.5) * wx().kick, bad = Math.random() < 0.012, a = Math.atan2(pv.uy, pv.ux) + gauss() * 0.028 * acc, d = pv.d * (1 + gauss() * 0.045 * acc) * (bad ? 0.72 : 1), hang = 1 - pv.p;
-  const q = puntSpot(26.65 + Math.cos(a) * d + (S.koWind || 0) * 0.2 * d / 60 * rnd(0.8, 1.2), S.spot - 13 + Math.sin(a) * d), F = S.cov, R = P.find(p => p.role === 'RET'); S.punts++; S.puntAim = 0; $('kickhint').hidden = true;
+  const q = puntSpot(26.65 + Math.cos(a) * d + (S.koWind || 0) * 0.12 * d / 60 * rnd(0.8, 1.2), S.spot - 13 + Math.sin(a) * d), F = S.cov, R = P.find(p => p.role === 'RET'); S.punts++; S.puntAim = 0; $('kickhint').hidden = true;
   F.land = Math.min(109, Math.max(S.spot + 3, q.y)); F.lx = q.oob ? q.x : clamp(q.x, 1, FW - 1); F.t = -0.5; F.dur = 3.9 + hang * 2.2 + rnd(-0.15, 0.25); F.pk = 15 + hang * 14; if (q.oob) F.field = false;
   R.x = R.sx = clamp(26.65 + (F.lx - 26.65) * 0.5, 3, FW - 3); R.y = R.sy = Math.min(97, Math.max(S.spot + 20, F.land + rnd(-5, 3))); state = 'covfly';
   flash(bad ? 'Schlechter Snap!' : 'PUNT!', bad ? 'Der Punter muss den Ball aufnehmen – kurzer Punt' : 'Deine Coverage läuft los', 1.1); }
@@ -1094,11 +1094,11 @@ const koMax = () => clamp(66 + (koKicker().ovr - 84) * 0.55, 55, 76) * (S && S.s
 function koChoice(ev, note) { if (S.autoSim) return oppPoss(ri(20, 35), ev, note); S.covCtx = { ev, note }; S.ret = null; S.spot = 35; S.koOn = false; S.puntAim = 0; setupCov('kickoff', 97); state = 'kochoice'; ball = { holder: null, air: null, x: 26.65, y: 35, h: 0 }; cam = camBase(40);
   const K = P.find(p => p.label === 'K'); if (K) { K.x = K.sx = 24.5; K.y = K.sy = 29.5; }
   ['snap', 'audible', 'timeout', 'spike', 'fourth', 'pat', 'runPick'].forEach(id => $(id).hidden = true); const on = true; // seit 2026 jederzeit erlaubt
-  S.koSq = false; S.koWind = Math.round(rnd(-14, 14) * (wx().wind || 1)); $('ko').hidden = false; $('koOn').hidden = !on; $('koOn').textContent = 'Onside-Kick: aus'; $('koOn').classList.remove('on'); $('koSq').textContent = 'Squib: aus'; $('koSq').classList.remove('on');
-  $('kickhint').hidden = false; $('kickhint').textContent = `${S.koWind ? `Wind ${Math.abs(S.koWind)} ${S.koWind > 0 ? '→' : '←'}` : 'Windstill'} · bis ${Math.round(koMax())} Yards · ziehen & loslassen`;
+  S.koSq = false; S.koWind = kickWind().side; $('ko').hidden = false; $('koOn').hidden = !on; $('koOn').textContent = 'Onside-Kick: aus'; $('koOn').classList.remove('on'); $('koSq').textContent = 'Squib: aus'; $('koSq').classList.remove('on');
+  $('kickhint').hidden = false; $('kickhint').textContent = `${S.koWind ? `Wind ${Math.abs(S.koWind)} mph ${S.koWind > 0 ? '→' : '←'}` : 'Windstill'} · bis ${Math.round(koMax())} Yds · ziehen`;
   $('comm').hidden = true; $('playname').textContent = ''; { const n = String(note || '').replace(/[\s·]+$/, ''); if (n) flash('KICKOFF', n, 1.4); else $('toast').hidden = true; } hud(); }
 function koPreview() { if (!drag) return null; const len = Math.hypot(drag.fx, drag.fy); if (len < 0.6 || drag.fy <= 0) return null;
-  const a = Math.atan2(drag.fy, drag.fx), mx = S.puntAim ? puntMax() : S.koOn ? 16 : S.koSq ? Math.min(52, koMax()) : koMax(), d = Math.min(mx, len * (S.koOn ? 1.6 : 4.2)), ux = Math.cos(a), uy = Math.sin(a), x = 26.65 + ux * d + (S.koWind || 0) * 0.18 * d / 60, y = koY0() + uy * d;
+  const a = Math.atan2(drag.fy, drag.fx), mx = S.puntAim ? puntMax() : S.koOn ? 16 : S.koSq ? Math.min(52, koMax()) : koMax(), d = Math.min(mx, len * (S.koOn ? 1.6 : 4.2)), ux = Math.cos(a), uy = Math.sin(a), x = 26.65 + ux * d + (S.koWind || 0) * 0.11 * d / 60, y = koY0() + uy * d;
   if (S.puntAim) { const q = puntSpot(x, y), yl = Math.round(100 - q.y); return { d, ux, uy, x: clamp(q.x, 0, FW), y: Math.min(q.y, 109), p: d / mx, z: q.y >= 100 ? 'Endzone → Touchback (20)' : `${q.oob ? 'Aus an' : 'Landet an'} ${yl <= 50 ? 'seiner ' + Math.max(1, yl) : 'deiner ' + (100 - yl)}${yl <= 10 ? ' · Coffin Corner!' : ''}` }; }
   const z = S.koOn ? 'Onside' : x < 0 || x > FW ? 'Aus → Gegner an seiner 40' : y >= 100 ? 'Endzone → meist Touchback (35)' : y >= 80 ? 'Landezone → Return' : 'zu kurz → Gegner an seiner 40';
   return { d, ux, uy, x, y, z, p: d / mx }; }
@@ -1109,7 +1109,7 @@ function drawKoAim() { const pv = koPreview(); if (!pv) return; const good = S.p
   ctx.fillStyle = pv.p > 0.9 ? '#ff4d3d' : pv.p > 0.6 ? '#ffd23f' : '#7be08a'; ctx.fillRect(bx, by - bh * pv.p, view.s * 0.9, bh * pv.p);
   $('kickhint').textContent = `${Math.round(pv.d)} Yards · ${pv.z}`; }
 function shootKO() { sfx('kick'); const pv = koPreview(); if (!pv || state !== 'kochoice') return; if (S.puntAim) return shootPunt(pv); $('kickhint').hidden = true; $('ko').hidden = true; const acc = clamp(1 - (koKicker().ovr - 84) * 0.02, 0.6, 1.5);
-  const a = Math.atan2(pv.uy, pv.ux) + gauss() * 0.03 * acc * wx().kick, d = pv.d * (1 + gauss() * 0.045 * acc * wx().kick), x = 26.65 + Math.cos(a) * d + (S.koWind || 0) * 0.18 * d / 60 * rnd(0.8, 1.2), y = 35 + Math.sin(a) * d; S.playT = 0;
+  const a = Math.atan2(pv.uy, pv.ux) + gauss() * 0.03 * acc * wx().kick, d = pv.d * (1 + gauss() * 0.045 * acc * wx().kick), x = 26.65 + Math.cos(a) * d + (S.koWind || 0) * 0.11 * d / 60 * rnd(0.8, 1.2), y = 35 + Math.sin(a) * d; S.playT = 0;
   if (S.koOn) { const ok = d >= 10 && Math.random() < clamp(0.1 + (koKicker().ovr - 84) * 0.006 + (d < 14 ? 0.05 : 0), 0.05, 0.22); S.pt = 4; S.ptLive = true; S.cov = null;
     if (ok) { state = 'dead'; pending = 'onside'; msgTime = 2.2; jubel(); return flash('ONSIDE ERFOLGREICH!', 'Dein Team hat den Ball – Own 46', 2.2); }
     S.oppStart = 54; state = 'dead'; pending = 'covdone'; msgTime = 2; return flash(d < 10 ? 'Zu kurz!' : 'Onside verloren', 'Der Gegner hat den Ball an deiner 46', 2); }
@@ -2009,6 +2009,11 @@ function callTimeout() {
 }
 // ---- Kicken (Field Goal & Extrapunkt): wie werfen – ziehen, zielen, loslassen ----
 const POST_L = 23.57, POST_R = 29.73;
+// Ein Wind für das ganze Spiel, passend zum Wetter: gilt für Field Goal, Extra Point, Kickoff und Punt. Jedes Viertel wird die Seite gewechselt
+const WNDR = { sun: [3, 16], rain: [5, 18], snow: [4, 14], storm: [20, 32], fog: [0, 5], heat: [2, 9], thunder: [14, 26], sand: [18, 28] };
+function gameWind() { if (S.stad === 'dome') return { sp: 0, an: 0 }; if (!S.wnd || S.wnd.wx !== S.wx || S.practice) { const r = S.practice ? [0, 20] : WNDR[S.wx] || WNDR.sun; S.wnd = { wx: S.wx, sp: rnd(r[0], r[1]), an: rnd(-0.45, 0.45) + (Math.random() < 0.5 ? Math.PI : 0) }; } return S.wnd; }
+const windSide = () => { const g = gameWind(); return Math.cos(g.an) * ((S.q || 1) % 2 ? 1 : -1); };
+function kickWind() { const g = gameWind(), sp = g.sp * rnd(0.88, 1.12), an = g.an + rnd(-0.15, 0.15), d = (S.q || 1) % 2 ? 1 : -1; return { side: Math.round(Math.cos(an) * sp) * d || 0, head: Math.round(Math.sin(an) * sp) * d || 0 }; }
 let kick = null;
 function setupKick(kind) { if (S.autoSim && kind !== 'pat') return simOwn(S.spot, '');
   S.ret = null; S.cov = null;
@@ -2019,10 +2024,10 @@ function setupKick(kind) { if (S.autoSim && kind !== 'pat') return simOwn(S.spot
   add('o', 'QB', 26.65, -7, 'H'); add('o', 'K', 25.2, -9.6, 'K');
   [20, 22.8, 25.4, 27.9, 30.5, 33.3].forEach(x => add('d', 'DL', x, 1));
   [18, 35].forEach(x => add('d', 'LB', x, 4)); add('d', 'S', 26.65, 14);
-  // Wind: Seitenwind (mph, + = nach rechts) und Gegen-/Rückenwind; selten windstill
-  const calm = Math.random() < 0.12;
-  kick = { kind, x0: 26.65, y0: L - 7, done: false, wind: calm ? 0 : Math.max(1, Math.round(rnd(3, 20) * lv().wind * wx().wind)) * (Math.random() < 0.5 ? -1 : 1),
-    head: calm ? 0 : Math.round(rnd(-10, 10) * lv().wind), timer: lv().timer, max: lv().timer };
+  // Wind: Seitenwind (mph, + = nach rechts) und Gegen-/Rückenwind aus dem Wind des Spiels; die Stufe bestimmt, wie stark er wirkt
+  const KW = kickWind();
+  kick = { kind, x0: 26.65, y0: L - 7, done: false, wind: KW.side,
+    head: KW.head, timer: lv().timer, max: lv().timer };
   if (S.fck && kind === 'fg') { S.fck = 0; kick.fck = 1; kick.y0 = L; kick.timer = kick.max = 99; P.forEach(p => { if (p.team === 'd') { p.y = p.sy = L + 10 + (p.role === 'S' ? 4 : 0); } else if (p.role === 'OL') p.y = p.sy = L - 3; else if (p.role === 'QB') { p.y = p.sy = L; p.x = p.sx = 26.65; p.label = 'K'; } else if (p.role === 'K') { p.y = p.sy = L - 2.4; } }); }
   ball = { holder: null, x: kick.x0, y: kick.y0, h: 0 };
   state = 'kickintro'; kick.intro = 2.6; drag = null; ['snap', 'audible', 'timeout', 'fourth'].forEach(id => $(id).hidden = true);
@@ -2046,9 +2051,9 @@ function kickPreview() {
 function shootKick() { sfx('kick');
   const pv = kickPreview(); if (!pv) return;
   // Etwas Streuung, Gegenwind kostet Weite, Seitenwind versetzt den Ball im Flug (wirkt am Ende am stärksten)
-  const ang = Math.atan2(pv.uy, pv.ux) + gauss() * 0.025 * lv().spread * wx().kick * kAcc(), r = pv.r * (1 + gauss() * 0.05 * lv().spread * wx().kick * kAcc()) * (1 - kick.head * 0.015);
+  const ang = Math.atan2(pv.uy, pv.ux) + gauss() * 0.025 * lv().spread * wx().kick * kAcc(), r = pv.r * (1 + gauss() * 0.05 * lv().spread * wx().kick * kAcc()) * (1 - kick.head * 0.015 * lv().wind);
   const gust = 1 + gauss() * lv().gust; // Böe: der Wind ist nie ganz berechenbar
-  kick.fly = { ux: Math.cos(ang), uy: Math.sin(ang), r, t: 0, dur: 0.5 + r / 32, drift: kick.wind * 0.21 * gust * (r / 40) };
+  kick.fly = { ux: Math.cos(ang), uy: Math.sin(ang), r, t: 0, dur: 0.5 + r / 32, drift: kick.wind * lv().wind * 0.21 * gust * (r / 40) };
   state = 'kickfly'; $('kickhint').hidden = true;
 }
 function stepKick(dt) {
@@ -3504,7 +3509,9 @@ function drawField() {
 }
 // Regen-Streifen, Schneeflocken oder Sturm-Böen über dem Feld
 const FLAKES = Array.from({ length: 140 }, () => [Math.random(), Math.random(), Math.random()]);
-function drawWeather() {
+// Streifen, Regen und Sand ziehen in die Richtung, in die der Wind wirklich weht
+function drawWeather() { if (!S || !S.wx || S.wx === 'sun' || windSide() >= 0) return drawWeather0(); ctx.save(); ctx.translate(canvas.width, 0); ctx.scale(-1, 1); drawWeather0(); ctx.restore(); }
+function drawWeather0() {
   const k = S && S.wx; if (!k || k === 'sun') return;
   if (k === 'fog' || k === 'heat' || k === 'sand' || k === 'thunder') return drawWx2(k);
   const W = canvas.width, H = canvas.height, D = DPR;
@@ -5842,7 +5849,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.1.12',N=['Missionen: Ergebnis kurz, nur die Punkte', 'Weiterspielen zeigt Team, Saison, Woche und Platz', 'Option heißt jetzt QB-Lauf (kurz QB)'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.1.13',N=['Wind passt jetzt immer zum Wetter, auch beim Field Goal', 'Missionen: Ergebnis kurz, nur die Punkte', 'Weiterspielen zeigt Team, Saison, Woche und Platz'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
