@@ -340,6 +340,7 @@ h1,.sub,.help,.appver{display:none!important}
 @media(max-height:560px) and (orientation:landscape){.tmw{top:0!important;border-width:2px 0!important}body:has(#tmw:not([hidden])) .toast:not(.td){top:34px}.game:has(#toast:not([hidden]):not(.td)) .playname{visibility:hidden}.game:has(#toast:not([hidden]):not(.td)) #comm{top:74px}}
 .game:has(#tmw:not([hidden])) .playname,.game:has(#chalBtn:not([hidden])) .playname{visibility:hidden}
 @media(max-height:560px) and (orientation:landscape){#comm{max-width:min(300px,calc(50% - 90px))}#tmw{z-index:5}.game:has(#tmw:not([hidden])) .toast:not(.td){top:28px}.game:has(#toast:not([hidden])) .playname:not(:empty)~.kickhint{top:60px}}
+.to i.ok{background:#3ddc6b;box-shadow:0 0 8px #3ddc6b}
 </style>
 </head>
 <body>
@@ -489,7 +490,7 @@ h1,.sub,.help,.appver{display:none!important}
             <li>Zu lange gehalten? Die D-Line sackt dich. Enge Pässe können incomplete oder abgefangen werden.</li>
             <li>Fumbles springen übers Feld – wer zuerst dran ist, hat den Ball.</li>
             <li><b>Safety:</b> Wirst du mit dem Ball in der eigenen Endzone getackelt oder gesackt, bekommt der Gegner 2 Punkte und danach den Ball. Umgekehrt genauso, wenn du in der Defense den Gegner in seiner Endzone stoppst.</li>
-            <li>5 QB-Turnover (Interceptions oder QB-Fumbles) = <b>BENCHED</b>, Spiel vorbei.</li>
+            <li>Zu viele QB-Turnover (Interceptions oder QB-Fumbles) = <b>BENCHED</b>, Spiel vorbei. Grenze: Schwach (Leicht) 6, Normal 5, Stark (Schwer) 4, Legende 3. Ein Touchdown per Pass oder QB-Lauf löscht einen roten Punkt.</li>
             <li>Defense auf Schwer und Legende: 5× Pass Interference (Receiver wegschieben, während der Ball fliegt) = ebenfalls <b>BENCHED</b>.</li>
             <li>Ab und zu glänzt ein Spieler golden: etwas schneller und ballsicherer.</li>
           </ul>
@@ -2893,7 +2894,7 @@ function endPlay(kind, note) {
   S.pt = Math.max(S.pt, S.playT || 0); S.ptLive = true;
   psPlay(kind); useEnergy(ball.holder, ball.holder ? ball.holder.y - S.spot : 0);
   if (kind === 'td') S.cheer = t;
-  if (kind === 'td') { if (S.rzIn) S.rzT = (S.rzT || 0) + 1; unlockAch('td1'); jubel(); title = 'TOUCHDOWN!'; sub = '+6 Punkte'; S.score += 6; S.qp[S.q - 1] += 6; S.td++; S.yds += 100 - S.spot; if (rush) S.ry += 100 - S.spot; else { S.pyd += 100 - S.spot; S.ptd++; } pending = 'pat'; if (recordPlay(100 - S.spot)) sub += ` · ${100 - S.spot}-Yard-Rekord!`; }
+  if (kind === 'td') { if (S.rzIn) S.rzT = (S.rzT || 0) + 1; unlockAch('td1'); jubel(); title = 'TOUCHDOWN!'; sub = '+6 Punkte'; if (S.to > 0 && !(S.trick === 'double' && S.trickDone) && (!rush || ball.holder && ball.holder.role === 'QB')) { S.to--; S.healT = t; sub += ' · ein QB-Turnover gelöscht'; } S.score += 6; S.qp[S.q - 1] += 6; S.td++; S.yds += 100 - S.spot; if (rush) S.ry += 100 - S.spot; else { S.pyd += 100 - S.spot; S.ptd++; } pending = 'pat'; if (recordPlay(100 - S.spot)) sub += ` · ${100 - S.spot}-Yard-Rekord!`; }
   else if (kind === 'fumble') {
     const IR = S.irDone, fy0 = Math.round(IR ? IR.y0 : ball.holder.y), g = fy0 - S.spot; S.yds += g; if (rush) S.ry += g; else S.pyd += g;
     S.oppStart = 100 - (IR ? IR.y : fy0);
@@ -3028,8 +3029,8 @@ function afterPlay() {
   if (S.ot && S.pickTD) { pk6(); S.otDone = 1; return gameOver(); }
   if (S.ot && ['td', 'fg', 'drive', 'punt'].includes(pending) && otEnd('me', saf0)) return;
   if (S.ot && !S.duel && pending === 'next' && otWalk()) return;
-  if (S.to >= 5 && !S.duel) pk6();
-  if (S.to >= 5 && !S.duel) return S.car ? benchFinish('to') : gameOver(true);
+  if (S.to >= toMax() && !S.duel) pk6();
+  if (S.to >= toMax() && !S.duel) return S.car ? benchFinish('to') : gameOver(true);
   if (pending === 'pat') { S.ptSave = S.pt; return showPat(); }
   // Two-Minute-Warning: Uhr bleibt in Q2/Q4 bei 2:00 stehen
   const before = S.clock, qBefore = S.q, twoMin = (S.q === 2 || S.q === 4) && before > 120 && before - S.pt < 120;
@@ -3201,10 +3202,10 @@ function gameOver(benched) {
   document.querySelectorAll('#over .champbox, #over .confetti').forEach(x => x.remove());
   const poSt = S.car && typeof CAR !== 'undefined' && CAR && CAR.phase === 'po' && CAR.po ? CAR.po.stage : '';
   $('overText').textContent = (benched
-    ? (why === 'dpi' ? `5× Pass Interference – zu viel geschoben! Der Coach setzt dich im ${S.q}. Viertel (${mmss(S.clock)} übrig) auf die Bank.` : `5 QB-Turnover (Interceptions / QB-Fumbles) – der Coach setzt dich im ${S.q}. Viertel (${mmss(S.clock)} übrig) auf die Bank.`)
+    ? (why === 'dpi' ? `5× Pass Interference – zu viel geschoben! Der Coach setzt dich im ${S.q}. Viertel (${mmss(S.clock)} übrig) auf die Bank.` : `${toMax()} QB-Turnover (Interceptions / QB-Fumbles) – der Coach setzt dich im ${S.q}. Viertel (${mmss(S.clock)} übrig) auf die Bank.`)
     : S.ot ? (S.score > S.opp ? 'Sieg in der Overtime! ' : S.score < S.opp ? 'Niederlage in der Overtime. ' : 'Unentschieden – auch die Overtime brachte keine Entscheidung. ')
     : (S.score > S.opp ? 'Sieg! ' : S.score < S.opp ? 'Niederlage. ' : 'Unentschieden. ') + `Die ${Math.round((S.qlen || 900) / 15)} Minuten sind um.`) + ` Endstand: ${stTx().replace(/ /g, '\u00a0')}.` + (rec ? ' Neuer Rekord!' : '')
-    + (S.benchWhy ? ` Du wurdest im ${S.benchQ}. Viertel (${mmss(S.benchClock)} übrig) wegen ${S.benchWhy === 'dpi' ? '5× Pass Interference' : '5 QB-Turnovern'} auf die Bank gesetzt – dein Backup hat das Spiel zu Ende gespielt.` : '');
+    + (S.benchWhy ? ` Du wurdest im ${S.benchQ}. Viertel (${mmss(S.benchClock)} übrig) wegen ${S.benchWhy === 'dpi' ? '5× Pass Interference' : `${toMax()} QB-Turnovern`} auf die Bank gesetzt – dein Backup hat das Spiel zu Ende gespielt.` : '');
   $('overQ').innerHTML = `<tr><th></th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th>${S.qp.slice(4).map((_, i) => `<th>OT${i ? i + 1 : ''}</th>`).join('')}<th>Gesamt</th></tr>${qRows((v, i) => i < S.q || !benched ? v : '–')}`;
   const pct = S.att ? Math.round(S.comp / S.att * 100) : 0;
   $('overStats').innerHTML = [['Extra Points', `${S.xpm}/${S.xpa}`], ['2-Point', `${S.tpm}/${S.tpa}`], ['QB-Rating', rating(S.comp, S.att, S.pyd, S.ptd, S.int).toFixed(1)], ['Field Goals', `${S.fgm}/${S.fga}`], ['Punts', S.punts], ['PI-Flaggen', S.dpi || 0], ['Punkte', S.score], ['Touchdowns', S.td], ['Pässe', `${S.comp}/${S.att}`], ['Quote', pct + ' %'], ['Yards gesamt', S.yds], ['Läufe / Yards', `${S.ra} / ${S.ry}`], ['INT / Fumbles', `${S.int} / ${S.fum}`], ['Sacks', S.sacks], ['First Downs', S.fd || 0]]
@@ -3253,6 +3254,8 @@ function tdBanner(el, title, sub, sm, op = /Gegner/.test(title)) { const i = op 
 const smBand = (title, sub) => /^(FIELD GOAL – GOOD|FG-REKORD|EXTRA POINT – GOOD|2 PUNKTE)/.test(title) ? 1 : /^FIELD GOAL Gegner/.test(title) ? 2 : title === 'SAFETY!' ? (/für dich/.test(sub || '') ? 1 : 2) : title === 'FLAGGE! SAFETY' ? 2 : title === 'INTERCEPTION!' ? (state === 'defret' ? 1 : 2) : title === 'BALL VERLOREN!' ? 2 : 0;
 function flash(title, sub, sec) { const el = $('toast'); if (title === 'Two-Minute-Warning') return; if (/TOUCHDOWN|PICK SIX|SCOOP AND SCORE/.test(title) && !/^FLAGGE/.test(title)) { el.classList.remove('bad', 'flag', 'ctop'); tdBanner(el, title, sub); el.hidden = false; fitBand(el); toastT = sec; return; } { const b = S && !S.practice ? smBand(title, sub) : 0; if (b) { el.classList.remove('bad', 'flag', 'ctop'); tdBanner(el, title, sub, true, b === 2); el.hidden = false; fitBand(el); toastT = sec; return; } } el.classList.remove('td', 'sm'); el.textContent = title; el.classList.remove('bad', 'flag', 'ctop'); if (/^(🚩 CHALLENGE|BOOTH REVIEW|ENTSCHEIDUNG )/.test(title)) el.classList.add('ctop'); const rtn = state === 'defret' || S && S.cov && state === 'covrun'; if (rtn) el.classList.add('ctop'); else if (title === 'INTERCEPTION!') { void el.offsetWidth; el.classList.add('bad'); } if (/^FLAGGE/.test(title)) el.classList.add('flag'); if (sub) { const s = document.createElement('span'); s.textContent = sub; el.append(s); } el.hidden = false; toastT = sec; }
 
+// Erlaubte QB-Turnover: Legende 3, je einfachere Stufe einer mehr
+const toMax = () => ({ easy: 6, mid: 5, hard: 4, legend: 3 }[S && S.lvl] || 5);
 const AB = { 'Dublin Drizzle': 'DBL', 'Hong Kong Mist': 'HKG', 'Cape Town Gale': 'CPT' };
 const teamAb = i => AB[TEAMS[i][0]] || TEAMS[i][0].replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase();
 const tEsc = i => TEAMS[i][0].replace(/[<>&]/g, '');
@@ -3283,7 +3286,7 @@ function hud() {
     $('down').textContent = ['1st', '2nd', '3rd', '4th'][defCtx.down - 1] + ' & ' + (defCtx.line >= 100 ? 'Goal' : defCtx.line - defCtx.start);
     $('spot').textContent = lbl(defCtx.Ly).replace('Mittellinie', '50');
   }
-  $('tos').innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="${i < S.to ? 'on' : ''}"></i>`).join('');
+  $('tos').innerHTML = Array.from({ length: toMax() }, (_, i) => `<i class="${i < S.to ? 'on' : i === S.to && t - (S.healT ?? -99) < 4 ? 'ok' : ''}"></i>`).join('');
   { const [l, v] = recCell(); $('bestLbl').textContent = l; $('best').textContent = recTxt(v); }
   // Nur Defense: QB-Turnover ist egal – stattdessen dein Rekord (auch auf dem Handy sichtbar) und deine Werte in diesem Spiel
   if (S.defOnly) {
@@ -5296,7 +5299,7 @@ function openCareer() {
     if (!PB && CAR.phase === 'reg') body = raceHtml(esc);
     else if (!PB) body = '<p class="pbhow">Die Playoffs beginnen nach Woche 18. Hier siehst du dann den Playoff-Baum.</p>';
     else {
-      const nm = i => { const n = esc(TEAMS[i][0]); return `<span class="ln">${n}</span><span class="sn">${n.split(' ').slice(-1)[0]}</span>`; }, sd = (c, t) => PB.seeds[c].indexOf(t) + 1;
+      const nm = i => { const n = esc(TEAMS[i][0]); return `<span class="ln">${n}</span><span class="sn" title="${n}">${esc(teamAb(i))}</span>`; }, sd = (c, t) => PB.seeds[c].indexOf(t) + 1;
       const cur = PB.live ? poPairs() : [];
       const game = (st, c, g, w, scr) => `<div class="pbg${g.includes(me) ? ' mine' : ''}">${g.map(t => `<div class="${w == null ? '' : t === w ? 'win' : 'lose'}">${c >= 0 ? `<i>${sd(c, t)}</i>` : confTag(PB.seeds[0].includes(t) ? 0 : 1)}${nm(t)}<b>${scr && scr[t] != null ? scr[t] : w == null ? '' : t === w ? '✓' : ''}</b></div>`).join('')}</div>`;
       const col = (st, c) => { const done = PB.hist.filter(h => h.st === st && h.c === c), open = cur.filter(x => x.c === c && CAR.po && CAR.po.stage === st);
@@ -5725,7 +5728,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.0.4',N=['Alle Meldungen geprüft: Texte kürzer und passend', 'Querformat: Defense-Auswahl am Rand, alle Verteidiger sichtbar', 'Two-Minute-Warning nur noch einmal als rotes Band'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.0.5',N=['QB-Turnover: Legende 3, Stark 4, Normal 5, Schwach 6', 'Touchdown per Pass oder QB-Lauf löscht einen roten Punkt', 'Playoff-Baum mit kurzen Teamnamen, Karriere-Texte geprüft'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
