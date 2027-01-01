@@ -516,6 +516,7 @@ body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
             <li><b>Overtime</b> bei Gleichstand nach 4 Vierteln: Münzwurf, 10 Minuten, 2 Timeouts. Beide Teams bekommen den Ball mindestens einmal; steht es danach nicht unentschieden, ist Schluss. Ein Defense-Touchdown oder eine Safety im ersten Ballbesitz beendet das Spiel sofort. In den Playoffs geht es mit 3 Timeouts weiter, bis es einen Sieger gibt.</li>
             <li>Beim 4th Down entscheidest du zuerst: <b>GO FOR IT</b> (ausspielen), <b>PUNT</b>, <b>FIELD GOAL</b> oder ein <b>FAKE</b>. Bei Fake Punt und Fake Field Goal steht das Kick-Team auf dem Feld, ohne QB: Der Punter bzw. Holder wirft oder läuft. Beim ersten Mal fällt die Defense oft darauf rein, danach seltener. Je weiter der Gegner hinten startet, desto seltener punktet er.</li>
             <li>Zu lange gehalten? Die D-Line sackt dich. Enge Pässe können incomplete oder abgefangen werden.</li>
+            <li><b>Onside Kick</b> (Knopf beim Kickoff): Der Ball muss mindestens 10 Yards weit, bis zur gelben Linie. Erst dann darf dein Team ihn erobern. Das klappt selten, etwa jedes achte Mal.</li>
             <li><b>Wind</b> (Pfeil unter der Uhr) gilt für beide Teams gleich: bei Field Goals, Kickoffs, Punts und tiefen Pässen. Jedes Viertel wird die Seite gewechselt. Wer den Kickoff hat, wählt die Seite: du bestimmst dann, in welchem Viertel du Rückenwind hast.</li>
             <li>Fumbles springen übers Feld – wer zuerst dran ist, hat den Ball.</li>
             <li><b>Safety:</b> Wirst du mit dem Ball in der eigenen Endzone getackelt oder gesackt, bekommt der Gegner 2 Punkte und danach den Ball. Umgekehrt genauso, wenn du in der Defense den Gegner in seiner Endzone stoppst.</li>
@@ -1080,11 +1081,11 @@ function setupReturn(kind, cy, pre) {
   // Returner: dein schnellster RB oder WR, der nicht sowieso Star-Receiver ist
   if (S.car && CAR && CAR.roster) { const L = squadAll().filter(x => /^(RB|WR)$/.test(baseP(x.pos)) && !x.inj && x !== CAR.roster.WR1 && x !== CAR.roster.RB); if (L.length) R.src = L.reduce((m, x) => attrs(x).tmp > attrs(m).tmp ? x : m); const rx = CAR.roles && CAR.roles.ret && squadAll().find(x => x.id === CAR.roles.ret && !x.inj); if (rx) R.src = rx; }
   if (ko) {
-    [7, 17, 27, 36, 46].forEach((x, i) => add('o', 'BLK', i % 2 ? 'TE' : 'LB', x + rnd(-1, 1), 35, 6.6)); [12, 22, 32, 42].forEach(x => add('o', 'BLK', 'LB', x + rnd(-1, 1), 30.5, 6.6));
+    [7, 17, 27, 36, 46].forEach((x, i) => add('o', 'BLK', i % 2 ? 'TE' : 'LB', x + rnd(-1, 1), 35, 6.6)); [12, 22, 32, 42].forEach(x => add('o', 'BLK', 'LB', x + rnd(-1, 1), 30.5, 6.6)); add('o', 'BLK', 'RB', cx < 26.65 ? cx + 15 : cx - 15, 8, 6.6).label = 'KR';
     [5, 10, 15, 20.5, 25.5, 30.5, 35.5, 40, 44.5, 49].forEach((x, i) => add('d', 'COV', i % 3 ? 'LB' : 'S', x + rnd(-0.6, 0.6), 40, 7.4)); add('d', 'COV', 'QB', 26.65, 60, 6.6);
   } else {
     [6, 47].forEach(x => { add('d', 'GUN', 'CB', x, cy + 17, 7.6); add('o', 'BLK', 'CB', x + (x < 20 ? 1.4 : -1.4), cy + 14, 7.2); });
-    add('d', 'COV', 'QB', 26.65, cy + 40, 6.6); [11, 16, 21, 25, 29, 33, 38, 43].forEach(x => add('d', 'COV', x === 25 || x === 29 ? 'OL' : 'LB', x + rnd(-1, 1), cy + rnd(27, 31), 6.8)); [15, 21, 27, 33, 40].forEach(x => add('o', 'BLK', 'LB', x + rnd(-1, 1), cy + rnd(20, 24), 6.6));
+    add('d', 'COV', 'QB', 26.65, cy + 40, 6.6); [11, 16, 21, 25, 29, 33, 38, 43].forEach(x => add('d', 'COV', x === 25 || x === 29 ? 'OL' : 'LB', x + rnd(-1, 1), cy + rnd(27, 31), 6.8)); [15, 21, 27, 33, 40].forEach(x => add('o', 'BLK', 'LB', x + rnd(-1, 1), cy + rnd(20, 24), 6.6)); add('o', 'BLK', 'S', 26.65, cy + 12, 6.6); [23.4, 29.9].forEach(x => { const b = add('o', 'BLK', 'DL', x, cy + 26, 4.6); b.v = 4.6; b.rsh = 1; });
   }
   P.forEach(p => { p.y = p.sy = Math.min(p.y, 108); });
   S.ret = { kind, cx, cy, t: ko ? -0.9 : -0.7, dur: ko ? rnd(2.4, 3.1) : rnd(3.8, 4.6), x0: 26.65, y0: ko ? 65 : Math.min(98, cy + 44), pk: ko ? 14 : 18, lane: rnd(14, 39) }; S.spot = cy; S.down = 1; S.line = 100; S.playT = 0;
@@ -1119,22 +1120,41 @@ function koChoice(ev, note) { if (S.autoSim) return oppPoss(ri(20, 35), ev, note
   S.koSq = false; S.koWind = kickWind().side; $('ko').hidden = false; $('koOn').hidden = !on; $('koOn').textContent = 'Onside-Kick: aus'; $('koOn').classList.remove('on'); $('koSq').textContent = 'Squib: aus'; $('koSq').classList.remove('on');
   $('kickhint').hidden = false; $('kickhint').textContent = `${S.koWind ? `Wind ${Math.abs(S.koWind)} mph ${S.koWind > 0 ? '→' : '←'}` : 'Windstill'} · bis ${Math.round(koMax())} Yds · ziehen`;
   $('comm').hidden = true; $('playname').textContent = ''; { const n = String(note || '').replace(/[\s·]+$/, ''); if (n) flash('KICKOFF', n, 1.4); else $('toast').hidden = true; } hud(); }
+// Onside Kick nach NFL-Regel 6-1-6: klassische Aufstellung statt Dynamic Kickoff. Je 5 Mann links und rechts vom Ball auf der eigenen 35
+// (2 außerhalb der Zahlen, 2 zwischen Zahlen und Hashes), der Kicker direkt dahinter. Der Gegner steht ab 10 Yards entfernt, 8 bis 9 Mann in der 15-Yard-Zone dahinter
+const ONX = [5.6, 9.8, 15.2, 18.8, 22.4, 30.9, 34.5, 38.1, 43.5, 47.7], ONB = [[8, 46], [17, 46], [26.65, 46], [36.3, 46], [45.3, 46], [12.5, 50.5], [21.8, 50.5], [31.5, 50.5], [40.8, 50.5], [18, 63]];
+function onForm(on) { let i = 0, j = 0; const put = (p, x, y) => { if (!p.nf) p.nf = [p.x, p.y]; if (!on) [x, y] = p.nf; p.x = p.sx = x; p.y = p.sy = y; };
+  P.forEach(p => { if (p.label === 'K') put(p, 25, 30); else if (p.role === 'COV') put(p, ONX[i++], 34.4); else if (p.role === 'BLK') put(p, ...ONB[j++]); else if (p.role === 'RET') put(p, 35.3, 66); });
+  $('kickhint').textContent = on ? 'Onside · mindestens 10 Yards · ziehen' : `${S.koWind ? `Wind ${Math.abs(S.koWind)} mph ${S.koWind > 0 ? '→' : '←'}` : 'Windstill'} · bis ${Math.round(koMax())} Yds · ziehen`; }
+function koTog(w) { if (state !== 'kochoice' || S.puntAim) return; const was = S.koOn; if (w === 'on') { S.koOn = !S.koOn; S.koSq = false; } else { S.koSq = !S.koSq; S.koOn = false; }
+  [['koOn', 'Onside-Kick'], ['koSq', 'Squib']].forEach(([k, n]) => { $(k).textContent = `${n}: ${S[k] ? 'an' : 'aus'}`; $(k).classList.toggle('on', S[k]); }); if (was !== S.koOn) onForm(S.koOn); }
+// Der Ball hüpft flach los, beide Teams stürzen sich darauf. Dein Team darf ihn erst ab 10 Yards berühren
+function stepOn(dt) { const F = S.cov, K = P.find(p => p.label === 'K'), me = P.filter(p => p.team === 'o' && p !== K), them = P.filter(p => p.team === 'd'); F.t += dt; cam += (camBase(40) - cam) * Math.min(1, dt * 3);
+  if (F.t < 0) { moveTo(K, 26.3, 34.3, 9, dt); return; }
+  const k = clamp(F.t / F.dur, 0, 1), B = ball; if (k < 1) { B.x = F.x0 + (F.lx - F.x0) * k; B.y = F.y0 + (F.land - F.y0) * k; B.h = k < 0.55 ? Math.abs(Math.sin(k / 0.55 * Math.PI * 2)) * 0.7 : Math.sin((k - 0.55) / 0.45 * Math.PI) * 2.4; } else B.h = Math.abs(Math.sin(F.t * 9)) * 0.35 * Math.max(0, 1.6 - (F.t - F.dur));
+  const go = (p, v) => { const far = Math.abs(p.sx - F.lx), side = p.team === 'o' ? -1 : 1, hold = p !== F.w && k >= 1 ? 1.7 : far < 5 ? 0.6 : 1.5; if (dist(p, B) > hold || p === F.w && k >= 1) moveTo(p, p === F.w && k >= 1 ? B.x : F.lx + clamp((p.sx - F.lx) * 0.1, -2.5, 2.5), p === F.w && k >= 1 ? B.y : F.land + side * 0.7, v, dt); };
+  me.forEach(p => go(p, p === F.w && k >= 1 ? 9 : Math.abs(p.sx - F.lx) < 15 ? p.v : p.v * 0.7)); them.forEach(p => go(p, p === F.w && k >= 1 ? 9 : p.sy > 49 && !(p === F.w) ? 4 : 4.6)); moveTo(K, 26.65, 38, 4, dt);
+  if (!(k >= 1 && dist(F.w, B) < 0.8)) separate(); if (k < 1) return;
+  if (F.oob) return onEnd(); if (dist(F.w, B) < 0.9 || F.t > F.dur + 2.2) { F.w.x = B.x; F.w.y = B.y; onEnd(); } }
+function onEnd() { const F = S.cov, y = Math.round(F.land), sp = clamp(y, 36, 60), ok = F.win; state = 'dead'; drag = null; S.pt = F.oob ? 0 : rnd(3, 5); S.ptLive = true; S.onSpot = sp; S.oppStart = 100 - sp; pending = ok ? 'onside' : 'covdone'; msgTime = 2.2; if (!F.oob) { ball.holder = F.w; ball.h = 0; goDown(F.w, null); } vib([80, 40, 80]); hud();
+  if (ok) { jubel(); return flash('ONSIDE ERFOLGREICH!', `${F.w.pname || 'Dein Team'} hat den Ball – ${lbl(sp)}`, 2.2); }
+  flash(F.oob ? 'Onside Kick ins Aus!' : y < 45 ? 'Zu kurz!' : 'Onside verloren', `${y < 45 && !F.oob ? 'Unter 10 Yards – ' : ''}Ball für den Gegner, ${lbl(sp)}`, 2.2); }
 function koPreview() { if (!drag) return null; const len = Math.hypot(drag.fx, drag.fy); if (len < 0.6 || drag.fy <= 0) return null;
   const a = Math.atan2(drag.fy, drag.fx), mx = S.puntAim ? puntMax() : S.koOn ? 16 : S.koSq ? Math.min(52, koMax()) : koMax(), d = Math.min(mx, len * (S.koOn ? 1.6 : 4.2)), ux = Math.cos(a), uy = Math.sin(a), x = 26.65 + ux * d + (S.koWind || 0) * 0.11 * d / 60, y = koY0() + uy * d;
   if (S.puntAim) { const q = puntSpot(x, y), yl = Math.round(100 - q.y); return { d, ux, uy, x: clamp(q.x, 0, FW), y: Math.min(q.y, 109), p: d / mx, z: q.y >= 100 ? 'Endzone → Touchback (20)' : `${q.oob ? 'Aus an' : 'Landet an'} ${yl <= 50 ? 'seiner ' + Math.max(1, yl) : 'deiner ' + (100 - yl)}${yl <= 10 ? ' · Coffin Corner!' : ''}` }; }
-  const z = S.koOn ? 'Onside' : x < 0 || x > FW ? 'Aus → Gegner an seiner 40' : y >= 100 ? 'Endzone → meist Touchback (35)' : y >= 80 ? 'Landezone → Return' : 'zu kurz → Gegner an seiner 40';
+  const z = S.koOn ? (x < 0 || x > FW ? 'ins Aus' : y < 45 ? 'zu kurz, mindestens 10' : 'Onside') : x < 0 || x > FW ? 'Aus → Gegner an seiner 40' : y >= 100 ? 'Endzone → meist Touchback (35)' : y >= 80 ? 'Landezone → Return' : 'zu kurz → Gegner an seiner 40';
   return { d, ux, uy, x, y, z, p: d / mx }; }
 function drawKoAim() { const pv = koPreview(); if (!pv) return; const good = S.puntAim ? pv.y < 100 : /Landezone|Endzone|Onside/.test(pv.z), k0 = koY0();
   ctx.setLineDash([view.s * .4, view.s * .5]); ctx.strokeStyle = good ? '#fff' : '#ff7864'; ctx.lineWidth = view.s * 0.2; ctx.beginPath(); ctx.moveTo(sx(26.65), sy(k0)); ctx.lineTo(sx(pv.x), sy(pv.y)); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = good ? '#fff' : '#ff7864'; ctx.beginPath(); ctx.arc(sx(pv.x), sy(pv.y), view.s * 0.7, 0, 7); ctx.fill();
   const bx = sx(26.65) + view.s * 3.5, by = sy(k0) + view.s * 2, bh = view.s * 6; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(bx, by - bh, view.s * 0.9, bh);
   ctx.fillStyle = pv.p > 0.9 ? '#ff4d3d' : pv.p > 0.6 ? '#ffd23f' : '#7be08a'; ctx.fillRect(bx, by - bh * pv.p, view.s * 0.9, bh * pv.p);
-  $('kickhint').textContent = `${Math.round(pv.d)} Yards · ${pv.z}`; }
+  $('kickhint').textContent = `${Math.round(S.koOn ? pv.y - 35 : pv.d)} Yards · ${pv.z}`; }
 function shootKO() { sfx('kick'); const pv = koPreview(); if (!pv || state !== 'kochoice') return; if (S.puntAim) return shootPunt(pv); $('kickhint').hidden = true; $('ko').hidden = true; const acc = clamp(1 - (koKicker().ovr - 84) * 0.02, 0.6, 1.5);
   const a = Math.atan2(pv.uy, pv.ux) + gauss() * 0.03 * acc * wx().kick, d = pv.d * (1 + gauss() * 0.045 * acc * wx().kick), x = 26.65 + Math.cos(a) * d + (S.koWind || 0) * 0.11 * d / 60 * rnd(0.8, 1.2), y = 35 + Math.sin(a) * d; S.playT = 0;
-  if (S.koOn) { const ok = d >= 10 && Math.random() < clamp(0.1 + (koKicker().ovr - 84) * 0.006 + (d < 14 ? 0.05 : 0), 0.05, 0.22); S.pt = 4; S.ptLive = true; S.cov = null;
-    if (ok) { state = 'dead'; pending = 'onside'; msgTime = 2.2; jubel(); return flash('ONSIDE ERFOLGREICH!', 'Dein Team hat den Ball – Own 46', 2.2); }
-    S.oppStart = 54; state = 'dead'; pending = 'covdone'; msgTime = 2; return flash(d < 10 ? 'Zu kurz!' : 'Onside verloren', 'Der Gegner hat den Ball an deiner 46', 2); }
+  if (S.koOn) { const oob = x < 0 || x > FW, yy = Math.max(37, y), win = !oob && yy >= 45 && Math.random() < clamp(0.1 + (koKicker().ovr - 84) * 0.006 + (yy < 49 ? 0.05 : 0), 0.05, 0.22), F = S.cov;
+    F.on = 1; F.oob = oob; F.win = win; F.land = yy; F.lx = clamp(x, 0, FW); F.t = -0.5; F.dur = 1.15 + Math.hypot(F.lx - 26.65, yy - 35) / 22; F.x0 = 26.65; F.y0 = 35; S.onsN = (S.onsN || 0) + 1;
+    const L = P.filter(p => p.team === (win ? 'o' : 'd') && p.label !== 'K'), q = { x: F.lx, y: yy }; F.w = L.reduce((m, p) => dist(p, q) < dist(m, q) ? p : m); defU = null; state = 'covfly'; return flash('ONSIDE KICK!', '', 0.8); }
   if (x < 0 || x > FW || y < 80) { S.cov = null; S.oppStart = 40; S.pt = 0; state = 'dead'; pending = 'covdone'; msgTime = 2; return flash(x < 0 || x > FW ? 'Kickoff ins Aus!' : 'Zu kurz!', 'Der Gegner bekommt den Ball an seiner 40', 2); }
   const F = S.cov, R = P.find(p => p.role === 'RET'); F.land = Math.min(109, y); F.lx = clamp(x, 1, FW - 1); F.t = 0; F.dur = 1.6 + d / 28; F.pk = 10 + d / 5; R.x = clamp(R.x + (F.lx - R.x) * 0.6, 1, FW - 1);
   if (S.koSq) { F.land = Math.min(F.land, 86); F.pk = 2.5; F.dur *= 0.65; F.field = false; F.sq = 1; S.squibs = (S.squibs || 0) + 1; }
@@ -1143,7 +1163,7 @@ function setupCov(kind, land) { const ko = kind === 'kickoff', cor = !ko && S.pu
   const add = (team, role, fp, x, y, v) => { const fo = rnd(0.96, 1.04); P.push({ team, role, fp, x, y, sx: x, sy: y, v: v * fo, form: fo, wp: 0 }); return P[P.length - 1]; };
   const R = add('d', 'RET', 'WR', lx, Math.min(108, ko ? Math.max(land, rnd(96, 103)) : land + rnd(-2, 2)), 8); R.label = ko ? 'KR' : 'PR';
   if (ko) { [5, 10, 15, 20.5, 25.5, 30.5, 35.5, 40, 44.5, 49].forEach((x, i) => add('o', 'COV', i % 3 ? 'LB' : i % 2 ? 'S' : 'CB', x + rnd(-0.6, 0.6), 60, 7.2 * (S.car && CAR ? 1 + (staffSt('stc') - 3) * 0.012 : 1))); add('o', 'COV', 'S', 26.65, 33, 6.6).label = 'K';
-    [7, 17, 27, 36, 46].forEach(x => add('d', 'BLK', 'LB', x + rnd(-1, 1), 65, 7.2)); [12, 22, 32, 42].forEach(x => add('d', 'BLK', 'TE', x + rnd(-1, 1), 69.5, 7.2)); }
+    [7, 17, 27, 36, 46].forEach(x => add('d', 'BLK', 'LB', x + rnd(-1, 1), 65, 7.2)); [12, 22, 32, 42].forEach(x => add('d', 'BLK', 'TE', x + rnd(-1, 1), 69.5, 7.2)); add('d', 'BLK', 'RB', lx < 26.65 ? lx + 15 : lx - 15, 92, 6.6).label = 'KR'; }
   else { [6, 47].forEach(x => { const a = add('o', 'COV', 'CB', x, L0, 7.7); a.gun = 1; a.label = 'G'; const b = add('d', 'BLK', 'CB', x + (x < 20 ? 1.4 : -1.4), L0 + 3, 7.3); b.jam = 1; b.label = 'CB'; });
     // wie in der NFL: Long Snapper, 2 Guards, 2 Tackles, 2 Wings, Personal Protector, 2 Gunner und der Punter – kein QB
     [20.6, 22.6, 24.6, 26.65, 28.7, 30.7, 32.7].forEach((x, i) => { const w = i === 0 || i === 6, p = add('o', 'COV', i % 3 ? 'OL' : 'LB', x, L0 - (w ? 1.7 : 0.8), 6.6); p.label = w ? 'W' : i === 3 ? 'LS' : ''; }); add('o', 'COV', 'LB', 28.6, L0 - 5, 6.8).label = 'PP';
@@ -1187,7 +1207,7 @@ function covCatch(R, me, them) { const F = S.cov; ball.holder = R; ball.air = nu
 const covCost = R => d => dist(d, R) + (d.y > R.y ? 5 + (d.y - R.y) * 1.5 : 0) + (d.blkT ? 3 : 0) + (/^(K|P)$/.test(d.label || '') ? 6 : 0);
 function covSwitch() { const F = S.cov, R = P.find(p => p.role === 'RET'); if (!F || !R || state !== 'covrun') return; const L = P.filter(p => p.team === 'o' && p !== defU && !p.fall && !(F.pick && fpos(p) === 'OL')), c = covCost(R); if (!L.length) return; const seen = F.seen = (F.seen || []).filter(x => t - x.t < 2.5); if (defU) seen.push({ d: defU, t });
   const N = L.filter(d => !seen.some(x => x.d === d)); defU = (N.length ? N : L).reduce((m, d) => c(d) < c(m) ? d : m); F.swT = t + 1.6; F.swM = t + 0.8; vib(15); }
-function stepCov(dt) { P.forEach(p => { p.py0 = p.y; }); const F = S.cov, R = P.find(p => p.role === 'RET'), me = P.filter(p => p.team === 'o'), them = P.filter(p => p.role === 'BLK');
+function stepCov(dt) { if (S.cov.on) return stepOn(dt); P.forEach(p => { p.py0 = p.y; }); const F = S.cov, R = P.find(p => p.role === 'RET'), me = P.filter(p => p.team === 'o'), them = P.filter(p => p.role === 'BLK');
   const fy = R.y, top = Math.min(110, fy + 12); cam += ((camBall() && state === 'covrun' ? fy - view.h * 0.24 : top - view.h * 0.72) - cam) * Math.min(1, dt * 3);
   if (state === 'covfly') { F.t += dt; const k = clamp(F.t / F.dur, 0, 1); ball.x = F.x0 + (F.lx - F.x0) * k; ball.y = F.y0 + (F.land - F.y0) * k; ball.h = Math.sin(k * Math.PI) * F.pk;
     if (F.field == null) F.field = oppMust() ? true : F.kind === 'kickoff' ? (F.land >= 100 ? Math.random() < 0.3 : Math.random() < 0.85) : F.land < 90 && Math.random() < 0.92;
@@ -1308,7 +1328,7 @@ function stepRet(dt) {
 function retCatch(F, R) { ball.holder = R; ball.h = 0; ball.air = null; if (F.fair) return endRet('tackle', 'Fair Catch');
   state = 'run'; liveT = 0; immune = t + 0.4; const free = defense().slice(), big = Math.random() < 0.18 ? rnd(2, 4.5) : 0; // manchmal steht die Gasse richtig gut
   // Jeder Blocker nimmt sich einen Mann; auf einer Seite entsteht die Gasse
-  P.filter(p => p.role === 'BLK').forEach(b => { if (!free.length) return; const d = free.reduce((m, x) => dist(x, b) < dist(m, b) ? x : m); free.splice(free.indexOf(d), 1); b.block = d; b.eng = 0; b.blockUntil = t + 9; b.bdur = (F.kind === 'punt' ? rnd(1, 2.2) : rnd(1.5, 3)) + big + clamp((Z(b, 'kra') - Z(d, 'kra')) * 0.02, -0.5, 0.5); b.pushDir = d.x < F.lane ? -1 : 1; });
+  P.filter(p => p.role === 'BLK').forEach(b => { if (!free.length || b.rsh) return; const d = free.reduce((m, x) => dist(x, b) < dist(m, b) ? x : m); free.splice(free.indexOf(d), 1); b.block = d; b.eng = 0; b.blockUntil = t + 9; b.bdur = (F.kind === 'punt' ? rnd(1, 2.2) : rnd(1.5, 3)) + big + clamp((Z(b, 'kra') - Z(d, 'kra')) * 0.02, -0.5, 0.5); b.pushDir = d.x < F.lane ? -1 : 1; });
   flash('Gefangen!', 'Such die Gasse!', 0.7);
 }
 function endRet(kind, note) {
@@ -3141,7 +3161,7 @@ function afterPlay() {
     if (ev === 'end') return endOfReg(); if (pk === 'covtd') return oppDrive({ res: 'td', time: 0, mine: 'Return-Touchdown des Gegners' }, ev, note);
     if (ev === 'half') return halfStart(note);
     if (pk === 'covfum') return startDrive('fumble', note, clamp(S.covSpot, 1, 99), 'Fumble beim Return erobert!');
-    if (pk === 'onside') return startDrive('int', note, 46, 'Onside-Kick erobert!');
+    if (pk === 'onside') return startDrive('int', note, S.onSpot || 46, 'Onside-Kick erobert!');
     const start = clamp(S.oppStart, 1, 99); return oppPoss(start, '', note); }
   if (pending === 'retnext') { pending = null; const b0 = S.clock, q0 = S.q, tm = (S.q === 2 || S.q === 4) && b0 > 120 && b0 - S.pt < 120, ev = runClock(S.pt); S.lastRun = 0; if (tm && S.q === q0 && !ev) S.clock = 120;
     if (ev === 'end') return endOfReg(); if (ev === 'half') return halfStart(''); setupPlay(); return flash(ev === 'q' ? `${S.q}. Viertel` : 'Dein Drive', `Ball auf ${lbl(S.spot)}`, 1.2); }
@@ -3816,6 +3836,7 @@ function draw() {
   if (state === 'live' && drag) drawAim();
   if (state === 'run' && drag) drawSteer();
   if (state === 'kick' && drag) drawKickAim();
+  if (S && S.koOn && !S.puntAim && (state === 'kochoice' || state === 'covfly')) { const y = sy(45); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = Math.max(2 * DPR, view.s * 0.18); ctx.beginPath(); ctx.moveTo(sx(0), y); ctx.lineTo(sx(FW), y); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.font = `800 ${Math.max(12 * DPR, view.s * 0.95)}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.fillText('10 Yards', sx(26.65), y + Math.max(14 * DPR, view.s * 1.2)); }
   if (state === 'kochoice' && drag) drawKoAim();
   if (state === 'kick' && kick) {
     const k = Math.max(0, kick.timer / kick.max);
@@ -3923,7 +3944,7 @@ $('snapPass').addEventListener('click', () => snap(false));
 $('audible').addEventListener('click', pbOpen); $('pbClose').addEventListener('click', () => { $('pbPick').hidden = true; }); $('pbList').addEventListener('click', e => { const fb = e.target.closest('[data-form]'); if (fb) return setForm(fb.dataset.form); const b = e.target.closest('[data-pb]'); if (b) audible(PLAYS[+b.dataset.pb]); });
 $('timeout').addEventListener('click', callTimeout);
 $('spike').addEventListener('click', spike);
-$('slide').addEventListener('click', doSlide); $('koSq').addEventListener('click', () => { if (state !== 'kochoice') return; S.koSq = !S.koSq; $('koSq').textContent = 'Squib: ' + (S.koSq ? 'an' : 'aus'); $('koSq').classList.toggle('on', S.koSq); if (S.koSq && S.koOn) { S.koOn = false; $('koOn').textContent = 'Onside-Kick: aus'; $('koOn').classList.remove('on'); } }); $('koOn').addEventListener('click', () => { if (state !== 'kochoice') return; S.koOn = !S.koOn; $('koOn').textContent = 'Onside-Kick: ' + (S.koOn ? 'an' : 'aus'); $('koOn').classList.toggle('on', S.koOn); }); document.querySelectorAll('#dcall [data-dc]').forEach(b => b.addEventListener('click', () => { if (state !== 'defintro' || !defCtx) return; if (dcFam(S.dcall) !== b.dataset.dc) dcSet(b.dataset.dc); dcallSync(); dcAlign(); defCtx.intro = Math.min(defCtx.intro, 0.5); flash(DCB[b.dataset.dc], dcTxt(), 0.5); })); 
+$('slide').addEventListener('click', doSlide); $('koSq').addEventListener('click', () => koTog('sq')); $('koOn').addEventListener('click', () => koTog('on')); document.querySelectorAll('#dcall [data-dc]').forEach(b => b.addEventListener('click', () => { if (state !== 'defintro' || !defCtx) return; if (dcFam(S.dcall) !== b.dataset.dc) dcSet(b.dataset.dc); dcallSync(); dcAlign(); defCtx.intro = Math.min(defCtx.intro, 0.5); flash(DCB[b.dataset.dc], dcTxt(), 0.5); })); 
 $('retCtl').addEventListener('click', e => { const b = e.target.closest('[data-rc]'), F = S && S.ret; if (!b || !F) return; const v = b.dataset.rc;
   if (v === 'knee') { if (state === 'run' && ball.holder && ball.holder.y < 0) endPlay('tackle', 'Touchback'); return; }
   if (state === 'retfly' && F.b) { F.ub = v; F.dec = v; say(P.find(p => p.role === 'RET'), v === 'take' ? 'Meiner!' : 'Lass ihn rollen!', 1); return; }
@@ -5998,7 +6019,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.6.0',N=['4th Down: GO FOR IT, echter Fake Punt ohne QB', 'Missionen: leicht, mittel, schwer + Defense', 'Meldung, wenn ein Stern weg ist'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.6.1',N=['Onside Kick mit echter NFL-Aufstellung', 'Gelbe Linie zeigt die 10 Yards', 'Kickoff und Punt: 11 gegen 11'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
