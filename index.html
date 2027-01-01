@@ -352,6 +352,8 @@ h1,.sub,.help,.appver{display:none!important}
 #over .card>div:has(#again)>.btn{flex:1 1 auto;padding-inline:14px}
 body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
 .wnd u{display:inline-block;text-decoration:none;font:700 12px/9px Inter,sans-serif;color:#cfd8e6}.wnd em{font-size:10px;margin:0 0 0 3px;white-space:nowrap}.wnd.hi u,.wnd.hi em{color:#ffd23f}
+#dcall{gap:6px}#dcall>span{flex:1 1 100%;text-align:center;font-size:12.5px;opacity:.9}#dcall button{flex:1 1 0;min-height:48px;font-size:16px;white-space:nowrap;padding:6px 8px}@media(max-width:600px){#dcall{width:auto}}
+@media(max-height:560px) and (orientation:landscape){#dcall{width:104px}#dcall>span{display:none}#dcall button{flex:0 0 auto;min-height:44px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -377,9 +379,9 @@ body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
     <button class="slide mv mvs" id="spinBtn" type="button" hidden>SPIN</button>
     <button class="slide mv mva" id="stiffBtn" type="button" hidden>STIFF<br>ARM</button>
     <button class="slide mv mvl" id="latBtn" type="button" hidden>LATE&shy;RAL</button>
-    <button class="slide mv mvs" id="dBtn" type="button" hidden>STRIP</button><button class="slide mv mvl" id="hBtn" type="button" hidden title="Harter Hit – kann den Ball lösen, verfehlt aber auch mal">HIT STICK</button>
+    <button class="slide mv mvs" id="dBtn" type="button" hidden>STRIP</button>
     <button class="slide mv mvw" id="swBtn" type="button" hidden>WECH&shy;SELN</button>
-    <div class="rushbar" id="rushBar" hidden><button type="button" data-rush="swim">SWIM</button><button type="button" data-rush="spin">SPIN</button><button type="button" data-rush="bull">BULL RUSH</button></div>
+    
     <div class="prebar" id="preBar" hidden></div>
     <div class="qbbar" id="qbBar" hidden><button type="button" id="ptBtn">Wurf: Normal</button><button type="button" id="pumpBtn">PUMP FAKE</button><button type="button" id="awayBtn">THROW AWAY</button></div>
     <div class="runbar" id="runBar" hidden><button type="button" id="jukeL">◀ JUKE</button><button type="button" id="jukeR">JUKE ▶</button><button type="button" id="hurdleBtn">HURDLE</button><button type="button" id="secBtn">🏈 SICHERN</button></div>
@@ -401,7 +403,7 @@ body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
     </div>
     <div class="fourth pat" id="pat" hidden><span>Nach dem Touchdown:</span><button type="button" id="patKick">EXTRA POINT (Kick)</button><button type="button" id="pat2">2-POINT</button><button type="button" id="patRep" hidden>🎬 REPLAY</button></div>
     <div class="kickhint" id="kickhint" hidden></div>
-    <div class="fourth dcall" id="dcall" hidden><span>Deine Defense:</span><button type="button" data-dc="blitz">BLITZ</button><button type="button" data-dc="man">MAN</button><button type="button" data-dc="zone">ZONE</button><button type="button" id="dcMore">MEHR ▾</button><span class="dcx" id="dcx" hidden><button type="button" data-dc="c1" title="Man Coverage, ein Safety tief, einer als Spion">COVER 1</button><button type="button" data-dc="c2" title="Zwei Safeties tief, Cornerbacks kurz">COVER 2</button><button type="button" data-dc="c3" title="Drei tiefe Zonen">COVER 3</button><button type="button" data-dc="c4" title="Vier tiefe Zonen">COVER 4</button><button type="button" data-dc="zb" title="LB und Safety blitzen, ein D-Liner fällt in Zone">ZONE-BLITZ</button><button type="button" data-dc="goal" title="Alle nah an der Line – stark gegen den Lauf">GOAL LINE</button><button type="button" data-dc="prev" title="Alle tief – keine langen Pässe, kurze gibt es">PREVENT</button></span><span class="dcopt" id="dcOpt"></span></div>
+    <div class="fourth dcall" id="dcall" hidden><span>★ = Tipp deines Defensive Coordinators</span><button type="button" data-dc="blitz">BLITZ</button><button type="button" data-dc="man">MAN</button><button type="button" data-dc="zone">ZONE</button></div>
     <div class="audible kotog" id="ko" hidden><button type="button" id="koOn" title="Kurzer Kick, dein Team versucht den Ball zu erobern (seit 2026 jederzeit erlaubt)">Onside-Kick: aus</button><button type="button" id="koSq" title="Flacher Kick, springt früh auf und ist schwer zu fangen">Squib: aus</button></div>
     <div class="toast" id="toast" hidden></div>
     <div class="ioshint" id="iosHint" hidden><button type="button" id="iosHintX" aria-label="Schließen">✕</button>📲 <b>Als App aufs iPhone:</b> Unten auf <b>Teilen</b> (Viereck mit Pfeil) tippen, dann <b>„Zum Home-Bildschirm“</b>.</div>
@@ -1332,7 +1334,7 @@ const HCT = { zock: { n: 'Draufgänger', h: 'spielt 4th Downs aus und wirft tief
   alt: { n: 'Alte Schule', h: 'klare Defense, viel Laufspiel, wenig Tricks', go: 0.7, dg: 0.4, sm: 0.5, sn: 0.6, adj: 0.7 }, kurz: { n: 'Kurzpass-Spezialist', h: 'schnelle, kurze Pässe', go: 1.1, dg: 1, sm: 1, sn: 1, adj: 1.1 } };
 function hcOf(tm) { const c = S && S.car || (typeof CAR !== 'undefined' && CAR) ? CAR && CAR.hcs && CAR.hcs[tm] : null; if (c) return c; const h = k => hsh(tm * 131 + 17, k), K = Object.keys(HCT); return { n: FN[Math.floor(h(1) * FN.length)] + ' ' + LN[Math.floor(h(2) * LN.length)], t: K[Math.floor(h(3) * K.length)] }; }
 const HC = () => HCT[(S.hc = S.hc || hcOf(teamOpp)).t] || HCT.alt;
-const QBT = { 'Pocket-Passer': 'bleibt in der Pocket, sehr genau', 'Scrambler': 'läuft oft selbst – QB SPY hilft', 'Kanonenarm': 'sucht den tiefen Ball', 'Allrounder': 'ohne klare Schwäche' };
+const QBT = { 'Pocket-Passer': 'bleibt in der Pocket, sehr genau', 'Scrambler': 'läuft oft selbst', 'Kanonenarm': 'sucht den tiefen Ball', 'Allrounder': 'ohne klare Schwäche' };
 function oppQB() { if (S.oqs) return S.oqs; const car = S.car && CAR, L = car ? (CAR.stars || []).filter(x => x.t === teamOpp).map(x => x.p).concat(CAR.rivals && CAR.rivals[teamOpp] || []) : [], x = !preOn() && L.filter(y => baseP(y.pos) === 'QB' && !(S.gInj && S.gInj[y.id]))[0] || genMan(teamOpp, 'QB', 1, 84);
   return S.oqs = { n: x.n, t: attrType(x)[0], risk: hsh(x.id | 0, 91) < 0.28 }; }
 const oppQBtxt = () => { const q = oppQB(); return `${q.t}${q.risk ? ', riskant' : ''}`; };
@@ -1611,7 +1613,7 @@ function startDefPlay(start, ev, note, ser) {
   { const tb = $('timeout'); if ((S.q === 2 || S.q >= 4) && S.tol > 0 && S.lastRun > 5) { tb.hidden = false; tb.disabled = false; tb.textContent = `Timeout (${S.tol})`; } }
   clockAdv(true); if (S.injNote) { flashMenu(S.injNote); S.injNote = ''; }
   $('playname').textContent = `Gegner auf ${lbl(Ly)} · ${OFN[of]}${o2m ? ' · Two-Minute-Drill' : ''}${S.dEn < 100 ? ` · Defense-Kraft ${S.dEn} %` : ''}`;
-  state = 'defintro'; defCtx.intro = 2.4; defCtx.t0 = t; wpAdd(); S.dcall = S.dcall || 'man'; dcallSync(); dcAlign();
+  state = 'defintro'; defCtx.intro = 2.4; defCtx.t0 = t; wpAdd(); S.dcRec = dcAdvise(defCtx); dcSet(S.dcRec); dcallSync(); dcAlign();
   if (ser.down === 1 && !ser.cont && !S.oqSaid) { S.oqSaid = 1; $('playname').textContent += ` · QB ${oppQB().n}: ${oppQBtxt()}`; }
   if (ser.down === 1 && !ser.cont) flash('DEFENSE!', `${OFN[of]} – ${OFH[of]}${(S.dHint = (S.dHint || 0) + 1) <= 2 ? '. Nach dem Snap steuerst du den nächsten Verteidiger' : ''}`, 1.8);
   else flash(`${['1st', '2nd', '3rd', '4th'][ser.down - 1]} & ${ser.line >= 100 ? 'Goal' : ser.line - start}`, `${ser.msg || 'Nächstes Down des Gegners'} · ${OFN[of]}: ${OFH[of]}${o2m && !S.o2mSaid ? ' · Gegner im Two-Minute-Drill!' : ''}`, 1.4); if (o2m) S.o2mSaid = 1;
@@ -1637,7 +1639,17 @@ function dcAlign() { const c = defCtx; if (!c || state !== 'defintro') return; c
   else if (k === 'goal') { D.forEach(d => { if (d.role !== 'DL') { d.y = d.sy = Math.min(Ly - 1.5, d.sy + 2.5); } }); at(fs, 26.65, Ly - 7); at(ss, 32, Ly - 4); }
   else { at(fs, 20, Ly - 13); at(ss, 36, Ly - 11); }
   if (k === 'blitz' || k === 'zb') { const lb = D.find(d => d.label === 'LB' && d.role === 'LB'); if (lb) at(lb, lb.sx + (Math.random() < 0.5 ? -4.6 : 4.6), Ly - 2.2); if (k === 'zb') at(ss, 33, Ly - 3); } }
-function dcallSync() { $('dcall').hidden = state !== 'defintro'; { const O = $('dcOpt'); if (O) O.innerHTML = `<button type="button" data-dco="press" class="${S.dPress ? 'on' : ''}" title="Cornerbacks direkt am Receiver – stören den Start, aber wer gewinnt, ist frei">${S.dPress ? 'PRESS' : 'OFF'}</button><button type="button" data-dco="shift" class="${S.dShift ? 'on' : ''}" title="Front eine Lücke nach links oder rechts verschieben">SHIFT ${S.dShift < 0 ? '◀' : S.dShift > 0 ? '▶' : '–'}</button><button type="button" data-dco="spy" class="${S.dSpy ? 'on' : ''}" title="Ein Linebacker beschattet den QB – gegen Scrambles">QB SPY</button>`; } if ($('dcx') && !zoneFam(S.dcall) && !['c1', 'goal'].includes(S.dcall) && $('dcall').hidden) $('dcx').hidden = true; document.querySelectorAll('#dcall button').forEach(b => b.classList.toggle('on', b.dataset.dc === S.dcall)); }
+function dcallSync() { $('dcall').hidden = state !== 'defintro'; const on = dcFam(S.dcall); document.querySelectorAll('#dcall button').forEach(b => { const k = b.dataset.dc, tx = (k === S.dcRec ? '★ ' : '') + DCB[k]; b.classList.toggle('on', k === on); if (b.textContent !== tx) b.textContent = tx; }); }
+// Nur noch drei Knöpfe: Blitz, Man, Zone. Der Defensive Coordinator wählt die genaue Coverage, Press und QB Spy passend zu Down, Distanz, Formation und Uhr
+const DCB = { blitz: 'BLITZ', man: 'MAN', zone: 'ZONE' }, dcFam = k => k === 'blitz' || k === 'zb' ? 'blitz' : zoneFam(k) ? 'zone' : 'man';
+const dcPick = L => { let r = Math.random() * L.reduce((a, x) => a + x[1], 0); for (const [k, w] of L) { r -= w; if (r <= 0) return k; } return L[0][0]; };
+const dcRunF = c => ['i', 'jumbo'].includes(c.of), dcDeep = c => c.hail || S.q === 2 && S.clock <= 20 && c.Ly > 45 || S.q >= 4 && S.clock <= 75 && S.score > S.opp && c.Ly > 45;
+function dcAdvise(c) { const go = c.line - c.start, ph = S.car && CAR && CAR.phil ? CAR.phil.def : 'bal', b = ph === 'agg' ? 1.7 : ph === 'cons' ? 0.5 : 1; if (dcDeep(c)) return 'zone'; if (c.start >= 95 || go <= 2 && dcRunF(c)) return 'man';
+  return dcPick(c.down >= 3 && go >= 7 ? [['zone', 65], ['man', 15], ['blitz', 20 * b]] : ['empty', 'trips'].includes(c.of) ? [['zone', 50], ['man', 35], ['blitz', 15 * b]] : dcRunF(c) ? [['man', 60], ['blitz', 20 * b], ['zone', 20]] : [['man', 48], ['zone', 37], ['blitz', 15 * b]]); }
+function dcSet(f) { const c = defCtx, go = c.line - c.start; S.dShift = 0;
+  S.dcall = f === 'blitz' ? dcPick([['blitz', go >= 7 ? 50 : 75], ['zb', go >= 7 ? 50 : 25]]) : f === 'man' ? c.start >= 95 || go <= 2 && dcRunF(c) ? 'goal' : dcPick([['man', 60], ['c1', 40]]) : dcDeep(c) ? 'prev' : dcPick(go >= 12 ? [['c4', 55], ['c3', 35], ['c2', 10]] : go >= 6 ? [['c3', 45], ['c2', 30], ['zone', 25]] : [['c2', 45], ['zone', 35], ['c3', 20]]);
+  S.dSpy = f !== 'blitz' && S.dcall !== 'prev' && !dcRunF(c) && oppQB().t === 'Scrambler'; const cb = defenders().filter(d => d.label === 'CB' && d.mark), k = cb.reduce((a, d) => a + Z(d, 'kra') - Z(d.mark, 'kra'), 0) / (cb.length || 1); S.dPress = f !== 'zone' && !c.hail && S.dcall !== 'goal' && go <= 6 && k > -4; }
+const dcTxt = () => [DCN[S.dcall], S.dPress ? 'Press' : '', S.dSpy ? 'QB Spy' : ''].filter(Boolean).join(' · ');
 const PUR = 0.85; // wie gut KI-Verteidiger den Abfangpunkt treffen (1 = perfekt)
 // Abfangpunkt: Zeit bis zum frühestmöglichen Treffpunkt von Verteidiger d (Tempo v) und Läufer k; 9 = nicht einzuholen
 function meetT(d, k, v) { const dx = k.x - d.x, dy = k.y - d.y, sp = k.cs || 0, vx = (k.mx || 0) * sp, vy = (k.my || 0) * sp, a = vx * vx + vy * vy - v * v, b = 2 * (dx * vx + dy * vy), c = dx * dx + dy * dy, D = b * b - 4 * a * c;
@@ -1662,14 +1674,16 @@ function rushMove(k) { if (state !== 'defplay' || !defU || defU.role !== 'DL' ||
   const ol = P.find(o => o.pblk === defU), adv = (Z(defU, 'rsh') - (ol ? Z(ol, 'blk') : 0)) * 0.012, p = clamp({ swim: 0.42, spin: 0.38, bull: 0.5 }[k] + adv + (k === 'spin' ? Z(defU, 'bew') * 0.005 : k === 'bull' ? Z(defU, 'kra') * 0.006 : 0), 0.12, 0.8);
   if (t >= (defU.holdUntil || 0)) return flash('Frei!', 'Ab zum Quarterback!', 0.5);
   if (Math.random() < p) { defU.holdUntil = t + (k === 'bull' ? 0.35 : 0); if (k === 'bull' && ol) { ol.y -= 1.2; } S.rushWin = (S.rushWin || 0) + 1; vib(30); flash(k === 'swim' ? 'SWIM!' : k === 'spin' ? 'SPIN MOVE!' : 'BULL RUSH!', 'Am Blocker vorbei – hol dir den QB!', 0.7); }
-  else { defU.holdUntil = Math.max(defU.holdUntil, t + 0.5); flash('Geblockt', 'Der O-Liner hält dagegen', 0.5); } }
+  else defU.holdUntil = Math.max(defU.holdUntil, t + 0.5); }
+// Steuerst du einen D-Liner, macht er den besten Pass-Rush-Move selbst
+function autoRush() { if (state !== 'defplay' || !defU || defU.role !== 'DL' || !S.defInput || defCtx.run || defCtx.t < 0.5 || t < (S.rushCd || 0) || t >= (defU.holdUntil || 0)) return; rushMove(Z(defU, 'kra') > Z(defU, 'bew') ? 'bull' : Z(defU, 'bew') > Z(defU, 'kra') + 6 ? 'spin' : 'swim'); }
 function defSwitch() { if (!defU || !['defplay', 'defair', 'defrun'].includes(state)) return; const pt = defCtx.carrier || (ball.air ? { x: ball.air.tx, y: ball.air.ty } : ball); const c = defenders().filter(d => d !== defU && d.role !== 'DL').sort((a, b) => dist(a, pt) - dist(b, pt))[0]; if (c) { defU = c; S.defPick = c; flash('Gewechselt', `Du spielst jetzt ${c.label || c.role}${c.pname ? ' ' + c.pname : ''}`, 0.6); } }
 function stepDef(dt) {
   const c = defCtx, Ly = c.Ly, focusY = c.carrier ? c.carrier.y : ball.air ? ball.y : Ly;
   cam += ((camBall() && state === 'defrun' ? focusY - view.h * 0.24 : Math.min(Ly + 9, focusY + 12) - view.h * 0.72 + (state === 'defintro' && narrow() ? 3.5 : 0)) - cam) * Math.min(1, dt * 4);
   if (state === 'defintro') { c.intro -= dt; if (c.intro <= 0 && !S.scen && Math.random() < (S.home !== false && (S.loud || S.stad === 'dome') ? 0.025 : 0.01)) { state = 'dead'; S.flags = (S.flags || 0) + 1; S.fO = (S.fO || 0) + 1; return defNext(Math.max(1, c.start - Math.min(5, Math.floor(c.start / 2))), 'FLAG!', 'False Start des Gegners – 5 Yards zurück', 0); }
     if (c.intro <= 0) { state = 'defplay'; S.playT = 0; const sh = t - (c.t0 || t) - 1.4; P.forEach(p => { if (p.holdUntil) p.holdUntil += sh; }); applyCall(c); $('dcall').hidden = true; $('timeout').hidden = true; } return; }
-  c.t += dt;
+  c.t += dt; autoRush();
   // Gegner: Routen / Lauf
   const DF = defenders().filter(d => d.role !== 'DL');
   c.R.forEach(r => {
@@ -1789,8 +1803,8 @@ function stepDef(dt) {
   }
   // Knöpfe: STRIP (Ball rausschlagen) beim Ballträger, ABWEHREN beim Pass
   { const k = c.carrier, near = defU && (state === 'defrun' && k ? dist(defU, k) < 2.6 : state === 'defair' && ball.air ? dist(defU, { x: ball.air.tx, y: ball.air.ty }) < 3.2 : false), B = $('dBtn');
-    { const H = $('hBtn'), hn = !!near && state === 'defrun'; if (H.hidden === hn) H.hidden = !hn; if (hn) H.disabled = t < (c.whiff || 0) || t < (c.stripT || 0); }
-    if (B.hidden === !!near) B.hidden = !near; if (near) { const tx = state === 'defrun' ? 'STRIP' : 'ABWEH­REN'; if (B.textContent !== tx) B.textContent = tx; B.disabled = state === 'defair' ? !!S.defl : t < (c.stripT || 0); } }
+
+    if (B.hidden === !!near) B.hidden = !near; if (near) { const tx = state === 'defrun' ? 'HIT' : 'ABWEH­REN'; if (B.textContent !== tx) B.textContent = tx; B.disabled = state === 'defair' ? !!S.defl : t < (c.whiff || 0) || t < (c.stripT || 0); } }
   if (state === 'defair') {
     const a = ball.air; a.t += dt; const k = Math.min(1, a.t / a.dur);
     ball.x = a.x0 + (a.tx - a.x0) * k; ball.y = a.y0 + (a.ty - a.y0) * k; ball.h = Math.sin(k * Math.PI) * a.peak;
@@ -1860,7 +1874,7 @@ function looseBall(k, title) { const c = defCtx; S.myFF = (S.myFF || 0) + 1; goD
   if (Math.random() < S.pk0) { defU.x = k.x + 0.5; defU.y = k.y; return defRet(defU, title, 'Du schnappst dir den Ball', 'fumble'); }
   return defNext(Math.min(99, c.start + gain), title, 'Der Gegner fällt auf den Ball – sein Ballbesitz bleibt', rnd(25, 35)); }
 // Interception oder Fumble selbst zurücktragen – bis zur Pick Six
-function defRet(p, title, sub, kind) { const c = defCtx; c.ret = { p, kind, y0: p.y, t: 0 }; c.carrier = null; ball.air = null; ball.holder = p; state = 'defret'; defU = p; drag = null; S.defInput = false; $('dBtn').hidden = true; $('hBtn').hidden = true;
+function defRet(p, title, sub, kind) { const c = defCtx; c.ret = { p, kind, y0: p.y, t: 0 }; c.carrier = null; ball.air = null; ball.holder = p; state = 'defret'; defU = p; drag = null; S.defInput = false; $('dBtn').hidden = true;
   P.forEach(o => { if (o.team === 'd') o.retT = t + rnd(0.15, 0.4); o.rbUsed = 0; o.blkT = 0; o.dove = 0; }); flash(title, sub + ' – lauf zur Endzone!', 0.9); }
 function stepDefRet(dt) { const c = defCtx, R = c.ret, p = R.p; R.t += dt;
   cam += ((camBall() ? camRun(p.y) : p.y - view.h * 0.3) - cam) * Math.min(1, dt * 4);
@@ -3728,7 +3742,7 @@ function draw() {
 const pos = e => { const r = canvas.getBoundingClientRect(), k = canvas.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
 canvas.addEventListener('pointerdown', e => { if (state === 'loose' && ball.pile) { ball.pile.taps++; vib(8); return; }
   if (state === 'defintro' && !paused && P.length) { const q = pos(e), d = defenders().filter(x => x.role !== 'DL' || true).reduce((m, p) => Math.hypot(sx(p.x) - q.x, sy(p.y) - q.y) < Math.hypot(sx(m.x) - q.x, sy(m.y) - q.y) ? p : m);
-    if (Math.hypot(sx(d.x) - q.x, sy(d.y) - q.y) < 30 * DPR) { S.defPick = d; defU = d; S.defInput = false; if (defCtx) defCtx.intro = Math.max(defCtx.intro, 1.2); flash('Dein Spieler', `Du spielst ${d.label || d.role}${d.pname ? ' ' + d.pname : ''} ab dem Snap${d.role === 'DL' ? ' – Pass-Rush mit SWIM, SPIN, BULL RUSH' : ''}`, 1.1); } return; }
+    if (Math.hypot(sx(d.x) - q.x, sy(d.y) - q.y) < 30 * DPR) { S.defPick = d; defU = d; S.defInput = false; if (defCtx) defCtx.intro = Math.max(defCtx.intro, 1.2); flash('Dein Spieler', `Du spielst ${d.label || d.role}${d.pname ? ' ' + d.pname : ''} ab dem Snap${d.role === 'DL' ? ' – er rusht den QB' : ''}`, 1.1); } return; }
   if (state === 'pre' && !paused && P.length) { const q = pos(e), n = P.reduce((m, p) => Math.hypot(sx(p.x) - q.x, sy(p.y) - q.y) < Math.hypot(sx(m.x) - q.x, sy(m.y) - q.y) ? p : m), T = $('pTip');
     if (!n.pl || Math.hypot(sx(n.x) - q.x, sy(n.y) - q.y) > 26 * DPR) { T.hidden = true; return; }
     const es = v => String(v).replace(/[<>&"]/g, ''), b = fpos(n); T.innerHTML = `<div class="ptn"><b>#${n.num} ${es(n.pl.n)}</b><small>${LBLP(n)} · Stärke ${n.pl.ovr} · ${es(TEAMS[n.team === 'o' ? teamMe : teamOpp][0])}</small></div>${attrHtml({ ...n.pl, pos: b })}`; T.hidden = false; clearTimeout(T._tm); T._tm = setTimeout(() => { T.hidden = true; }, 6000); if (n.team === 'o' && /^(WR\d|TE|RB)$/.test(n.role) && !S.practice) { S.hotSel = n.role; preBarSync(); } return; }
@@ -3796,7 +3810,7 @@ $('snapPass').addEventListener('click', () => snap(false));
 $('audible').addEventListener('click', pbOpen); $('pbClose').addEventListener('click', () => { $('pbPick').hidden = true; }); $('pbList').addEventListener('click', e => { const fb = e.target.closest('[data-form]'); if (fb) return setForm(fb.dataset.form); const b = e.target.closest('[data-pb]'); if (b) audible(PLAYS[+b.dataset.pb]); });
 $('timeout').addEventListener('click', callTimeout);
 $('spike').addEventListener('click', spike);
-$('slide').addEventListener('click', doSlide); $('koSq').addEventListener('click', () => { if (state !== 'kochoice') return; S.koSq = !S.koSq; $('koSq').textContent = 'Squib: ' + (S.koSq ? 'an' : 'aus'); $('koSq').classList.toggle('on', S.koSq); if (S.koSq && S.koOn) { S.koOn = false; $('koOn').textContent = 'Onside-Kick: aus'; $('koOn').classList.remove('on'); } }); $('koOn').addEventListener('click', () => { if (state !== 'kochoice') return; S.koOn = !S.koOn; $('koOn').textContent = 'Onside-Kick: ' + (S.koOn ? 'an' : 'aus'); $('koOn').classList.toggle('on', S.koOn); }); document.querySelectorAll('#dcall [data-dc]').forEach(b => b.addEventListener('click', () => { S.dcall = b.dataset.dc; dcallSync(); dcAlign(); if (state === 'defintro' && defCtx) defCtx.intro = Math.min(defCtx.intro, 0.5); flash(DCN[S.dcall], 'Deine Defense stellt sich auf', 0.5); })); $('dcMore').addEventListener('click', () => { const x = $('dcx'); x.hidden = !x.hidden; if (!x.hidden && state === 'defintro' && defCtx) defCtx.intro = Math.max(defCtx.intro, 4); });
+$('slide').addEventListener('click', doSlide); $('koSq').addEventListener('click', () => { if (state !== 'kochoice') return; S.koSq = !S.koSq; $('koSq').textContent = 'Squib: ' + (S.koSq ? 'an' : 'aus'); $('koSq').classList.toggle('on', S.koSq); if (S.koSq && S.koOn) { S.koOn = false; $('koOn').textContent = 'Onside-Kick: aus'; $('koOn').classList.remove('on'); } }); $('koOn').addEventListener('click', () => { if (state !== 'kochoice') return; S.koOn = !S.koOn; $('koOn').textContent = 'Onside-Kick: ' + (S.koOn ? 'an' : 'aus'); $('koOn').classList.toggle('on', S.koOn); }); document.querySelectorAll('#dcall [data-dc]').forEach(b => b.addEventListener('click', () => { if (state !== 'defintro' || !defCtx) return; if (dcFam(S.dcall) !== b.dataset.dc) dcSet(b.dataset.dc); dcallSync(); dcAlign(); defCtx.intro = Math.min(defCtx.intro, 0.5); flash(DCB[b.dataset.dc], dcTxt(), 0.5); })); 
 $('retCtl').addEventListener('click', e => { const b = e.target.closest('[data-rc]'), F = S && S.ret; if (!b || !F) return; const v = b.dataset.rc;
   if (v === 'knee') { if (state === 'run' && ball.holder && ball.holder.y < 0) endPlay('tackle', 'Touchback'); return; }
   if (state === 'retfly' && F.b) { F.ub = v; F.dec = v; say(P.find(p => p.role === 'RET'), v === 'take' ? 'Meiner!' : 'Lass ihn rollen!', 1); return; }
@@ -3807,7 +3821,7 @@ addEventListener('keydown', e => { if (state === 'run' && (e.code === 'KeyF' || 
 $('snapPA').addEventListener('click', () => { if (state === 'pre' && !S.conv && !S.scen && !S.practice && S.down <= 2 && S.spot < 75 && Math.random() < 0.12) { flashMenu('🎲 Der Coach ruft: Flea Flicker!'); return runPlay('flea'); } snap('pa'); });
 $('patKick').addEventListener('click', () => choosePat(false));
 $('pat2').addEventListener('click', () => choosePat(true)); $('patRep').addEventListener('click', () => { if (!LASTREP || REPLAY || state !== 'patchoice') return; $('pat').hidden = true; $('toast').hidden = true; REPLAY = { i: LASTREP.length * 0.2, P, ball, cam, camX, zoom: true, vw: view.w, pat: true }; $('rplStop').hidden = false; }); document.querySelectorAll('[data-cel]').forEach(b => b.addEventListener('click', () => celebrateTD(b.dataset.cel)));
-$('punt').addEventListener('click', () => doPunt()); document.querySelectorAll('[data-pk]').forEach(b => b.addEventListener('click', () => doPunt(b.dataset.pk))); $('fakeP').addEventListener('click', () => doFake('punt')); $('fakeF').addEventListener('click', () => doFake('fg')); $('latBtn').addEventListener('click', lateral); $('ptBtn').addEventListener('click', ptCycle); $('pumpBtn').addEventListener('click', pumpFake); $('awayBtn').addEventListener('click', throwAway); $('jukeL').addEventListener('pointerdown', e => { e.preventDefault(); juke(-1); }); $('jukeR').addEventListener('pointerdown', e => { e.preventDefault(); juke(1); }); $('hurdleBtn').addEventListener('pointerdown', e => { e.preventDefault(); hurdle(); }); $('secBtn').addEventListener('click', secToggle); document.querySelectorAll('[data-rush]').forEach(b => b.addEventListener('click', () => rushMove(b.dataset.rush))); $('dBtn').addEventListener('click', defStrip); $('hBtn').addEventListener('click', hitStick); $('dcOpt').addEventListener('click', e => { const b = e.target.closest('[data-dco]'); if (!b || state !== 'defintro') return; const k = b.dataset.dco; if (k === 'press') S.dPress = !S.dPress; else if (k === 'shift') S.dShift = S.dShift === 0 || !S.dShift ? -1 : S.dShift < 0 ? 1 : 0; else S.dSpy = !S.dSpy; dcallSync(); dcAlign(); if (defCtx) defCtx.intro = Math.max(defCtx.intro, 0.9); flash(k === 'press' ? (S.dPress ? 'Press Coverage' : 'Off Coverage') : k === 'shift' ? 'Shift ' + (S.dShift < 0 ? 'links' : S.dShift > 0 ? 'rechts' : 'aus') : 'QB Spy ' + (S.dSpy ? 'an' : 'aus'), '', 0.5); }); $('swBtn').addEventListener('click', () => state === 'covrun' ? covSwitch() : defSwitch());
+$('punt').addEventListener('click', () => doPunt()); document.querySelectorAll('[data-pk]').forEach(b => b.addEventListener('click', () => doPunt(b.dataset.pk))); $('fakeP').addEventListener('click', () => doFake('punt')); $('fakeF').addEventListener('click', () => doFake('fg')); $('latBtn').addEventListener('click', lateral); $('ptBtn').addEventListener('click', ptCycle); $('pumpBtn').addEventListener('click', pumpFake); $('awayBtn').addEventListener('click', throwAway); $('jukeL').addEventListener('pointerdown', e => { e.preventDefault(); juke(-1); }); $('jukeR').addEventListener('pointerdown', e => { e.preventDefault(); juke(1); }); $('hurdleBtn').addEventListener('pointerdown', e => { e.preventDefault(); hurdle(); }); $('secBtn').addEventListener('click', secToggle); $('dBtn').addEventListener('click', () => state === 'defrun' ? hitStick() : defStrip()); $('swBtn').addEventListener('click', () => state === 'covrun' ? covSwitch() : defSwitch());
 $('preBar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.hot) { if (b.dataset.hot === 'x') { S.hotSel = null; preBarSync(); } else hotRoute(S.hotSel, b.dataset.hot); } else if (b.dataset.pre === 'mot') motion(); else if (b.dataset.pre === 'prot') { S.prot = S.protKeep = S.prot === 'n' || !S.prot ? 'rb' : S.prot === 'rb' ? 'max' : 'n'; preBarSync(); flash('Protection', { n: 'Normal – RB und TE laufen Routen', rb: 'Der RB bleibt zum Blocken', max: 'RB und TE blocken – weniger Sacks' }[S.prot], 0.9); } else if (b.dataset.pre === 'hc') hardCount(); else if (b.dataset.pre === 'hurry') { S.hurry = !S.hurry; preBarSync(); flash(S.hurry ? 'HURRY-UP' : 'Huddle', S.hurry ? 'Kein Huddle – die Defense wird müde' : 'Wieder mit Huddle', 0.9); } });
 $('knee').addEventListener('click', doKnee);
 $('fg').addEventListener('click', doFG);
@@ -3843,7 +3857,7 @@ let paused = false;
 const TUT = [['🏈 Willkommen bei Weather Bowl!', 'American Football wie in der NFL: Du bist Head Coach und steuerst deine Spieler auf dem Feld. In 8 kurzen Schritten lernst du das Wichtigste.'],
   ['🎯 Passen', 'Tippe <b>PASS</b>. Nach dem Snap ziehst du wie bei einer Steinschleuder <b>nach hinten</b>: je weiter, desto weiter der Wurf. Loslassen wirft. Vorher kannst du im <b>Playbook</b> einen Spielzug wählen (🎯 = passt zur Situation, ⭐ = deine Favoriten).'],
   ['🏃 Laufen', '<b>RB</b> antippen und <b>LINKS / MITTE / RECHTS</b>, <b>COUNTER</b> oder <b>DOUBLE PASS</b> wählen. Danach ziehst du in die Richtung, in die dein Läufer laufen soll (oder Joystick). SPIN und STIFF ARM helfen gegen Tackles.'],
-  ['🛡️ Defense', 'Vor dem Snap wählst du BLITZ, MAN, ZONE oder unter MEHR eine genaue Coverage. Sobald der Gegner wirft oder läuft, steuerst du den gelb markierten Spieler („DU“) durch Ziehen. <b>WECHSELN</b> nimmt den nächsten Spieler, STRIP schlägt den Ball raus, ABWEHREN wehrt Pässe ab.'],
+  ['🛡️ Defense', 'Vor dem Snap wählst du nur BLITZ, MAN oder ZONE – ★ ist der Tipp deines Coordinators, er regelt auch den Rest. Ohne Auswahl gilt sein Tipp. Sobald der Gegner wirft oder läuft, steuerst du den gelb markierten Spieler („DU“) durch Ziehen. <b>WECHSELN</b> nimmt den nächsten Spieler, HIT ist ein harter Tackle, ABWEHREN wehrt Pässe ab.'],
   ['🦶 Kicks und Returns', 'Field Goal, Kickoff und Punt kickst du wie den Pass: nach hinten ziehen, loslassen. Achte auf den Wind. Trägt der Gegner den Ball zurück, <b>ziehst du deinen Spieler zum Ballträger</b> – ohne Eingabe läuft er selbst. Das gilt auch nach einer Interception.'],
   ['⚡ Besondere Momente', '<b>FREE PLAY!</b> Die Defense war im Offside: Wirf ruhig tief, ein Fehlschlag zählt nicht.<br><b>KAMPF UM DEN BALL!</b> Schnell tippen, dann holst du ihn eher.<br><b>Scramble Drill:</b> Verlässt dein QB die Pocket, kommen ihm die Receiver entgegen.<br><b>Safeties:</b> Zielst du lange auf eine Seite, laufen sie dorthin.'],
   ['🧠 Entscheiden wie ein Head Coach', 'Der <b>Assistent</b> rät dir beim 4th Down, nach Touchdowns und bei der Uhr – entscheiden musst du. Zur Halbzeit wählst du eine <b>Ansprache</b> und siehst, was der Gegner umstellt. In der Pause steht deine Siegchance, dort kannst du auch ein Viertel simulieren.'],
@@ -5826,8 +5840,9 @@ function frame(now) {
     if (!rh && !S.oobHint && ((S.q === 2 && S.clock <= 120) || (S.q >= 4 && S.clock <= 300)) && S.score <= S.opp && (c.x < 4 || c.x > FW - 4)) { S.oobHint = true; flash('Tipp: ins Aus!', 'Ins Aus laufen stoppt jetzt die Uhr', 0.9); } }
   { const pb = !!(S && state === 'pre' && !S.practice && !S.conv && !S.pick && P.length && $('runPick').hidden && $('pbPick').hidden && S.hotSel); if (pb === $('preBar').hidden) preBarSync(); }
   { const lh = !(S && !paused && latMate()); if ($('latBtn').hidden !== lh) $('latBtn').hidden = lh; }
-  { const rh = !(S && !paused && defU && defU.role === 'DL' && state === 'defplay' && defCtx && !defCtx.run); if ($('rushBar').hidden !== rh) $('rushBar').hidden = rh; }
-  { const wh = !(S && !paused && defU && ['defair', 'defrun', 'covrun'].includes(state)); if ($('swBtn').hidden !== wh) $('swBtn').hidden = wh; if (!$('dBtn').hidden && !['defair', 'defrun'].includes(state)) $('dBtn').hidden = true; if (!$('hBtn').hidden && state !== 'defrun') $('hBtn').hidden = true; }
+
+  { const J = $('joy').firstElementChild, tx = ['pre', 'live', 'air'].includes(state) ? 'QB bewegen' : 'Spieler bewegen'; if (J.textContent !== tx) J.textContent = tx; }
+  { const wh = !(S && !paused && defU && ['defair', 'defrun', 'covrun'].includes(state)); if ($('swBtn').hidden !== wh) $('swBtn').hidden = wh; if (!$('dBtn').hidden && !['defair', 'defrun'].includes(state)) $('dBtn').hidden = true; }
   { const fh = !S || state !== 'pre'; if ($('formBtn').hidden !== fh) $('formBtn').hidden = fh; if (!fh) { const tx = `Formation: ${FORMS[S.formV || form]} · ${PERS[S.formV || form]}`; if ($('formBtn').textContent !== tx) $('formBtn').textContent = tx; const di = formN <= 0; if ($('formBtn').disabled !== di) $('formBtn').disabled = di; }
     if (!$('fairBtn').hidden) $('fairBtn').hidden = true;
     // Deine Return-Tasten: in der Luft fangen / landen lassen (Punt auch Fair Catch), springend aufnehmen / rollen lassen, in der Endzone Knie
@@ -5861,7 +5876,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.2.0',N=['Wind gilt jetzt für dich und den Gegner gleich', 'Neuer Windpfeil unter der Uhr', 'Tiefe Pässe treibt der Wind leicht ab'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.3.0',N=['Defense: nur noch BLITZ, MAN und ZONE', 'Dein Coordinator regelt Coverage, Press und QB Spy', 'Im Spielzug nur noch HIT und WECHSELN'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
