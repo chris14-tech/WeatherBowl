@@ -347,6 +347,7 @@ h1,.sub,.help,.appver{display:none!important}
 .cpl{grid-column:1/-1;font-size:13.5px;padding:2px 0}.pact{border:2px solid #ffd23f;border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;gap:5px}.pact>b{font-size:16px}.pact .btn2.on{background:#ffd23f;color:#14262a}
 .pjr{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}.pjr .pbg .ln{display:inline}.pjr .pbg{font-size:13.5px}.pjr .pbg .mine{font-weight:700}
 .pbg>div:nth-child(2) i{color:#c9d3e0}
+#profList .sbtns{flex-wrap:wrap}#profList .sbtns .tbtn{white-space:nowrap;flex:1 1 auto;min-width:max-content;padding-inline:10px}
 </style>
 </head>
 <body>
@@ -5655,15 +5656,24 @@ function profSwitch(name) {
   } catch (_) { $('profMsg').textContent = 'Wechsel auf diesem Gerät nicht möglich.'; return; }
   location.reload();
 }
+let profEd = null;
+const profClean = v => v.trim().replace(/[<>&"']/g, '').slice(0, 16);
+// Umbenennen: Spielstände bleiben, nur der Name ändert sich
+function profRename(old) { const i = $('profRen'), n = i ? profClean(i.value) : '', msg = t => { $('profEdMsg').textContent = t; }; if (!n) return msg('Bitte einen Namen eingeben.'); if (n !== old) { if (profAll().includes(n)) return msg('Den Namen gibt es schon.');
+  try { const L = profAll().map(x => x === old ? n : x), act = profCur() === old; if (!act) { const d = localStorage.getItem('wbp:' + old); if (d != null) { localStorage.removeItem('wbp:' + old); localStorage.setItem('wbp:' + n, d); } } localStorage.setItem('wbprof-list', JSON.stringify(L)); if (act) localStorage.setItem('wbprof-active', n); } catch (_) { return msg('Auf diesem Gerät nicht möglich.'); } }
+  profEd = null; profRender(); }
 function profRender() {
   const cur = profCur(), list = profAll(), esc2 = x => String(x).replace(/[<>&"']/g, '');
   $('profName').textContent = cur;
-  $('profList').innerHTML = list.map(n => `<div class="slot"><span class="slogo" style="font-size:28px;display:grid;place-items:center">👤</span><div class="sinfo"><b>${esc2(n)}</b><small>${n === cur ? 'aktiv' : 'gespeichert'}</small></div><div class="sbtns">${n === cur ? '<button type="button" class="tbtn on" disabled>Aktiv</button>' : `<button type="button" class="tbtn on" data-psw="${esc2(n)}">Wechseln</button><button type="button" class="tbtn" data-pdel="${esc2(n)}">Löschen</button>`}</div></div>`).join('');
+  $('profList').innerHTML = list.map(n => n === profEd ? `<div class="slot"><div class="sinfo" style="grid-column:1/-1;flex:1 1 100%"><b>Name ändern</b><input id="profRen" maxlength="16" value="${esc2(n)}" aria-label="Neuer Name" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:2px solid #ffd23f;font:16px Inter,sans-serif"><small id="profEdMsg" style="color:#d9534f"></small></div><div class="sbtns"><button type="button" class="tbtn on" data-psave="${esc2(n)}">Speichern</button><button type="button" class="tbtn" data-pren="">Abbrechen</button></div></div>` : `<div class="slot"><span class="slogo" style="font-size:28px;display:grid;place-items:center">👤</span><div class="sinfo"><b>${esc2(n)}</b><small>${n === cur ? 'aktiv' : 'gespeichert'}</small></div><div class="sbtns">${n === cur ? '<button type="button" class="tbtn on" disabled>Aktiv</button>' + `<button type="button" class="tbtn" data-pren="${esc2(n)}">✏ Umbenennen</button>` : `<button type="button" class="tbtn on" data-psw="${esc2(n)}">Wechseln</button><button type="button" class="tbtn" data-pren="${esc2(n)}">✏ Umbenennen</button><button type="button" class="tbtn" data-pdel="${esc2(n)}">Löschen</button>`}</div></div>`).join('');
 }
 let profArm = 0;
-$('profOpen').addEventListener('click', () => { profRender(); $('profMsg').textContent = ''; $('profModal').hidden = false; });
+$('profList').addEventListener('keydown', e => { if (e.target.id === 'profRen' && e.key === 'Enter') { e.preventDefault(); profRename(profEd); } });
+$('profOpen').addEventListener('click', () => { profEd = null; profRender(); $('profMsg').textContent = ''; $('profModal').hidden = false; });
 $('profList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.psw) profSwitch(b.dataset.psw);
+  if (b.dataset.pren !== undefined) { profEd = b.dataset.pren || null; profRender(); if (profEd) { $('profRen').focus(); $('profRen').select(); } }
+  else if (b.dataset.psave) profRename(b.dataset.psave);
+  else if (b.dataset.psw) profSwitch(b.dataset.psw);
   else if (b.dataset.pdel) { if (Date.now() - profArm > 3000) { profArm = Date.now(); b.textContent = 'Wirklich?'; return; } const n = b.dataset.pdel; try { localStorage.removeItem('wbp:' + n); localStorage.setItem('wbprof-list', JSON.stringify(profAll().filter(x => x !== n))); } catch (_) {} profRender(); } });
 $('profAdd').addEventListener('click', () => { const n = $('profNew').value.trim().replace(/[<>&"']/g, '').slice(0, 16);
   if (!n) { $('profMsg').textContent = 'Bitte einen Namen eingeben.'; return; } if (profAll().includes(n)) { $('profMsg').textContent = 'Den Namen gibt es schon.'; return; } profSwitch(n); });
@@ -5827,7 +5837,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.1.7',N=['Karriere-Menü: nur noch ein Knopf je Speicherplatz', 'Teams nach ABC, Missionen statt Situationen', 'Texte wie in der NFL, z. B. BYE, Owner, 2nd & 7'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.1.8',N=['Profile: Namen ändern', 'Karriere-Menü einfacher, Teams nach ABC, Missionen', 'Texte wie in der NFL, z. B. BYE, Owner, 2nd & 7'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
