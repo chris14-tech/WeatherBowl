@@ -374,6 +374,7 @@ body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
 .dd,.dd.d2{vertical-align:middle}.wkt span,.prr span{display:flex;align-items:center}.wkt span.dd,.prr span.dd{display:inline-flex;overflow:visible}.wkg{gap:14px 8px;padding-top:6px}.wkc .divb{float:none;position:absolute;top:-10px;right:14px;margin:0}
 .lgw{position:relative;display:inline-block;line-height:0}.lgw .dd{position:absolute;right:-13px;bottom:-4px;margin:0}
 @media(max-width:600px){.pbrow .pbg .dd{width:14px;height:14px;font-size:9px;margin:0}.pbrow .pbg i{min-width:8px}.pbrow .pbg>div{gap:3px;padding:3px 4px}}
+.legal{margin:12px 0 0;font-size:11.5px;line-height:1.35;color:var(--muted);text-align:center}
 </style>
 </head>
 <body>
@@ -469,6 +470,7 @@ body:has(#over:not([hidden])) :is(.comm,.toast){display:none!important}
           </div></details>
           <button type="button" class="btn2" id="instOpen" style="grid-column:1/-1" hidden>📲 Als App installieren</button>
         </div>
+        <p class="legal">Inoffizielles, privates Spiel. Teams, Logos und Namen sind erfunden. Keine Verbindung zu Ligen, Vereinen oder echten Personen.</p>
       </div>
     </div>
     <div class="overlay modal" id="teamModal" hidden role="dialog" aria-modal="true" aria-labelledby="teamModalT">
@@ -669,16 +671,16 @@ const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 
 // Spielzüge: Routen als Wegpunkte relativ zur Startposition (x seitlich, y nach vorn, in Yards)
 const PLAYS = [
-  { name: 'Go / Slant', WR1: 'go', WR2: [[0, 5], [-7, 15]], WR3: [[0, 6], [8, 7]], WR4: [[0, 8], [6, 9]], TE: [[0, 8], [-2, 26]], RB: [[-7, 1], [-13, 3]] },
-  { name: 'Curl / Flat', WR1: [[0, 12], [1, 10]], WR2: [[0, 11], [7, 11]], WR3: [[0, 8], [1, 7]], WR4: [[0, 3], [8, 4]], TE: [[0, 4], [-17, 6]], RB: [[5, 2], [12, 3]] },
-  { name: 'Post / Corner', WR1: [[0, 12], [10, 30]], WR2: [[0, 12], [5, 26]], WR3: [[0, 10], [-8, 24]], WR4: [[0, 5], [-6, 9]], TE: [[0, 6], [7, 6]], RB: [[-6, 1], [-10, 20]] },
+  { name: 'Go / Slant', WR1: 'go', WR2: [[0, 3], [-9, 11]], WR3: [[0, 6], [8, 7]], WR4: [[0, 8], [6, 9]], TE: [[0, 8], [-2, 26]], RB: [[-7, 1], [-13, 3]] },
+  { name: 'Curl / Flat', WR1: [[0, 12], [1, 10]], WR2: [[0, 12], [-1, 10]], WR3: [[0, 8], [1, 7]], WR4: [[0, 3], [8, 4]], TE: [[0, 4], [-17, 6]], RB: [[5, 2], [12, 3]] },
+  { name: 'Post / Corner', nm: 1, WR1: [[0, 12], [10, 30]], WR2: [[0, 12], [5, 26]], WR3: [[0, 10], [-8, 24]], WR4: [[0, 5], [-6, 9]], TE: [[0, 6], [7, 6]], RB: [[-6, 1], [-10, 20]] },
   { name: 'Mesh', WR1: [[0, 3], [20, 6]], WR2: [[0, 3], [-20, 5]], WR3: [[0, 12], [1, 14]], WR4: [[0, 8], [-8, 16]], TE: [[0, 10], [-3, 22]], RB: [[0, 6]] },
   { name: 'Screen', screen: 1, WR1: 'go', WR2: [[0, 10], [-4, 16]], WR3: [[0, 9], [5, 12]], WR4: [[0, 6], [-6, 12]], TE: [[0, 5], [-2, 14]], RB: [[0, -1], [-5, -1.6], [-10, -1]] },
   { name: 'Dig / Go', WR1: [[0, 14], [14, 15]], WR2: 'go', WR3: [[0, 7], [10, 8]], WR4: [[0, 12], [-2, 10]], TE: [[0, 6], [5, 12]], RB: [[6, 1], [12, 18]] },
   { name: 'Slants', WR1: [[0, 3], [7, 8]], WR2: [[0, 3], [-7, 8]], WR3: [[0, 3], [6, 7]], WR4: [[0, 3], [-6, 7]], TE: [[0, 5], [-4, 9]], RB: [[6, 1], [12, 3]] },
   { name: 'Four Verticals', WR1: 'go', WR2: 'go', WR3: [[0, 22], [2, 30]], WR4: [[0, 22], [-2, 30]], TE: [[0, 18], [-1, 26]], RB: [[-6, 1], [-10, 4]] },
   { name: 'Smash', WR1: [[0, 5], [0, 4]], WR2: [[0, 5], [0, 4]], WR3: [[0, 10], [-8, 20]], WR4: [[0, 10], [8, 20]], TE: [[0, 10], [8, 20]], RB: [[5, 1], [10, 2]] },
-  { name: 'Flood', WR1: [[0, 12], [18, 16]], WR2: 'go', WR3: [[0, 6], [14, 9]], WR4: [[0, 6], [6, 8]], TE: [[0, 10], [10, 14]], RB: [[8, 1], [16, 2]] },
+  { name: 'Flood', nm: 1, WR1: [[0, 12], [18, 16]], WR2: 'go', WR3: [[0, 6], [14, 9]], WR4: [[0, 6], [6, 8]], TE: [[0, 10], [10, 14]], RB: [[8, 1], [16, 2]] },
   { name: 'Stick', WR1: [[0, 8], [0, 6]], WR2: [[0, 8], [0, 6]], WR3: [[0, 6], [2, 6]], WR4: [[0, 6], [-2, 6]], TE: [[0, 6], [-1, 6]], RB: [[6, 1], [12, 2]] },
   { name: 'Levels', WR1: [[0, 4], [18, 5]], WR2: [[0, 14], [-3, 24]], WR3: [[0, 12], [16, 13]], WR4: [[0, 4], [-8, 5]], TE: [[0, 8], [-8, 9]], RB: [[-5, 1], [-10, 3]] },
   { name: 'Fade (2-Pt)', tp: 1, WR1: [[0, 3], [-2, 9]], WR2: [[0, 3], [2, 9]], WR3: [[0, 2], [6, 4]], WR4: [[0, 2], [-6, 4]], TE: [[0, 3], [-3, 5]], RB: [[6, 1], [12, 2]] },
@@ -690,13 +692,15 @@ const RVN = { power: 'Power', counter: 'Counter', draw: 'Draw', sneak: 'QB Sneak
 let PBONLY = false; try { const pb = JSON.parse(localStorage.getItem('wb-plays') || 'null'); if (pb) { PBONLY = !!pb.only; (pb.plays || []).forEach(x => PLAYS.push({ ...x, custom: 1 })); } } catch (_) {}
 
 let S, P = [], ball, state = 'intro', drag = null, msgTime = 0, pending = null, t = 0, liveT = 0, cam = 30, view = { h: 40, s: 10, w: 53.3 }, play, camX = 0, DPR = 1;
+// Alte Spielstände: ersetzte Namen auch in gespeicherten Texten anpassen (einmalig)
+try { if (!localStorage.getItem('wb-names')) { const M = [['London Fog', 'London Haze'], ['Pro Bowl', 'All-Star-Team'], ['Senior Bowl', 'College-All-Star-Spiel'], ['Dan Quinn', 'Erik Quinn']]; for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (!/^(wb|pp-)/.test(k)) continue; const v = localStorage.getItem(k) || ''; let n = v; M.forEach(([a, b]) => { n = n.split(a).join(b); }); if (n !== v) localStorage.setItem(k, n); } localStorage.setItem('wb-names', '1'); } } catch (_) {}
 let best = 0; try { best = +localStorage.getItem('pp-best') || 0; } catch (_) {}
 // Rekorde mit Stufe: mehr Yards zählen mehr; bei gleichen Yards zählt die schwerere Stufe mehr
 const RANK = { easy: 1, mid: 2, hard: 3, legend: 4 };
 const HARD = l => l === 'hard' || l === 'legend';
 // 32 Fantasie-Teams: Weltstadt + englisches Wetter-/Naturelement – [Name, Haupt-, Zweit-, Akzentfarbe]
 const TEAMS = [
-  ['Tokyo Typhoon', '#3A0CA3', '#4CC9F0', '#FFFFFF'], ['London Fog', '#6C757D', '#E0E1DD', '#0D1B2A'],
+  ['Tokyo Typhoon', '#3A0CA3', '#4CC9F0', '#FFFFFF'], ['London Haze', '#6C757D', '#E0E1DD', '#0D1B2A'],
   ['Paris Blaze', '#E85D04', '#370617', '#FFFFFF'], ['Rome Inferno', '#9D0208', '#FFBA08', '#000000'],
   ['Sydney Tide', '#0077B6', '#ADE8F4', '#023E8A'], ['Rio Heatwave', '#F94144', '#F9C74F', '#FFFFFF'],
   ['Cairo Sandstorm', '#E9C46A', '#8B2C1F', '#000000'], ['Oslo Frost', '#CAF0F8', '#0096C7', '#03045E'],
@@ -825,7 +829,7 @@ function hofTableDef(list, me) {
 const HOF_HOW_O = `<details class="how"><summary>So wird gerechnet</summary><ul>
 <li><b>Off-Punkte</b> = deine eigenen Punkte (auf 15-Min.-Viertel umgerechnet) <b>mal Stufe</b>: Leicht ×1 · Normal ×1,5 · Schwer ×2 · Legende ×2,6. Beispiel: 28 Punkte auf Legende = 73 Off-Punkte, 40 Punkte auf Normal = 60.</li>
 <li>Bei Gleichstand gewinnt das bessere <b>QB-Rating</b>.</li>
-<li><b>QB-Rating</b> (wie in der NFL, 0 bis 158,3) aus vier Werten: Quote angekommener Pässe, Yards pro Pass, Touchdowns pro Pass und Interceptions pro Pass (zieht ab).</li>
+<li><b>QB-Rating</b> (0 bis 158,3) aus vier Werten: Quote angekommener Pässe, Yards pro Pass, Touchdowns pro Pass und Interceptions pro Pass (zieht ab).</li>
 <li>Es zählen nur die Top 5 – schlechtere Spiele fallen raus.</li></ul></details>`;
 const HOF_HOW_D = `<details class="how"><summary>So wird gerechnet</summary><ul>
 <li><b>Grundwert:</b> 120 Punkte, minus 2 pro Gegenpunkt (auf ein Spiel mit 15-Min.-Vierteln umgerechnet, damit kurze Spiele fair zählen).</li>
@@ -925,7 +929,7 @@ const GOPTS = [
   { k: 'def', label: 'Defense', items: [[0, 'Aus'], [0.4, 'Manchmal'], [1, 'Immer'], ['only', 'Nur Defense']] },
   { k: 'ret', label: 'Kicks & Returns', items: [['on', 'Selbst spielen'], ['off', 'Automatisch']] },
   { k: 'cam', label: 'Kamera', items: [['ball', 'Ball in der Mitte'], ['nah', 'Nah dran'], ['weit', 'Weit (Übersicht)'], ['feld', 'Klassisch']] },
-  { k: 'jersey', label: 'Trikots', items: [['away', 'Auswärtsteam in Weiß'], ['color', 'Immer Teamfarben'], ['rush', 'Color Rush'], ['retro', 'Retro-Trikots']] },
+  { k: 'jersey', label: 'Trikots', items: [['away', 'Auswärtsteam in Weiß'], ['color', 'Immer Teamfarben'], ['rush', 'Komplett einfarbig'], ['retro', 'Retro-Trikots']] },
   { k: 'eco', label: 'Grafik', items: [['voll', 'Volle Details'], ['spar', 'Akku sparen']] },
   { k: 'vib', label: 'Vibration', items: [['on', 'An'], ['off', 'Aus']] },
   { k: 'rtip', label: 'Regel-Hinweise', items: [['on', 'An'], ['off', 'Aus']] },
@@ -1094,6 +1098,7 @@ function setupReturn(kind, cy, pre) {
     [6, 47].forEach(x => { add('d', 'GUN', 'CB', x, cy + 17, 7.6); add('o', 'BLK', 'CB', x + (x < 20 ? 1.4 : -1.4), cy + 14, 7.2); });
     add('d', 'COV', 'QB', 26.65, cy + 40, 6.6); [11, 16, 21, 25, 29, 33, 38, 43].forEach(x => add('d', 'COV', x === 25 || x === 29 ? 'OL' : 'LB', x + rnd(-1, 1), cy + rnd(27, 31), 6.8)); [15, 21, 27, 33, 40].forEach(x => add('o', 'BLK', 'LB', x + rnd(-1, 1), cy + rnd(20, 24), 6.6)); add('o', 'BLK', 'S', 26.65, cy + 12, 6.6); [23.4, 29.9].forEach(x => { const b = add('o', 'BLK', 'DL', x, cy + 26, 4.6); b.v = 4.6; b.rsh = 1; });
   }
+  if (!ko && S.pRush) P.forEach(b => { if (b.role === 'BLK' && !/^(CB|S)$/.test(b.fp)) { b.y = b.sy = cy + rnd(31, 35); b.rsh = 1; b.v = 4.6; } }); S.pRush = false; // alle auf den Block: kaum Blocker für den Return
   P.forEach(p => { p.y = p.sy = Math.min(p.y, 108); });
   S.ret = { kind, cx, cy, t: ko ? -0.9 : -0.7, dur: ko ? rnd(2.4, 3.1) : rnd(3.8, 4.6), x0: 26.65, y0: ko ? 65 : Math.min(98, cy + 44), pk: ko ? 14 : 18, lane: rnd(14, 39) }; S.spot = cy; S.down = 1; S.line = 100; S.playT = 0;
   dress(); ball = { holder: null, air: null, x: S.ret.x0, y: S.ret.y0, h: 0 }; rush = false; allIn = true; pa = false; state = 'retfly'; liveT = 0; cam = camBase(cy);
@@ -1105,12 +1110,45 @@ function setupReturn(kind, cy, pre) {
 const punter = () => (S.car && CAR && CAR.roster && CAR.roster.P) || { n: 'Dein Punter', ovr: 84 };
 const puntMax = () => clamp(71 + (punter().ovr - 84) * 0.45, 60, 80) * (S && S.stad === 'alt' ? 1.06 : 1) * (1 - (S ? windNow().head : 0) * 0.005); // ab dem Punter, 13 Yards hinter der Line
 const koY0 = () => S.puntAim ? S.spot - 13 : 35;
-function puntChoice() { const L0 = S.spot; S.covCtx = { ev: '', note: '' }; S.puntK = null; S.puntAim = 1; S.pnT = t; S.koOn = false; S.koSq = false; setupCov('punt', Math.min(97, L0 + 46)); state = 'kochoice'; $('toast').hidden = true;
+function puntChoice() { const L0 = S.spot; S.covCtx = { ev: '', note: '' }; S.puntK = null; S.puntAim = 1; S.pnT = t; S.koOn = false; S.koSq = false; setupCov('punt', Math.min(97, L0 + 46)); puntRush(); state = 'kochoice'; $('toast').hidden = true;
   ball = { holder: null, air: null, x: 26.65, y: L0 - 13, h: 0 }; ['preBar', 'runPick', 'ptype', 'ko', 'comm'].forEach(id => $(id).hidden = true); S.koWind = kickWind().side;
-  $('kickhint').hidden = false; $('kickhint').textContent = `${S.koWind ? `Wind ${Math.abs(S.koWind)} mph ${S.koWind > 0 ? '→' : '←'}` : 'Windstill'} · zurückziehen & loslassen`; flash('DEIN PUNT', 'Kürzer = höher · Seitenlinie = Coffin Corner', 1.4); hud(); }
+  $('kickhint').hidden = false; $('kickhint').textContent = `${S.koWind ? `Wind ${Math.abs(S.koWind)} mph ${S.koWind > 0 ? '→' : '←'}` : 'Windstill'}${S.cov.rush ? ' · ⚠ Gegner stürmt' : ''} · zurückziehen & loslassen`; flash('DEIN PUNT', 'Kürzer = höher · Seitenlinie = Coffin Corner', 1.4); hud(); }
 // Landepunkt: geht der Ball über die Seitenlinie, zählt die Stelle, an der er ins Aus fliegt
 function puntSpot(x, y) { const y0 = S.spot - 13; if (x >= 0 && x <= FW) return { x, y, oob: false }; const k = ((x < 0 ? 0 : FW) - 26.65) / (x - 26.65), yo = y0 + (y - y0) * k; return { x: x < 0 ? -0.6 : FW + 0.6, y: yo, oob: true }; }
-function shootPunt(pv) { const acc = clamp(1 - (punter().ovr - 84) * 0.02, 0.6, 1.5) * wx().kick, bad = Math.random() < 0.012, a = Math.atan2(pv.uy, pv.ux) + gauss() * 0.028 * acc, d = pv.d * (1 + gauss() * 0.045 * acc) * (bad ? 0.72 : 1), hang = 1 - pv.p;
+// Geblockter Punt: für beide Teams gleich. Normal selten, bei vollem Ansturm deutlich öfter – dann droht aber Roughing the Punter und der Return wird schwächer
+const PBK = { n: 0.008, all: 0.05, rough: 0.035 };
+function puntRush() { const F = S.cov; if (!F || S.scen) return; const p = S.q >= 4 && S.clock <= 480 && S.score > S.opp ? 0.35 : S.spot <= 20 ? 0.25 : 0.06; if (Math.random() >= p) return; F.rush = 1; const X = [19.2, 21.3, 26.65, 32, 34.1];
+  P.filter(x => x.team === 'd' && x.label === 'LB').sort((a, b) => a.x - b.x).forEach((d, i) => { d.x = d.sx = X[i]; d.y = d.sy = S.spot + 1.1; d.rsh = 1; d.v *= 0.66; }); }
+function roughPunt() { const fy = Math.min(15, Math.floor((100 - S.spot) / 2)), k = P.find(p => p.label === 'P'); if (k) flagMark = { x: k.x, y: k.y }; state = 'dead'; drag = null; S.puntAim = 0; S.cov = null; $('kickhint').hidden = true; S.spot += fy; S.down = 1; S.line = Math.min(100, S.spot + 10); S.fd = (S.fd || 0) + 1; S.flags = (S.flags || 0) + 1; S.oppPen = (S.oppPen || 0) + 1;
+  pending = 'next'; S.pt = rnd(5, 9); S.ptLive = true; msgTime = 2.4; flash('FLAG!', `Roughing the Punter – ${fy} Yards und First Down für dich`, 2.4); ruleTip('rtp'); hud(); }
+function oppPuntForm(Ly) { P = []; flagMark = null; RPB = []; drag = null; S.ret = null; defU = null; const add = (team, role, fp, x, y, v, label) => { const fo = rnd(0.96, 1.04); P.push({ team, role, fp, x, y, sx: x, sy: y, v: v * fo, form: fo, wp: 0, label }); };
+  [6, 47].forEach(x => { add('d', 'COV', 'CB', x, Ly + 0.3, 7.6, 'G'); add('o', 'BLK', 'CB', x + (x < 20 ? 1.4 : -1.4), Ly - 3, 7.3, 'CB'); });
+  [20.6, 22.6, 24.6, 26.65, 28.7, 30.7, 32.7].forEach((x, i) => { const w = i === 0 || i === 6; add('d', 'COV', i % 3 ? 'OL' : 'LB', x, Ly + (w ? 1.7 : 0.8), 6.6, w ? 'W' : i === 3 ? 'LS' : ''); }); add('d', 'COV', 'LB', 28.6, Ly + 5, 6.8, 'PP'); add('d', 'COV', 'S', 26.65, Math.min(109, Ly + 14), 6.4, 'P');
+  [19.2, 21.3, 23.4, 25.5, 27.8, 29.9, 32, 34.1].forEach((x, i) => add('o', 'BLK', i % 7 < 2 ? 'LB' : 'DL', x, Ly - 1.1, 7, i % 7 < 2 ? 'LB' : 'DL')); add('o', 'BLK', 'WR', 26.65, Math.max(2, Ly - 40), 7.6, 'PR'); dress(); }
+// opp = der Gegner puntet und dein Team blockt
+function blkStart(opp, start, note) { const mir = !!opp, Ly = mir ? 100 - start : S.spot, s = mir ? 1 : -1; if (mir) oppPuntForm(Ly); const kt = mir ? 'd' : 'o', K = P.find(p => p.team === kt && p.label === 'P'), W = pick(P.filter(p => p.team !== kt && Math.abs(p.x - 26.65) < 9 && Math.abs(p.y - Ly) < 5 && p.fp !== 'S')), by = K.y - s * 1 + s * rnd(-5, 3), ez = mir ? by >= 100 : by <= 0;
+  S.puntAim = 0; $('kickhint').hidden = true; rush = false; const r = Math.random(), res = ez ? (r < 0.5 ? 'saf' : 'td') : r < 0.25 ? 'td' : 'ball'; if (mir) { S.spot = Ly; S.playT = 0; defCtx = { ev: '', note, Ly, start, line: Math.min(100, start + 10), down: 4, R: [], oq: K, orb: K, of: 'sg', fake: 'punt' }; } S.pBk = (S.pBk || 0) + (mir ? 1 : 0);
+  S.cov = { kind: 'punt', bk: 1, mir: mir ? 1 : 0, t: mir ? -0.9 : -0.35, K, W, s, Ly, res, lx: clamp(26.65 + rnd(-7, 7), 2, FW - 2), land: res === 'saf' ? (mir ? 111 : -11) : clamp(by, -8, 108), x0: 26.65, y0: K.y, dur: 1, pk: 3 };
+  ball = { holder: null, air: null, x: 26.65, y: Ly - s * 0.2, h: 0 }; state = 'covfly'; if (mir) { cam = (Ly + K.y) / 2 - view.h * (narrow() ? 0.4 : 0.22); ['snap', 'audible', 'timeout', 'spike', 'fourth', 'kickhint', 'pat', 'ko', 'dcall', 'comm'].forEach(id => $(id).hidden = true); $('playname').textContent = '4th Down · Punt des Gegners'; flash('PUNT GEGNER', 'Deine Leute stürmen', 0.9); } hud(); }
+function stepBlk(dt) { const F = S.cov, { K, W, s } = F; F.t += dt; const T = F.t, kt = K.team, B0 = { x: K.x + (W.x < K.x ? -0.8 : 0.8), y: K.y - s * 2.2 }; P.forEach(p => { p.py0 = p.y; }); cam += ((F.run ? W.y + s * 3 : F.hit ? ball.y : (F.Ly + K.y) / 2) - view.h * (narrow() ? 0.4 : 0.22) - cam) * Math.min(1, dt * 4);
+  const fin = () => { S.cov.done = 1; blkEnd(); };
+  if (!F.hit) { const k = clamp((T + 0.35) / 0.35, 0, 1); ball.x = 26.65 + (K.x - 26.65) * k; ball.y = F.Ly - s * 0.2 + (K.y - F.Ly) * k; ball.h = 1; if (T < 0) return;
+    const left = Math.max(0.05, 1.4 - T); moveTo(W, B0.x, B0.y, Math.min(9, dist(W, B0) / left), dt); if (T > 0.7) K.y -= s * 1.1 * dt;
+    P.forEach(p => { if (p === W || p === K) return; if (p.team === kt) { if (p.label === 'G') moveTo(p, p.x, p.y - s * 9, p.v * 0.8, dt); else if (p.label === 'PP') moveTo(p, W.x > 26.65 ? 25 : 28.6, p.sy, 3, dt); else p.y += s * 0.5 * dt; } else if (Math.abs(p.sy - F.Ly) < 2) moveTo(p, K.x, K.y, 1, dt); });
+    if (T >= 1.4) { F.hit = T; F.hx = W.x; F.hy = W.y; vib([80, 40, 80]); sfx('hit'); flash('PUNT GEBLOCKT!', `${W.pname || W.label || 'Der Rusher'} ist durch!`, 1.3); if (F.mir) { S.cheer = t; jubel(); } } return separate(); }
+  const q = clamp((T - F.hit) / 0.9, 0, 1);
+  if (!F.run) { ball.x = F.hx + (F.lx - F.hx) * q; ball.y = F.hy + (F.land - F.hy) * q; ball.h = Math.abs(Math.sin(q * Math.PI * 2)) * 2.6 * (1 - q * 0.6); const near = P.filter(p => Math.abs(p.sy - F.Ly) < 16 && p.label !== 'G'); near.forEach(p => moveTo(p, ball.x + (p === W ? 0 : p.team === kt ? 1.6 : -1.4), ball.y + (p === W ? 0 : s * 1.2), p === W ? 8.6 : p.v * (p.team === kt ? 0.55 : 0.6), dt));
+    if (q < 1) return; ball.h = 0; if (F.res === 'saf') return fin(); if (dist(W, ball) > 0.9 && T < F.hit + 2.6) return; W.x = ball.x; W.y = ball.y; ball.holder = W; if (F.res !== 'td') { goDown(W, null); return fin(); } F.run = 1; return; }
+  moveTo(W, clamp(W.x + (W.x < 26.65 ? -0.6 : 0.6), 2, FW - 2), W.y + s * 4, 8.3, dt); ball.x = W.x; ball.y = W.y; P.forEach(p => { if (p !== W && Math.abs(p.sy - F.Ly) < 16) moveTo(p, W.x, W.y, p.v * (p.team === kt ? 0.86 : 0.8), dt); }); if (F.mir ? W.y >= 100.4 : W.y <= -0.4) fin(); }
+function blkEnd() { const F = S.cov, c = defCtx, y = clamp(Math.round(F.land), 1, 99); state = 'dead'; drag = null; S.ptLive = true; S.pt = rnd(6, 10); LASTREP = RPB.length > 30 ? RPB : null; RPB = [];
+  if (!F.mir) { pending = 'covdone'; msgTime = 2.2; S.pBa = (S.pBa || 0) + 1; if (F.res === 'td') { pending = 'covtd'; S.blkTx = 'Punt geblockt und zum Touchdown getragen'; flash('TOUCHDOWN Gegner', 'Dein Punt wurde geblockt und zurückgetragen', 2.2); }
+    else if (F.res === 'saf') { S.cov = null; S.opp += 2; S.oqp[S.q - 1] += 2; S.safAg = (S.safAg || 0) + 1; S.safety = true; pending = 'drive'; S.oppStart = ri(30, 45); flash('SAFETY!', 'Der geblockte Punt geht hinten aus deiner Endzone – 2 Punkte für den Gegner, Free Kick', 2.4); }
+    else { S.oppStart = 100 - y; flash('BALL GEGNER', `Geblockter Punt – Gegner startet auf ${lbl(y)}`, 2.2); } return hud(); }
+  S.cov = null; if (F.res === 'saf') return defSafety('Dein Team blockt den Punt, der Ball geht hinten aus der Endzone'); hlAdd(`Punt geblockt${F.res === 'td' ? ' – Touchdown' : ''}`, 60, LASTREP);
+  if (F.res === 'td') { if (S.ot) S.otDef = 1; S.score += 6; S.qp[S.q - 1] += 6; S.defTd = (S.defTd || 0) + 1; S.tkw = (S.tkw || 0) + 1; S.cheer = t; jubel(); pending = 'pat'; msgTime = 2.4; flash('TOUCHDOWN!', 'Punt geblockt und zurückgetragen · +6 Punkte', 2.4); return hud(); }
+  S.tkw = (S.tkw || 0) + 1; c.o = { res: 'downs', time: rnd(5, 9), spot: y, ftitle: 'PUNT GEBLOCKT!', mine: 'Punt des Gegners GEBLOCKT' }; S.defHold = true; pending = 'defdone'; msgTime = 1.9; flash('DEIN BALL!', `Punt geblockt – du startest auf ${lbl(y)}`, 1.9); hud(); }
+function shootPunt(pv) { { const F0 = S.cov, r = Math.random(); if (F0 && !S.scen) { if (F0.rush && r < PBK.rough) return roughPunt(); if (r >= PBK.rough && r < PBK.rough + (F0.rush ? PBK.all : PBK.n)) { S.punts++; return blkStart(false); } } }
+ const acc = clamp(1 - (punter().ovr - 84) * 0.02, 0.6, 1.5) * wx().kick, bad = Math.random() < 0.012, a = Math.atan2(pv.uy, pv.ux) + gauss() * 0.028 * acc, d = pv.d * (1 + gauss() * 0.045 * acc) * (bad ? 0.72 : 1), hang = 1 - pv.p;
   const q = puntSpot(26.65 + Math.cos(a) * d + (S.koWind || 0) * 0.12 * d / 60 * rnd(0.8, 1.2), S.spot - 13 + Math.sin(a) * d), F = S.cov, R = P.find(p => p.role === 'RET'); S.punts++; S.puntAim = 0; $('kickhint').hidden = true;
   F.land = Math.min(109, Math.max(S.spot + 3, q.y)); F.lx = q.oob ? q.x : clamp(q.x, 1, FW - 1); F.t = -0.5; F.dur = 3.9 + hang * 2.2 + rnd(-0.15, 0.25); F.pk = 15 + hang * 14; if (q.oob) F.field = false;
   R.x = R.sx = clamp(26.65 + (F.lx - 26.65) * 0.5, 3, FW - 3); R.y = R.sy = Math.min(97, Math.max(S.spot + 20, F.land + rnd(-5, 3))); state = 'covfly';
@@ -1149,7 +1187,7 @@ function stepOn(dt) { const F = S.cov, mir = !!F.mir, Y = v => mir ? 100 - v : v
   if (!(k >= 1 && dist(F.w, B) < 0.8)) separate(); if (k < 1) return;
   if (F.oob) return onEnd(); if (dist(F.w, B) < 0.9 || F.t > F.dur + 2.2) { F.w.x = B.x; F.w.y = B.y; onEnd(); } }
 function onEnd() { const F = S.cov, mir = !!F.mir, y = Math.round(F.land), sp = mir ? clamp(y, 40, 64) : clamp(y, 36, 60), ok = F.win, mine = mir ? !ok : ok, u = defU; state = 'dead'; drag = null; defU = null; S.pt = F.oob ? 0 : rnd(3, 5); S.ptLive = true; S.onSpot = sp; S.oppStart = 100 - sp; pending = mine ? 'onside' : 'covdone'; msgTime = 2.2; if (!F.oob) { ball.holder = F.w; ball.h = 0; goDown(F.w, null); } vib([80, 40, 80]); hud();
-  if (mir) { S.onTx = F.oob ? 'Onside Kick im Aus' : y > 55 ? 'Onside Kick zu kurz' : 'Onside Kick gesichert!'; if (ok) return flash('ONSIDE GEGNER!', `${F.w.pname || 'Der Gegner'} hat den Ball – ${lbl(sp)}`, 2.2); if (!F.oob && y <= 55) jubel(); return flash(F.oob ? 'Ins Aus!' : y > 55 ? 'Zu kurz!' : F.w === u && F.hand ? 'DU HAST IHN!' : 'GESICHERT!', `Dein Ball – ${lbl(sp)}`, 2.2); }
+  if (mir) { S.oonW = mine ? 1 : 0; S.onTx = F.oob ? 'Onside Kick im Aus' : y > 55 ? 'Onside Kick zu kurz' : 'Onside Kick gesichert!'; if (ok) return flash('ONSIDE GEGNER!', `${F.w.pname || 'Der Gegner'} hat den Ball – ${lbl(sp)}`, 2.2); if (!F.oob && y <= 55) jubel(); return flash(F.oob ? 'Ins Aus!' : y > 55 ? 'Zu kurz!' : F.w === u && F.hand ? 'DU HAST IHN!' : 'GESICHERT!', `Dein Ball – ${lbl(sp)}`, 2.2); }
   if (ok) { S.onTx = ''; jubel(); return flash('ONSIDE ERFOLGREICH!', `${F.w.pname || 'Dein Team'} hat den Ball – ${lbl(sp)}`, 2.2); }
   flash(F.oob ? 'Onside Kick ins Aus!' : y < 45 ? 'Zu kurz!' : 'Onside verloren', `${y < 45 && !F.oob ? 'Unter 10 Yards – ' : ''}Ball für den Gegner, ${lbl(sp)}`, 2.2); }
 // Wann versucht es der Gegner? Wie in der NFL: im 4. Viertel, wenn er hinten liegt und die Zeit nicht mehr reicht
@@ -1233,7 +1271,7 @@ function covCatch(R, me, them) { const F = S.cov; ball.holder = R; ball.air = nu
 const covCost = R => d => dist(d, R) + (d.y > R.y ? 5 + (d.y - R.y) * 1.5 : 0) + (d.blkT ? 3 : 0) + (/^(K|P)$/.test(d.label || '') ? 6 : 0);
 function covSwitch() { if (S.cov && S.cov.mir) { const B = { x: S.cov.lx, y: S.cov.land }, L = P.filter(p => p.team === 'o').sort((a, b) => dist(a, B) - dist(b, B)).slice(0, 3); defU = L[(L.indexOf(defU) + 1) % 3]; return vib(15); } const F = S.cov, R = P.find(p => p.role === 'RET'); if (!F || !R || state !== 'covrun') return; const L = P.filter(p => p.team === 'o' && p !== defU && !p.fall && !(F.pick && fpos(p) === 'OL')), c = covCost(R); if (!L.length) return; const seen = F.seen = (F.seen || []).filter(x => t - x.t < 2.5); if (defU) seen.push({ d: defU, t });
   const N = L.filter(d => !seen.some(x => x.d === d)); defU = (N.length ? N : L).reduce((m, d) => c(d) < c(m) ? d : m); F.swT = t + 1.6; F.swM = t + 0.8; vib(15); }
-function stepCov(dt) { if (S.cov.on) return stepOn(dt); P.forEach(p => { p.py0 = p.y; }); const F = S.cov, R = P.find(p => p.role === 'RET'), me = P.filter(p => p.team === 'o'), them = P.filter(p => p.role === 'BLK');
+function stepCov(dt) { if (S.cov.on) return stepOn(dt); if (S.cov.bk) return S.cov.done ? 0 : stepBlk(dt); P.forEach(p => { p.py0 = p.y; }); const F = S.cov, R = P.find(p => p.role === 'RET'), me = P.filter(p => p.team === 'o'), them = P.filter(p => p.role === 'BLK');
   const fy = R.y, top = Math.min(110, fy + 12); cam += ((camBall() && state === 'covrun' ? fy - view.h * 0.24 : top - view.h * 0.72) - cam) * Math.min(1, dt * 3);
   if (state === 'covfly') { F.t += dt; const k = clamp(F.t / F.dur, 0, 1); ball.x = F.x0 + (F.lx - F.x0) * k; ball.y = F.y0 + (F.land - F.y0) * k; ball.h = Math.sin(k * Math.PI) * F.pk;
     if (F.field == null) F.field = oppMust() ? true : F.kind === 'kickoff' ? (F.land >= 100 ? Math.random() < 0.3 : Math.random() < 0.85) : F.land < 90 && Math.random() < 0.92;
@@ -1374,6 +1412,11 @@ function endRet(kind, note) {
 let flagMark = null;
 // Formationen: Klassisch mit Fullback und Tight End, Shotgun mit 3 Receivern, Spread mit 4 Receivern
 const ELIG = ['WR1', 'WR2', 'WR3', 'WR4', 'TE', 'RB'], FORMS = { pro: 'Klassisch', s3: '3 Receiver', s4: '4 Receiver', i: 'I-Formation', jumbo: 'Jumbo', empty: 'Empty', trips: 'Trips', bunch: 'Bunch' };
+const OFFL = -2; // nur 7 Spieler an der Line; wer nicht ganz außen an der Line steht, steht einen Schritt dahinter, sonst dürfte er keinen Pass fangen
+// Routen ab der Line gemessen. Slot rechts (Trips, Bunch): Route gespiegelt. RB schwingt erst hinter der Line nach außen
+function rtOf(p, rt) { const L = S.spot, rb = p.role === 'RB', mir = p.role === 'WR3' && p.sx > 26.65 && !play.nm && !play.custom ? -1 : 1, X = v => Math.max(1.5, Math.min(FW - 1.5, v));
+  if (rb && play.screen) return rt.map(([dx, dy]) => ({ x: X(p.sx + dx), y: Math.min(108.5, p.sy + dy) })); const o = rt.map(([dx, dy]) => ({ x: X(p.sx + dx * mir), y: Math.min(108.5, L - (rb ? 1 : 0.8) + dy) }));
+  if (rb && p.sy < L - 3 && Math.abs(rt[0][0]) >= 4) o.unshift({ x: X(p.sx + rt[0][0] * 0.8), y: Math.max(p.sy, L - 4) }); return o; }
 const FBASE = { pro: 'pro', s3: 's3', s4: 's4', i: 'pro', jumbo: 'pro', empty: 's4', trips: 's3', bunch: 's3' }, PERS = { pro: '21', s3: '11', s4: '10', i: '21', jumbo: '22', empty: '10', trips: '11', bunch: '11' };
 const FHINT = { pro: 'Fullback und TE – ausgewogen', s3: 'Shotgun, 3 Receiver', s4: 'Spread, 4 Receiver', i: 'Fullback direkt vor dem RB – Power-Läufe', jumbo: 'Zwei Tight Ends, alles nah – Goal Line und Short Yardage', empty: 'Kein Läufer im Backfield – 5 Anspielstationen', trips: '3 Receiver auf einer Seite – Flut gegen eine Seite', bunch: 'Receiver eng zusammen – schwer zu decken in Man Coverage' };
 let form = 'pro', formN = 2;
@@ -1382,11 +1425,11 @@ function setForm(k) { if (state !== 'pre' || formN <= 0) return; $('pbPick').hid
   setupPlay({ form: FBASE[k], formV: k, play, front: defFront, gold: g ? g.role : '' }); audibles = au; formN = fn; $('pTip').hidden = true; }
 // Formations-Varianten: verschieben die Spieler der Grundformation
 function formAdj(k, L) { const at = (r, x, y) => { const p = P.find(q => q.team === 'o' && q.role === r); if (p) { p.x = p.sx = x; p.y = p.sy = L + y; } return p; };
-  if (k === 'i' && L >= 7) { at('FB', 26.65, -3.6); at('RB', 26.65, -7); }
-  else if (k === 'jumbo') { const w = at('WR2', 35.3, -1); if (w) w.label = 'TE'; at('WR1', 18.2, -1); }
-  else if (k === 'empty') { const r = at('RB', 41.2, -0.8); if (r) r.label = 'RB'; }
-  else if (k === 'trips') { at('WR3', 41.6, -1); }
-  else if (k === 'bunch') { at('WR2', 41.8, -0.8); at('WR3', 40.1, -2.3); at('TE', 38.4, -1.1); } }
+  if (k === 'i' || k === 'jumbo') { const q = P.find(x => x.team === 'o' && x.role === 'QB'); q.dz = Math.min(q.y, L - 1.4); q.y = q.sy = L - 1.4; q.uc = 1; if (L >= 7) { if (k === 'i') at('FB', 26.65, -4); at('RB', 26.65, -7); } } // QB unter Center, beim Pass geht er zurück
+  if (k === 'jumbo') { const w = at('WR2', 35.3, OFFL); if (w) w.label = 'TE'; at('WR1', 18.2, -0.8); }
+  else if (k === 'empty') { const r = at('RB', 41.2, OFFL); if (r) r.label = 'RB'; }
+  else if (k === 'trips') { at('WR3', 41.6, OFFL); }
+  else if (k === 'bunch') { at('WR2', 42, -2.3); at('WR3', 40.1, -0.8); at('TE', 38.2, -2.3); } }
 // Müder RB: der Ersatz kommt rein, bis der Starter sich erholt hat
 function rbCheck() { const e = S.en && S.en.RB; if (e == null) return; const was = S.rb2; if (!was && e < 45) S.rb2 = true; else if (was && (e >= 85 || (S.en.RB2 != null && S.en.RB2 < 30))) S.rb2 = false; return was !== S.rb2; }
 // Gegner mit eigenem Stil: in der Karriere nach seinem besten Spieler, sonst fest pro Team (wechselt jede Saison)
@@ -1499,7 +1542,7 @@ function setupPlay(o = {}) {
   const qOff = L >= 7 ? -6 : -Math.max(1.5, L - 1), rOff = L >= 7 ? -6 : -Math.max(3, L + 1);
   add('o', 'QB', 26.65, qOff, 0); add('o', 'RB', 26.65 + rbSide * 2.6, rOff, 7); if (S.rb2) P[P.length - 1].sk = 'RB2'; if (form === 'pro') add('o', 'FB', 26.65 - rbSide * 2.4, -4, 2);
   S.formV = o.formV || (o.form ? S.formV : form); if (!FBASE[S.formV] || FBASE[S.formV] !== form) S.formV = form;
-  if (form !== 's4') add('o', 'TE', 33.2, -1, 5.6); else add('o', 'WR4', 37.5, -1, 8); if (form !== 'pro') add('o', 'WR3', 16.5, -1, 8); const nw = narrow(); add('o', 'WR1', nw ? 8 : 5, -0.8, 8.2); add('o', 'WR2', nw ? 45.3 : 48.3, -0.8, 8.2);
+  if (form !== 's4') add('o', 'TE', 33.2, -0.9, 5.6); else add('o', 'WR4', 37.5, OFFL, 8); if (form !== 'pro') add('o', 'WR3', 16.5, OFFL, 8); const nw = narrow(); add('o', 'WR1', nw ? 8 : 5, -0.8, 8.2); add('o', 'WR2', nw ? 45.3 : 48.3, form === 's4' ? -0.8 : OFFL, 8.2);
   formAdj(S.formV, L);
   // Defensive Formation auslosen (Rolle, Beschriftung, x, Tiefe, Tempo)
   { const pr = passRate(), tw = d => /Nickel|Dime/.test(d.name) ? 0.4 + pr * 1.6 : 1.6 - pr * 1.2; const w = DEFENSES.flatMap(d => Array(Math.max(1, Math.round((form === 'pro' ? (d.name === 'Dime' ? 1 : 2) : /Nickel|Dime/.test(d.name) ? (form === 's4' ? 5 : 4) : 1) * (S.ostyle === 'blitz' && /Blitz|3-4/.test(d.name) ? 3 : 1) * tw(d) * (adj('pass') && /Nickel|Dime/.test(d.name) ? 1.7 : adj('lauf') && /4-3|3-4/.test(d.name) ? 1.9 : 1) * 2))).fill(d)); defFront = o.front || pick(w); }
@@ -1519,7 +1562,7 @@ function setupPlay(o = {}) {
     if (adj('tief')) sf.forEach(d => { if (up(d) && !d.man) d.y = d.sy = d.sy + 2; }); if (adj('kurz')) P.forEach(d => { if (d.team !== 'd') return; if (/^CB/.test(d.role)) d.y = d.sy = Math.min(d.sy, L + 3); else if (up(d) && !d.man) d.y = d.sy = d.sy - 1; }); if (adj('lauf')) { const x = sf.find(d => d.role === 'SS' || d.role === 'S2'); if (x && !x.man) x.y = x.sy = L + 7; P.forEach(d => { if (/^(LB|LB2|MLB)$/.test(d.role)) d.y = d.sy = Math.max(L + 3.4, d.sy - 0.8); }); }
     const hc = HC(), lk = { easy: 0.6, mid: 1, hard: 1.2, legend: 1.35 }[S.lvl] || 1, bl = /Blitz/.test(defFront.name), pd = S.down >= 3 && S.line - L >= 5 ? 1.6 : 1;
     // Simulated Pressure: zwei Linebacker stehen an der Line, nach dem Snap kommt nur einer – dafür fällt ein D-Liner zurück
-    if (!bl && L < 97 && Math.random() < 0.09 * hc.sm * lk * pd) { const lb = P.filter(p => p.team === 'd' && /^(LB|LB2|MLB)$/.test(p.role) && !p.man).sort((a, b) => a.x - b.x); if (lb.length >= 2) { const A = lb[0], B = lb[lb.length - 1]; A.x = A.sx = 20.4; B.x = B.sx = 32.9; A.y = A.sy = B.y = B.sy = L + 1.7; S.simP = Math.random() < 0.5 ? [A, B] : [B, A]; } }
+    if (!bl && L < 97 && Math.random() < 0.09 * hc.sm * lk * pd) { const lb = P.filter(p => p.team === 'd' && /^(LB|LB2|MLB)$/.test(p.role) && !p.man).sort((a, b) => a.x - b.x); if (lb.length >= 2) { const A = lb[0], B = lb[lb.length - 1]; const t34 = defFront.name === '3-4'; A.x = A.sx = t34 ? 25.4 : 20.4; B.x = B.sx = t34 ? 27.9 : 32.9; A.y = A.sy = B.y = B.sy = L + (t34 ? 2.4 : 1.7); S.simP = Math.random() < 0.5 ? [A, B] : [B, A]; } }
     // Getarnte Coverage: die Safeties zeigen etwas anderes, als sie nach dem Snap spielen
     if (!bl && Math.random() < 0.11 * hc.dg * lk) { const a = sf.find(d => d.role === 'S'), b = sf.find(d => d.role === 'S2'), ss = sf.find(d => d.role === 'SS'), fs = sf.find(d => d.role === 'FS'); if (a && b && !a.man && !b.man) S.disg = { k: 1, a, b, n: 'ein Safety tief, einer doppelt den Receiver (Cover 1)' }; else if (ss && fs && !ss.man) { S.disg = { k: 2, a: fs, b: ss, n: 'zwei tiefe Safeties (Cover 2)' }; } } }
   if (S.hurry) P.forEach(p => { if (p.team === 'd') p.v *= 0.97; });
@@ -1532,7 +1575,7 @@ function setupPlay(o = {}) {
   // Go-Route: 18–26 Yards geradeaus, dann schräg zur Feldmitte (links nach rechts, rechts nach links)
   const goRoute = p => { const d = ri(18, 26), inw = p.sx < 26.65 ? 1 : -1; return [[0, d], [inw * 13, d + 5]]; };
   P.forEach(p => { if (play[p.role] === 'go') play = { ...play, [p.role]: goRoute(p) }; });
-  P.forEach(p => { if (play[p.role]) p.route = play[p.role].map(([dx, dy]) => ({ x: Math.max(1.5, Math.min(FW - 1.5, p.sx + dx)), y: Math.min(108.5, p.sy + dy) })); });
+  P.forEach(p => { if (play[p.role]) p.route = rtOf(p, play[p.role]); });
   P.forEach(p => { if (p.team === 'd') p.y = p.sy = Math.min(p.sy, 108.5); });
   audibles = 2;
   if (!S.practice && !S.scen && !S.conv) { const go = S.line - S.spot; if (S.line >= 100 && go <= 5) comm('goal'); else if (S.down === 4) comm('fourth'); else if (S.down === 3) comm(go >= 7 ? 'third_long' : 'third'); else if (S.spot >= 80 && S.down === 1) comm('redzone', 100 - S.spot); }
@@ -1564,7 +1607,7 @@ function audible(pick) {
   receivers().forEach(p => {
     const rt = play[p.role] === 'go' ? goRoute(p) : play[p.role] || (/^WR[34]$/.test(p.role) ? [[0, 7], [p.sx < 26.65 ? 6 : -6, 9]] : null);
     p.x = p.sx; p.y = p.sy; p.wp = 0;
-    p.route = rt ? rt.map(([dx, dy]) => ({ x: Math.max(1.5, Math.min(FW - 1.5, p.sx + dx)), y: Math.min(108.5, p.sy + dy) })) : null;
+    p.route = rt ? rtOf(p, rt) : null;
   });
   $('playname').textContent = 'Defense: ' + defFront.name + ' · Spielzug: ' + play.name + ' (Audible)';
   updAudible(); flash('Audible!', play.name, 0.9);
@@ -1649,15 +1692,15 @@ function startDefPlay(start, ev, note, ser) {
   if (of === 'i' || of === 'jumbo') { oq.y = oq.sy = Ly + 1.4; orb.x = orb.sx = 26.65; orb.y = orb.sy = Ly + 7; }
   const OSET = of === 'jumbo' ? [[12, 7.4, 'WR'], [45.3, 7.6, 'WR'], [33.2, 5.8, 'TE'], [20.1, 5.6, 'TE']] : of === 'i' ? [[8, 7.6, 'WR'], [45.3, 7.6, 'WR'], [33.2, 5.8, 'TE'], [26.65, 6.2, 'FB']] : of === 'trips' ? [[8, 7.6, 'WR'], [45.3, 7.6, 'WR'], [33.2, 5.8, 'TE'], [39.4, 7.2, 'WR']] : [[8, 7.6, 'WR'], [45.3, 7.6, 'WR'], [33.2, 5.8, 'TE'], [16, 7.2, 'WR']];
   OSET.forEach(([x, v, lab]) => {
-    const r = add('d', 'TGT', x, lab === 'FB' ? Ly + 4 : Ly + 0.8, v, lab), d = lab === 'FB' ? ri(1, 4) : ri(5, 16) + (S.ostyle === 'pass' ? 3 : 0) + (oppQB().t === 'Kanonenarm' ? 2 : 0) + (S.hc.t === 'kurz' ? -3 : S.hc.t === 'zock' ? 1 : 0) - (adj('schnell') ? 3 : 0) + (ser.down === 3 ? ({ kurz: -3, tief: 4 }[TD0.d3] || 0) : 0) - (o2m ? 2 : 0) + (S.car && CAR && CAR.phil ? ({ cons: -3, agg: 1 }[CAR.phil.def] || 0) : 0), opt = o2m && lab === 'WR' ? 0.9 : adj('kreuz') && Math.random() < 0.5 ? 0.5 : Math.random();
+    const r = add('d', 'TGT', x, lab === 'FB' ? Ly + 4 : lab === 'TE' || lab === 'WR' && x === 8 ? Ly + 0.8 : Ly + 2, v, lab), d = lab === 'FB' ? ri(1, 4) : ri(5, 16) + (S.ostyle === 'pass' ? 3 : 0) + (oppQB().t === 'Kanonenarm' ? 2 : 0) + (S.hc.t === 'kurz' ? -3 : S.hc.t === 'zock' ? 1 : 0) - (adj('schnell') ? 3 : 0) + (ser.down === 3 ? ({ kurz: -3, tief: 4 }[TD0.d3] || 0) : 0) - (o2m ? 2 : 0) + (S.car && CAR && CAR.phil ? ({ cons: -3, agg: 1 }[CAR.phil.def] || 0) : 0), opt = o2m && lab === 'WR' ? 0.9 : adj('kreuz') && Math.random() < 0.5 ? 0.5 : Math.random();
     r.route = (opt < 0.33 ? [[0, -d]] : opt < 0.66 ? [[0, -d], [inw(x) * 9, -d - 4]] : [[0, -d], [-inw(x) * 7, -d - 3]]).map(([dx, dy]) => ({ x: Math.max(2, Math.min(FW - 2, x + dx)), y: Math.max(-8, Ly + 0.8 + dy) }));
     R.push(r); if (lab !== 'FB') r.ek = lab === 'TE' ? 'TE' : 'WR' + Math.min(3, R.filter(q => q.label === 'WR').length);
   });
   // Deine Defense
   [23, 25.6, 27.7, 30.3].forEach(x => add('o', 'DL', x, Ly - 1, 2.2, 'DL'));
-  R.forEach((r, i) => add('o', 'COV', r.x, Ly - (i < 2 ? 6 : 5), [7.2, 7.2, 6.4, 7][i], ['CB', 'CB', 'LB', 'NB'][i]).mark = r);
+  R.forEach((r, i) => { const wl = i === 3 && r.label !== 'WR'; add('o', 'COV', r.label === 'FB' ? 20.8 : r.x, Ly - (i < 2 ? 6 : 5), [7.2, 7.2, 6.4, wl ? 6.6 : 7][i], wl ? 'LB' : ['CB', 'CB', 'LB', 'NB'][i]).mark = r; });
   add('o', 'LB', 26.65, Ly - 5, 6.4, 'LB'); add('o', 'SS', 36, Ly - 11, 6.7, 'SS'); add('o', 'FS', 20, Ly - 13, 6.8, 'FS');
-  if (of === 'empty') { orb.x = orb.sx = 39.5; orb.y = orb.sy = Ly + 0.8; orb.label = 'RB'; orb.route = [{ x: 39.5, y: Ly - ri(4, 8) }, { x: 47, y: Ly - ri(6, 10) }]; orb.wp = 0; R.push(orb); const lb = P.find(p => p.team === 'o' && p.role === 'LB'); if (lb) lb.mark = orb; }
+  if (of === 'empty') { orb.x = orb.sx = 39.5; orb.y = orb.sy = Ly + 2; orb.label = 'RB'; orb.route = [{ x: 39.5, y: Ly - ri(4, 8) }, { x: 47, y: Ly - ri(6, 10) }]; orb.wp = 0; R.push(orb); const lb = P.find(p => p.team === 'o' && p.role === 'LB'); if (lb) lb.mark = orb; }
   // Karriere: Stärke deiner Defense-Spieler macht sie schneller (DL, LB, CB/Nickel, Safeties)
   // Karriere: deine Defense-Starter (D-Line, Linebacker, Cornerbacks, Safeties) – ihre Stärke macht sie schneller
   if (S.car && CAR && CAR.roster && CAR.roster.CB1) { const cnt = {}; P.forEach(p => { if (p.team !== 'o') return; const b = { DL: 'DL', LB: 'LB', CB: 'CB', NB: 'CB', SS: 'S', FS: 'S' }[p.label]; if (!b) return; cnt[b] = (cnt[b] || 0) + 1;
@@ -1707,7 +1750,7 @@ const zoneFam = k => ['zone', 'c2', 'c3', 'c4', 'prev', 'zb'].includes(k);
 // Aufstellung vor dem Snap je nach Defense-Spielzug (Safeties, Tiefe der Zonen)
 function dcAlign() { const c = defCtx; if (!c || state !== 'defintro') return; const k = S.dcall, Ly = c.Ly, D = defenders(), ss = D.find(d => d.role === 'SS'), fs = D.find(d => d.role === 'FS'), at = (d, x, y) => { if (d) { d.x = d.sx = x; d.y = d.sy = y; } };
   D.forEach(d => { delete d.zy; delete d.drop; if (d.bx == null) { d.bx = d.sx; d.by = d.sy; } if (d.role === 'DL' || d.role === 'LB') at(d, d.bx + (S.dShift || 0) * 1.3, d.by); if (d.label === 'CB' && d.mark) at(d, d.mark.x + (d.mark.x < 26.65 ? 0.6 : -0.6), S.dPress ? Ly - 1.7 : d.by); if (d.role === 'LB' && S.dSpy) at(d, c.oq.x, Ly - 6.5); });
-  if (k === 'c1') { at(fs, 26.65, Ly - 15); at(ss, 26.65 + rnd(-3, 3), Ly - 6); }
+  if (k === 'c1') { at(fs, 26.65, Ly - 15); at(ss, 30 + rnd(-0.6, 0.6), Ly - 7.5); }
   else if (k === 'c2') { at(fs, 15, Ly - 14); at(ss, 38.3, Ly - 14); D.forEach(d => { if (d.mark) d.zy = d.label === 'CB' ? 4 : 7; }); }
   else if (k === 'c3') { at(fs, 26.65, Ly - 15); at(ss, 34, Ly - 7); D.forEach(d => { if (d.mark) d.zy = d.label === 'CB' ? 11 : 6; }); }
   else if (k === 'c4') { at(fs, 20, Ly - 12); at(ss, 33.3, Ly - 12); D.forEach(d => { if (d.mark) d.zy = d.label === 'CB' ? 12 : 8; }); }
@@ -1766,6 +1809,7 @@ function stepDef0(dt) {
       if (r < fs + 0.013) { S.flags = (S.flags || 0) + 1; S.myPen = (S.myPen || 0) + 1; const dl = defenders().find(d => d.role === 'DL'); if (dl) flagMark = { x: dl.x, y: dl.y }; c.down--; return defNext(c.start + fw, 'FLAG gegen dich!', `Offside${dl && dl.pname ? ' von ' + dl.pname : ' deiner Defense'} – ${fw} Yards für den Gegner`, 0, false, true); } }
     if (c.intro <= 0) { state = 'defplay'; S.playT = 0; S.oPlayed = 1; const sh = t - (c.t0 || t) - 1.4; P.forEach(p => { if (p.holdUntil) p.holdUntil += sh; }); applyCall(c); if (c.fake) { S.oFk = (S.oFk || 0) + 1; const fo = Math.random() < ([0, 0.55, 0.32][S.oFk] ?? 0.18); c.fo = fo; if (fo) { if (Math.random() < 0.5) { c.rplan.kind = 'sweep'; c.rplan.hx = 26.65 + c.rplan.side * rnd(10, 12); } else c.rplan.hx = 26.65 + c.rplan.side * rnd(0.5, 2.5); } if (fo) defenders().forEach(d => { d.frz = t + (c.fake === 'punt' ? rnd(0.8, 1.3) : rnd(0.7, 1.2)) + (c.run && c.orb === c.oq ? 1 : 0.3); }); flash(c.fake === 'punt' ? 'FAKE PUNT!' : 'FAKE FIELD GOAL!', fo ? 'Deine Defense ist überrascht!' : 'Deine Defense passt auf!', 0.9); } $('dcall').hidden = true; $('timeout').hidden = true; } return; }
   c.t += dt; autoRush();
+  if (!c.run && state === 'defplay' && c.oq && /^(i|jumbo)$/.test(c.of) && !c.fake && c.oq.y < Math.min(107, Ly + 6)) c.oq.y = Math.min(107, Ly + 6, c.oq.y + 5.4 * dt); // unter Center: erst zurück, dann werfen
   // Gegner: Routen / Lauf
   const DF = defenders().filter(d => d.role !== 'DL');
   c.R.forEach(r => {
@@ -2071,9 +2115,12 @@ function defFourth(start, ser, note) {
     return kickIt0(false);
   }
   if (call === 'go') return startDefPlay(start, '', note, { ...ser, msg: '4th Down – der Gegner geht drauf!' });
-  if (fk === 'bluff') return startDefPlay(start, '', note, { ...ser, fake: 'punt', bluff: () => realPunt(start, note) });
+  if (fk === 'bluff') return startDefPlay(start, '', note, { ...ser, fake: 'punt', bluff: () => realPunt(start, note, false) });
   return realPunt(start, note); }
-function realPunt(start, note) {
+function realPunt(start, note, all) { const can = S.covOn && S.retOn && !S.autoSim && !S.scen;
+  if (can && all == null && (start <= 20 || S.q >= 4 && S.score < S.opp && S.clock <= 480)) { ruleTip('rtp'); return penChoice(`🖐 <b>Punt Gegner von ${lbl(100 - start)}.</b> Alles auf den Block setzen? Mehr Chance auf einen Block, aber schwächerer Return und Risiko „Roughing the Punter“.`, 'Alles auf Block', 'Return aufstellen', () => realPunt(start, note, true), () => realPunt(start, note, false)); }
+  if (can) { const r = Math.random(); if (all && r < PBK.rough) { S.flags = (S.flags || 0) + 1; S.myPen = (S.myPen || 0) + 1; return startDefPlay(Math.min(99, start + Math.min(15, Math.floor((100 - start) / 2))), '', note + 'FLAG: Roughing the Punter – 15 Yards und First Down für den Gegner · ', { down: 1, line: Math.min(100, start + 25), msg: 'Roughing the Punter – der Gegner behält den Ball' }); }
+    if (r >= PBK.rough && r < PBK.rough + (all ? PBK.all : PBK.n)) return blkStart(true, start, note); S.pRush = !!all; }
   let mySpot = 100 - (start + ri(36, 48)); const tb = mySpot < 1; if (tb) mySpot = 20;
   return oppDrive({ res: 'punt', time: rnd(5, 9), spot: Math.max(1, mySpot), ftitle: tb ? 'Touchback nach Punt' : 'Gegner puntet' }, '', note);
 }
@@ -2340,11 +2387,11 @@ const DEFENSES = [
   { name: 'Nickel 4-2-5', set: [['DL', 'DE', 22.8, 1, DL], ['DL', 'DT', 25.7, 1, DL], ['DL', 'DT', 27.8, 1, DL], ['DL', 'DE', 30.6, 1, DL],
     ['LB', 'LB', 23.5, 5, 6.3], ['MLB', 'LB', 29.5, 5, 6.3], ['NB', 'NB', 37, 4, 7.3],
     ['CB1', 'CB', 0, 6, 7.6], ['CB2', 'CB', 0, 6, 7.6], ['S', 'S', 16, 13, 6.8], ['S2', 'S', 37, 13, 6.8]] },
-  { name: 'Cover 0 Blitz', set: [['DL', 'DE', 23, 1, DL], ['DL', 'DT', 25.6, 1, DL], ['DL', 'DT', 27.7, 1, DL], ['DL', 'DE', 30.3, 1, DL],
+  { name: 'Cover 1 Blitz', set: [['DL', 'DE', 23, 1, DL], ['DL', 'DT', 25.6, 1, DL], ['DL', 'DT', 27.7, 1, DL], ['DL', 'DE', 30.3, 1, DL],
     ['DL', 'LB', 22, 3.5, BLITZ], ['DL', 'LB', 31.5, 3.5, BLITZ], ['MLB', 'LB', 26.65, 5.5, 6.3], ['LB', 'LB', 29, 6, 6.3],
     ['CB1', 'CB', 0, 1.5, 7.8], ['CB2', 'CB', 0, 1.5, 7.8], ['FS', 'FS', 26.65, 13, 7]] },
   { name: 'Dime', set: [['DL', 'DE', 23.5, 1, DL], ['DL', 'DT', 26, 1, DL], ['DL', 'DE', 29.5, 1, DL],
-    ['MLB', 'LB', 26.65, 6, 6.3], ['LB', 'NB', 31, 5, 7.3], ['NB', 'NB', 20, 6, 7.3], ['LB2', 'DB', 34, 9, 7.3],
+    ['MLB', 'LB', 26.65, 6, 6.3], ['LB', 'LB', 31, 5, 6.7], ['NB', 'NB', 20, 6, 7.3], ['LB2', 'DB', 34, 9, 7.3],
     ['CB1', 'CB', 0, 8, 7.6], ['CB2', 'CB', 0, 8, 7.6], ['S', 'S', 15, 16, 6.8], ['S2', 'S', 38, 16, 6.8]] },
 ];
 // Deckung realistisch: ein Verteidiger ist höchstens so schnell wie der Receiver, den er deckt
@@ -2466,7 +2513,7 @@ function assignPassPro() {
     const ol = free.filter(b => b.role === 'OL'), pool = ol.length ? ol : free; if (!pool.length) return;
     const b = pool.reduce((m, x) => dist(x, d) < dist(m, d) ? x : m);
     free.splice(free.indexOf(b), 1); d.pblock = b; b.pass = d;
-    d.holdUntil = t + lv().block + 0.05 + (S.car && CAR && CAR.phil && CAR.phil.off === 'pass' ? 0.2 : 0) + gp('schutz') * 0.2 + gp('tief') * 0.08 + clamp((Z(b, 'blk') * 0.7 + Z(b, 'kra') * 0.3 - Z(d, 'rsh') * 0.7 - Z(d, 'kra') * 0.3) * 0.03, -0.9, 0.9) + (b.role === 'FB' ? rnd(0.8, 2.0) : Math.random() < 0.4 ? rnd(0.6, 2.0) : rnd(2.2, 4.0));
+    d.holdUntil = t + lv().block + 0.05 + (q.uc ? 0.4 : 0) + (S.car && CAR && CAR.phil && CAR.phil.off === 'pass' ? 0.2 : 0) + gp('schutz') * 0.2 + gp('tief') * 0.08 + clamp((Z(b, 'blk') * 0.7 + Z(b, 'kra') * 0.3 - Z(d, 'rsh') * 0.7 - Z(d, 'kra') * 0.3) * 0.03, -0.9, 0.9) + (b.role === 'FB' ? rnd(0.8, 2.0) : Math.random() < 0.4 ? rnd(0.6, 2.0) : rnd(2.2, 4.0));
   });
   free.filter(b => b.role === 'OL').forEach(b => {
     const d = rushers.filter(r => r.pblock).reduce((m, x) => !m || dist(x, b) < dist(m, b) ? x : m, null);
@@ -2734,8 +2781,9 @@ function step(dt) {
     if (l > 0.05) {
       const k = Math.min(1, l) / l;
       q.x = Math.max(1, Math.min(FW - 1, q.x + m.x * k * 4.6 * (q.sm || 1) * dt));
-      q.y = Math.max(L - 15, q.y + m.y * k * 4.6 * (q.sm || 1) * dt);
+      q.y = Math.max(L - 15, q.y + m.y * k * 4.6 * (q.sm || 1) * dt); if (Math.abs(m.y) > 0.25) q.dz = null;
     }
+    if (q.dz != null) { if (q.y > q.dz) q.y = Math.max(q.dz, q.y - 6 * (q.sm || 1) * dt); else q.dz = null; }
     // Über die Line of Scrimmage: kein Pass mehr, der QB wird zum Läufer (Scramble)
     if (q.y > L + 0.2) {
       ball.holder = q; rush = true; S.ra++; drag = null; state = 'run'; assignBlocks(q);
@@ -2814,7 +2862,7 @@ function step(dt) {
     if (dist(w, q) < 1.6 || liveT > 1.6) { ball.holder = w; state = 'run'; w.cs = 6; flash('REVERSE!', 'Der Receiver hat den Ball – ab zur anderen Seite!', 0.9); } }
   if (state === 'handoff' && S.rv === 'rpo' && liveT < 0.55 && ((drag && Math.hypot(drag.fx || 0, drag.fy || 0) > 0.8) || (liveT > 0.3 && defense().filter(d => Math.abs(d.y - S.spot) < 4.5).length >= 7))) { rush = false; state = 'live'; S.rv = null; S.ra = Math.max(0, S.ra - 1); const rb = byRole('RB'); if (rb) rb.route = [{ x: rb.x + 5, y: S.spot + 2 }]; assignPassPro(); defense().forEach(d => { if (/LB/.test(d.label || d.role)) d.slowUntil = t + 0.5; }); flash('RPO – PASS!', 'Der Linebacker beißt auf den Lauf', 0.6); }
   if (state === 'handoff' && !(S.rv === 'reverse' && S.revW)) {
-    liveT += dt; const rb = byRole('RB');
+    liveT += dt; const rb = byRole('RB'); if (q.uc && q.y > L - 3.6 && !/^(sneak|wildcat)$/.test(S.rv || '')) q.y = Math.max(L - 3.6, q.y - 5.4 * dt);
     if (runKind === 'outside') moveTo(rb, q.x + runSide * 9, S.spot - 4, 7.4, dt); // Pitch nach außen
     else if (S.rv === 'counter' && liveT < 0.3) moveTo(rb, rb.x - runSide * 2, rb.y, 6, dt);
     else { moveTo(rb, q.x + (holeX < q.x ? -0.9 : 0.9), q.y + 0.8, 6, dt); }
@@ -3206,7 +3254,7 @@ function afterPlay() {
   if (pending === 'defdone') { pending = null; if (!S.scen && (S.myDpi || 0) >= 5) return S.car ? benchFinish('dpi') : gameOver('dpi'); return oppDrive(defCtx.o, defCtx.ev, defCtx.note); }
   if (pending === 'covdone' || pending === 'covtd' || pending === 'covfum' || pending === 'onside') { const pk = pending, C = S.covCtx || {}; pending = null; S.cov = null; const b0 = S.clock, q0 = S.q, tm = (S.q === 2 || S.q === 4) && b0 > 120 && b0 - S.pt < 120; let ev = runClock(S.pt); S.lastRun = 0; if (tm && S.q === q0 && !ev) S.clock = 120;
     ev = ev || C.ev; const note = ev === 'q' ? `Ende ${S.q - 1}. Viertel · ` : '';
-    if (ev === 'end') return endOfReg(); if (pk === 'covtd') return oppDrive({ res: 'td', time: 0, mine: 'Return-Touchdown des Gegners' }, ev, note);
+    if (ev === 'end') return endOfReg(); if (pk === 'covtd') return oppDrive({ res: 'td', time: 0, mine: S.blkTx || 'Return-Touchdown des Gegners' }, ev, note, S.blkTx = '');
     if (ev === 'half') return halfStart(note);
     if (pk === 'covfum') return startDrive('fumble', note, clamp(S.covSpot, 1, 99), 'Fumble beim Return erobert!');
     if (pk === 'onside') return startDrive('int', note, S.onSpot || 46, S.onTx || 'Onside Kick erobert!');
@@ -3271,14 +3319,16 @@ const SITS = [
   { id: 's13', name: 'Field Goal verhindern', lv: 2.4, def: 1, desc: '0:40 · 23:21 · Gegner 2nd & 8 an deiner 45. Halte ihn aus der Field-Goal-Reichweite.', clock: 40, me: 23, opp: 21, kind: 'def', start: 55, down: 2, togo: 8, tol: 0 },
   { id: 's14', name: 'Ball zurückholen', lv: 3.4, def: 1, desc: '2:00 · 20:24 · Gegner an seiner 35 · 3 Timeouts. Erst stoppen, dann Touchdown.', clock: 120, me: 20, opp: 24, kind: 'def', start: 35, down: 1, togo: 10, tol: 3 },
   { id: 's15', name: 'Two-Minute-Defense', lv: 3.2, def: 1, desc: '1:55 · 21:20 · Gegner an seiner 25. Ein Field Goal reicht ihm.', clock: 115, me: 21, opp: 20, kind: 'def', start: 25, down: 1, togo: 10, tol: 2 },
+  { id: 's16', name: 'Onside Kick abwehren', lv: 1.1, def: 1, desc: '0:50 · 24:20 · Der Gegner kickt den Onside Kick. Sichere den Ball!', clock: 50, me: 24, opp: 20, kind: 'oon', tol: 1 },
 ];
 let lastSit = null;
 function newSit(i) { const c = SITS[i]; lastSit = i; misTab = c.def ? 2 : 1; newGame(); const q = c.q || 4, clock = c.share ? Math.round((S.qlen || 900) * c.share) : c.clock;
   const qp = [0, 0, 0, 0], oqp = [0, 0, 0, 0]; qp[q - 1] = c.me; oqp[q - 1] = c.opp;
-  Object.assign(S, { sit: { i }, scen: null, q, clock, score: c.me, opp: c.opp, qp, oqp, spot: c.spot || 97, down: c.spot ? c.down || 1 : 1, line: Math.min(100, (c.spot || 97) + (c.togo || 10)), tol: c.tol, ret: null, lastRun: 0, recv2: 'opp', tmw: {} });
+  Object.assign(S, { sit: { i }, scen: null, q, clock, score: c.me, opp: c.opp, qp, oqp, spot: c.spot || 97, down: c.spot ? c.down || 1 : 1, line: Math.min(100, (c.spot || 97) + (c.togo || 10)), tol: c.tol, ret: null, lastRun: 0, recv2: 'opp', tmw: clock <= 120 ? { [q]: true } : {} });
   if (c.wx) { S.stad = 'classic'; S.wx = c.wx; S.tc = c.wx === 'snow' ? -3 : 11; S.wnd = c.wx === 'storm' ? { wx: 'storm', sp: rnd(25, 30), an: rnd(-0.15, 0.15) + (Math.random() < 0.5 ? Math.PI : 0) } : null; }
   if (c.kind === 'def') { S.defFreq = 1; S.oppStart = c.start; if (c.goal || c.hail || c.down) startDefPlay(c.start, '', '', { down: c.down || 1, line: c.goal ? 100 : Math.min(100, c.start + (c.togo || 10)), hail: !!c.hail }); else startDefPlay(c.start, '', ''); }
   else if (c.kind === 'ko') { S.defFreq = 1; S.covOn = true; koChoice('', ''); }
+  else if (c.kind === 'oon') { S.defFreq = 1; S.covOn = true; setupOppOn(''); }
   else { setupPlay(); if (c.kind === 'pat') { S.ptSave = 0; S.pt = 0; S.td = 1; LASTREP = null; ['snap', 'audible', 'timeout', 'spike', 'fourth', 'formBtn'].forEach(id => $(id).hidden = true); showPat(); } }
   $('replayBtn').hidden = true; hud(); flash(c.name, c.desc, 4); }
 function sitOver(benched) { state = 'over'; const c = SITS[S.sit.i], win = !benched && S.score > S.opp; let stars = 0; const cd = misCond(); if (win) stars = 1 + cd.filter(x => x[2]).length;
@@ -3298,7 +3348,7 @@ function scenBonus() {
 function misCond() { const hm = S.sit && S.sit.hm, cl = !S.sacks && !S.int, CL = ['Ohne Sack und Interception', cl, cl, S.int ? 'Interception' : 'Sack'];
   if (hm) return [['Mit 2-Point-Conversion', S.tpm > 0, S.tpm > 0, 'kein 2-Point'], CL];
   if (S.scen) { const b = scenBonus(), two = SCENS[S.scen.i].bonus === '2pt'; return [[two ? 'Mit 2-Point-Conversion' : 'Ein Viertel der Zeit übrig', b.may, b.ok, two ? 'kein 2-Point' : 'zu wenig Zeit übrig'], CL]; }
-  const c = SITS[S.sit.i]; if (c.def) { const z = S.opp <= c.opp, tk = (S.defSk || 0) + (S.tkw || 0) > 0; return [['Keine Punkte für den Gegner', z, z, 'Punkte für den Gegner'], ['Sack oder Takeaway', true, tk, '']]; }
+  const c = SITS[S.sit.i]; if (c.def) { const z = S.opp <= c.opp, tk = (S.defSk || 0) + (S.tkw || 0) > 0; if (c.kind === 'oon') return [['Keine Punkte für den Gegner', z, z, 'Punkte für den Gegner'], ['Onside gesichert, Sack oder Takeaway', true, tk || S.oonW === 1, '']]; return [['Keine Punkte für den Gegner', z, z, 'Punkte für den Gegner'], ['Sack oder Takeaway', true, tk, '']]; }
   const n = !S.int && !S.fum; return [['Ohne Turnover', n, n, S.int ? 'Interception' : 'Fumble verloren'], ['Ohne Overtime', !S.ot, !S.ot, 'Overtime']]; }
 const misMay = () => 1 + misCond().filter(c => c[1]).length;
 // Meldung, sobald ein Stern nicht mehr möglich ist
@@ -3893,7 +3943,7 @@ function draw() {
   }
   if ((state === 'kick' || state === 'kickfly') && kick) drawWind(false, 1);
   if (state === 'kickintro' && kick) drawWind(true, Math.min(1, kick.intro / 0.5));
-  if (state === 'covfly' && S.cov) { ctx.setLineDash([view.s * .4, view.s * .5]); ctx.strokeStyle = '#ff7864'; ctx.lineWidth = Math.max(2 * DPR, view.s * 0.2); ctx.beginPath(); ctx.arc(sx(S.cov.lx), sy(S.cov.land), Math.max(view.s * 2, 20 * DPR), 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+  if (state === 'covfly' && S.cov && !S.cov.bk) { ctx.setLineDash([view.s * .4, view.s * .5]); ctx.strokeStyle = '#ff7864'; ctx.lineWidth = Math.max(2 * DPR, view.s * 0.2); ctx.beginPath(); ctx.arc(sx(S.cov.lx), sy(S.cov.land), Math.max(view.s * 2, 20 * DPR), 0, 7); ctx.stroke(); ctx.setLineDash([]); }
   if (state === 'retfly' && S.ret) { ctx.setLineDash([view.s * .4, view.s * .5]); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = Math.max(2 * DPR, view.s * 0.2); ctx.beginPath(); ctx.arc(sx(S.ret.cx), sy(S.ret.cy), Math.max(view.s * 2, 20 * DPR), 0, 7); ctx.stroke(); ctx.setLineDash([]); }
   if (state === 'loose' && ctrl) {
     ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = view.s * 0.3;
@@ -4036,7 +4086,7 @@ document.querySelectorAll('.tbtn[data-tl]').forEach(b => b.addEventListener('cli
 document.querySelectorAll('.tbtn.lv').forEach(b => b.addEventListener('click', () => { levels[b.dataset.g] = b.dataset.l; document.querySelectorAll(`.tbtn.lv[data-g="${b.dataset.g}"]`).forEach(x => x.classList.toggle('on', x === b)); }));
 // Abbrechen: erst nachfragen, solange ist das Spiel pausiert
 let paused = false;
-const TUT = [['🏈 Willkommen bei Weather Bowl!', 'American Football wie in der NFL: Du bist Head Coach und steuerst deine Spieler auf dem Feld. In 8 kurzen Schritten lernst du das Wichtigste.'],
+const TUT = [['🏈 Willkommen bei Weather Bowl!', 'American Football nach echten Profi-Regeln: Du bist Head Coach und steuerst deine Spieler auf dem Feld. In 8 kurzen Schritten lernst du das Wichtigste.'],
   ['🎯 Passen', 'Tippe <b>PASS</b>. Nach dem Snap ziehst du wie bei einer Steinschleuder <b>nach hinten</b>: je weiter, desto weiter der Wurf. Loslassen wirft. Vorher kannst du im <b>Playbook</b> einen Spielzug wählen (🎯 = passt zur Situation, ⭐ = deine Favoriten).'],
   ['🏃 Laufen', '<b>RB</b> antippen und <b>LINKS / MITTE / RECHTS</b>, <b>COUNTER</b> oder <b>DOUBLE PASS</b> wählen. Danach ziehst du in die Richtung, in die dein Läufer laufen soll (oder Joystick). SPIN und STIFF ARM helfen gegen Tackles.'],
   ['🛡️ Defense', 'Vor dem Snap wählst du nur BLITZ, MAN oder ZONE – ★ ist der Tipp deines Coordinators, er regelt auch den Rest. Ohne Auswahl gilt sein Tipp. Sobald der Gegner wirft oder läuft, steuerst du den gelb markierten Spieler („DU“) durch Ziehen. <b>WECHSELN</b> nimmt den nächsten Spieler, HIT ist ein harter Tackle, ABWEHREN wehrt Pässe ab.'],
@@ -4310,7 +4360,7 @@ $('tbSave').addEventListener('click', () => {
   teamMeSel = TEAMS.length - 1; if (teamOppSel === teamMeSel) teamOppSel = -1; rollOpp(); try { localStorage.setItem('pp-teams2', JSON.stringify([teamMeSel, teamOppSel])); } catch (_) {}
   $('tbModal').hidden = true; flashMenu(row[0] + ' ist jetzt dein Team!');
 });
-const RULES = { fs: 'False Start: Ein Offense-Spieler bewegt sich vor dem Snap – 5 Yards zurück.', off: 'Offside: Ein Verteidiger ist beim Snap über der Line – 5 Yards für die Offense.', half: 'Halbe Distanz: Eine Strafe ist nie größer als die halbe Strecke bis zur eigenen Endzone.', runoff: '10-Second-Runoff: Foul der Offense in der letzten Minute – 10 Sekunden weniger oder ein Timeout.', offset: 'Offsetting Fouls: Beide Teams foulen – der Down wird wiederholt.', contact: 'Illegal Contact: Nach 5 Yards darf der Verteidiger den Receiver nicht mehr berühren – 5 Yards und First Down.', rough: 'Unnecessary Roughness: Ein unnötig harter Hit – 15 Yards. Bei groben Fällen fliegt der Spieler raus (Ejection).', slide: 'Slide-Regel: Rutscht der QB, ist er sofort down – ein später Hit kostet 15 Yards.', opi: 'Offensive Pass Interference: Der Receiver stößt den Verteidiger weg – 10 Yards zurück.', fck: 'Fair Catch Kick: Nach einem Fair Catch ist ein freier Kick ohne Rush erlaubt – 3 Punkte.', fgblock: 'Alles auf den Block: Risiko „Roughing the Kicker“ – 15 Yards und First Down.', hold: 'Holding: Festhalten eines Gegners – Offense 10 Yards zurück, Defense 5 Yards und First Down.' };
+const RULES = { fs: 'False Start: Ein Offense-Spieler bewegt sich vor dem Snap – 5 Yards zurück.', off: 'Offside: Ein Verteidiger ist beim Snap über der Line – 5 Yards für die Offense.', half: 'Halbe Distanz: Eine Strafe ist nie größer als die halbe Strecke bis zur eigenen Endzone.', runoff: '10-Second-Runoff: Foul der Offense in der letzten Minute – 10 Sekunden weniger oder ein Timeout.', offset: 'Offsetting Fouls: Beide Teams foulen – der Down wird wiederholt.', contact: 'Illegal Contact: Nach 5 Yards darf der Verteidiger den Receiver nicht mehr berühren – 5 Yards und First Down.', rough: 'Unnecessary Roughness: Ein unnötig harter Hit – 15 Yards. Bei groben Fällen fliegt der Spieler raus (Ejection).', slide: 'Slide-Regel: Rutscht der QB, ist er sofort down – ein später Hit kostet 15 Yards.', opi: 'Offensive Pass Interference: Der Receiver stößt den Verteidiger weg – 10 Yards zurück.', fck: 'Fair Catch Kick: Nach einem Fair Catch ist ein freier Kick ohne Rush erlaubt – 3 Punkte.', rtp: 'Alles auf den Punt-Block: Triffst du den Punter statt den Ball, gibt es 15 Yards und First Down.', fgblock: 'Alles auf den Block: Risiko „Roughing the Kicker“ – 15 Yards und First Down.', hold: 'Holding: Festhalten eines Gegners – Offense 10 Yards zurück, Defense 5 Yards und First Down.' };
 function ruleTip(k) { if (G.rtip === 'off' || !RULES[k] || !S) return; S.rtSeen = S.rtSeen || {}; if (S.rtSeen[k]) return; S.rtSeen[k] = 1; setTimeout(() => flashMenu('📖 ' + RULES[k]), 2300); }
 function flashMenu(txt) { const el = $('comm'); el.textContent = txt; el.hidden = false; const my = ++commT; setTimeout(() => { if (my === commT) el.hidden = true; }, txt.length > 90 ? 5200 : 2600); }
 // ---------- Playbook-Editor ----------
@@ -4383,7 +4433,7 @@ const TOPSAL = { QB: 62, RB: 21, WR: 42, TE: 22, OL: 30, DL: 45, LB: 26, CB: 32,
 // Mindestgehalt nach Erfahrung (NFL 2026): Rookie 0,885 · 1 Jahr 1,005 · 2 J. 1,075 · 3 J. 1,145 · 4–6 J. 1,215 · ab 7 J. 1,3 Mio. $
 const minSal = age => { const c = Math.max(0, age - 22); return c <= 0 ? 0.885 : c === 1 ? 1.005 : c === 2 ? 1.075 : c === 3 ? 1.145 : c <= 6 ? 1.215 : 1.3; };
 const r1 = v => Math.round(v * 10) / 10, money = v => (Math.round(v * 10) / 10).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-// Marktwert nach Stärke: Backups (unter ~72) nahe Mindestgehalt, solide Starter (80–84) 20–40 % vom Top-Gehalt, Pro Bowler (88–92) 60–80 %, Elite (96+) Top-Gehalt
+// Marktwert nach Stärke: Backups (unter ~72) nahe Mindestgehalt, solide Starter (80–84) 20–40 % vom Top-Gehalt, Liga-Beste (88–92) 60–80 %, Elite (96+) Top-Gehalt
 const salCurve = ovr => { const L = o => 1 / (1 + Math.exp(-(o - 90) / 4.5)), a = L(68), z = L(102); return Math.max(0, Math.min(1, (L(ovr) - a) / (z - a))); };
 function mval(b, ovr, age) { const mn = minSal(age); let v = mn + (TOPSAL[b] - mn) * salCurve(ovr); if (age >= 31) v *= Math.max(0.5, 1 - (age - 30) * 0.08); return r1(Math.max(mn, v) * capMul()); }
 // Durchschnittsgehalt je Position in der Liga (typische Verteilung von Startern und Backups)
@@ -4392,7 +4442,7 @@ const posAvg = b => { let s = 0, n = 0; for (let o = 76; o <= 92; o++) { s += mv
 const salTag = x => { const m = mval(baseP(x.pos), x.ovr, x.age), q = x.sal / m; return q < 0.8 ? ['günstig', 'cg'] : q > 1.25 ? ['teuer', 'ct'] : ['fair', 'cfa']; };
 const yrsFor = age => age <= 26 ? ri(3, 5) : age <= 29 ? ri(2, 4) : age <= 32 ? ri(1, 2) : 1;
 const rookieSal = (r, no) => r1((r === 1 ? 11 - (no - 1) * 0.24 : [0, 0, 2.2, 1.5, 1.2, 1.05, 0.95, 0.9][r]) * capMul());
-// Stärke-Skala wie in Football-Managern: Ersatz 55–70, Starter 72–84, Pro Bowl 86+, Elite 94+. UP hebt alle Grundwerte an.
+// Stärke-Skala wie in Football-Managern: Ersatz 55–70, Starter 72–84, Liga-Beste 86+, Elite 94+. UP hebt alle Grundwerte an.
 const UP = 10; // Stärke-Skala: Starter meist 78–90, Stars 90+
 function genPlayer(pos, age, lo, hi) { const ovr = Math.min(99, ri(lo, hi) + UP); CAR.nid = (CAR.nid || 0) + 1; const b = baseP(pos); return { id: CAR.nid, n: pick(FN) + ' ' + pick(LN), pos, age, ovr, pot: Math.min(99, ovr + ri(2, 16)), st: {}, sal: mval(b, ovr, age), yrs: yrsFor(age) }; }
 // Preseason: 1. Viertel Starter, 2. und 3. Viertel Backups, ab dem 4. Viertel die dritte Reihe
@@ -4458,7 +4508,7 @@ function buildSquad(lo, hi, keep = []) {
 }
 // Coach mit 1–5 Sternen: Top-Coaches lassen junge Spieler schneller wachsen, kosten aber viel (zählt gegen den Cap) und werden nach Erfolgen abgeworben
 const COACH_SAL = [2.5, 4.5, 7.5, 11.5, 17], COACH_DEV = [0.6, 0.8, 1, 1.25, 1.5];
-const CN = ['Bill', 'Andy', 'Sean', 'Mike', 'Kyle', 'John', 'Dan', 'Kevin', 'Matt', 'Ron', 'Tom', 'Pete'];
+const CN = ['Albert', 'Bruno', 'Conrad', 'Dirk', 'Erik', 'Frank', 'Georg', 'Henrik', 'Ralf', 'Stefan', 'Tobias', 'Walter']; // bewusst keine Namen echter Coaches
 function genCoach(st) { return { n: pick(CN) + ' ' + pick(LN), st, spec: pick(['off', 'def', 'all']), sal: r1(COACH_SAL[st - 1] * rnd(0.9, 1.15) * capMul()), yrs: ri(2, 5) }; }
 const SPECN = { off: 'Offense-Experte', def: 'Defense-Experte', all: 'Allrounder' }, specMul = (C, pos) => !C || !C.spec || C.spec === 'all' || isST(pos) ? 1 : (C.spec === 'off') === OFF_B.includes(baseP(pos)) ? 1.2 : 0.85;
 const coachStars = st => '★'.repeat(st) + '<span style="opacity:.25">' + '★'.repeat(5 - st) + '</span>';
@@ -4668,14 +4718,14 @@ const planTxt = () => { const p = CAR.own && CAR.own.plan; return p ? `<small>�
 // 28 Trade-KI: Titelkandidat, Umbruch oder Mittelfeld
 const MODN = { titel: '🏆 Titelanwärter', umbau: '🏗 Neuaufbau', mitte: 'Playoff-Kandidat' };
 const tmode = t => { const T = CAR.tbl && CAR.tbl[t] || {}, g = (T.w || 0) + (T.l || 0) + (T.t || 0), rk = 1 - CAR.league.filter(x => x !== t && x !== CAR.team && (CAR.R[x] || 81) > (CAR.R[t] || 81)).length / 30, sc = g >= 4 ? rk * 0.45 + ((T.w + T.t / 2) / g) * 0.55 : rk; return sc > 0.64 ? 'titel' : sc < 0.36 ? 'umbau' : 'mitte'; };
-// 50–52 Draft-Vorbereitung: Mock Draft, Senior Bowl, Pro Day, Gespräche
+// 50–52 Draft-Vorbereitung: Mock Draft, College-All-Star-Spiel, Pro Day, Gespräche
 const SBG = { off: 'Offense', def: 'Defense' };
 function mockEnsure() { if (CAR.mock && CAR.mock.s === CAR.season) return CAR.mock; const od = CAR.dOrder || standings().reverse(), no = od.indexOf(CAR.team) + 1 || 16, ALLP = ['QB', 'RB', 'WR', 'WR', 'TE', 'OL', 'OL', 'DL', 'DL', 'LB', 'CB', 'CB', 'S'], L = [];
   for (let k = 1; k <= 16; k++) { const hi = Math.round(79 + UP - (k - 1) / 31 * 4), ovr = ri(hi - 9, hi); L.push({ no: k, t: od[k - 1], n: pick(FN) + ' ' + pick(LN), pos: pick(ALLP), ovr, pot: Math.min(99, ovr + ri(5, 18)) }); } return CAR.mock = { s: CAR.season, no, L, pros: genPros(1, no) }; }
 const prepIn = p => { const G0 = CAR.prep && CAR.prep.s === CAR.season ? CAR.prep : {}, b = baseP(p.pos); return (G0.sb && (G0.sb === 'def') === isDef(b) && !isST(b) ? 1 : 0) + (G0.pd === b ? 1 : 0); };
 const prepAdj = p => { if (p.eo == null || p.pa || p.sc) return; const v = prepIn(p); if (!v) return; const k = v > 1 ? 0.8 : 0.5; p.eo = Math.round(p.eo + (p.ovr - p.eo) * k); p.ep = Math.max(p.eo + 1, Math.round(p.ep + (p.pot - p.ep) * k)); p.pa = v; };
 function prepHtml(esc) { const M = mockEnsure(), G0 = CAR.prep && CAR.prep.s === CAR.season ? CAR.prep : CAR.prep = { s: CAR.season }, own = !(CAR.picksOut || []).includes(1), top = M.pros.slice().sort((a, b) => (b.eo + b.ep) - (a.eo + a.ep)).slice(0, 3);
-  return dt0('prep', `🔭 Draft-Vorbereitung und Mock Draft`, `<p class="pbhow" style="margin:6px 0 2px"><b>Senior Bowl</b> – welche Seite beobachtest du? ${G0.sb ? `<b>${SBG[G0.sb]}</b> ✓` : ''}</p>${G0.sb ? '' : `<div class="dfil">${Object.entries(SBG).map(([k, l]) => `<button type="button" class="tbtn" data-hcx="sb:${k}">${l}</button>`).join('')}</div>`}
+  return dt0('prep', `🔭 Draft-Vorbereitung und Mock Draft`, `<p class="pbhow" style="margin:6px 0 2px"><b>College-All-Star-Spiel</b> – welche Seite beobachtest du? ${G0.sb ? `<b>${SBG[G0.sb]}</b> ✓` : ''}</p>${G0.sb ? '' : `<div class="dfil">${Object.entries(SBG).map(([k, l]) => `<button type="button" class="tbtn" data-hcx="sb:${k}">${l}</button>`).join('')}</div>`}
     <p class="pbhow" style="margin:6px 0 2px"><b>Pro Day</b> – welche Position schaust du dir genau an? ${G0.pd ? `<b>${G0.pd}</b> ✓` : ''}</p>${G0.pd ? '' : `<div class="dfil">${TRB.map(b => `<button type="button" class="tbtn" data-hcx="pd:${b}">${b}</button>`).join('')}</div>`}<p class="pbhow" style="margin:4px 0">Bei beobachteten Talenten liegen die Schätzwerte im Draft deutlich näher an der Wahrheit.</p>
     <p class="pbhow" style="margin:6px 0 2px"><b>Mock Draft, Runde 1</b> (Experten liegen oft daneben)</p><div class="dbl" style="max-height:none">${M.L.map(x => x.no === M.no ? `<div><i>${x.no}</i><b>${own ? 'DEIN PICK' : 'abgegeben'}</b>${own ? `<small>im Gespräch: ${top.map(p => `${esc(p.n)} (${p.pos})`).join(', ')}</small>` : ''}</div>` : `<div><i>${x.no}</i><b>${esc(x.n)}</b><span class="pb${isDef(x.pos) ? ' d' : ''}">${x.pos}</span><em>${esc(TEAMS[x.t][0])}</em></div>`).join('')}${M.no > 16 && own ? `<div><i>${M.no}</i><b>DEIN PICK</b><small>im Gespräch: ${top.map(p => `${esc(p.n)} (${p.pos})`).join(', ')}</small></div>` : ''}</div>`); }
 // 54 Spieltag: Donnerstag (kurze Woche), Montag, Sonntag
@@ -4729,7 +4779,7 @@ const seaOf = w => w < 6 ? 'summer' : w < 12 ? 'autumn' : 'winter';
 const PO_TXT = { wc: 'Wild Card Round', div: 'Divisional Round', conf: 'Conference Championship', final: 'WEATHER BOWL' };
 function nextGame() {
   if (CAR.phase === 'reg') { skipBye(); if (CAR.phase !== 'reg') return nextGame(); const g = CAR.weeks[CAR.week].find(x => x.includes(CAR.team)); const opp = g[0] === CAR.team ? g[1] : g[0];
-    return { opp, home: g[0] === CAR.team, title: `Saison ${CAR.season} · Woche ${CAR.week + 1}/${REG_WEEKS}${{ Do: ' · Thursday Night (kurze Woche)', Mo: ' · Monday Night' }[gameDay(CAR.season, CAR.week, g[0], g[1])] || ''}`, sea: seaOf(CAR.week), day: gameDay(CAR.season, CAR.week, g[0], g[1]) }; }
+    return { opp, home: g[0] === CAR.team, title: `Saison ${CAR.season} · Woche ${CAR.week + 1}/${REG_WEEKS}${{ Do: ' · Donnerstagabend (kurze Woche)', Mo: ' · Montagabend' }[gameDay(CAR.season, CAR.week, g[0], g[1])] || ''}`, sea: seaOf(CAR.week), day: gameDay(CAR.season, CAR.week, g[0], g[1]) }; }
   if (CAR.phase === 'po') { const x = poPairs().find(q => q.g.includes(CAR.team)); if (!x) return null; const g = x.g, fin = CAR.po.stage === 'final';
     return { opp: g[0] === CAR.team ? g[1] : g[0], home: fin ? CAR.po.home : g[0] === CAR.team, title: `Saison ${CAR.season} · ${CAR.po.stage === 'conf' ? CONFS[CAR.po.myConf] + ' Championship' : PO_TXT[CAR.po.stage]}`, sea: 'winter' }; }
   return null;
@@ -5008,8 +5058,8 @@ function seasonAwards() {
   const parts = [['MVP', a.mvp], ['Rookie des Jahres', a.roy], ['Defense-Spieler des Jahres', a.dpoy]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v.n} (${v.pos})`);
   if (parts.length) CAR.log.unshift(`🏅 Saison ${sea}: ${parts.join(' · ')}`);
 }
-// ---- Liga-Auszeichnungen und Pro Bowl: deine Spieler treten mit ihren echten Werten gegen die besten Spieler der anderen Teams an
-const LG_POS = { QB: 1, RB: 1, WR: 2, TE: 1, OL: 2, DL: 2, LB: 1, CB: 2, S: 1, K: 1 }; // Pro-Bowl-Startelf je Conference (14)
+// ---- Liga-Auszeichnungen und All-Star-Team: deine Spieler treten mit ihren echten Werten gegen die besten Spieler der anderen Teams an
+const LG_POS = { QB: 1, RB: 1, WR: 2, TE: 1, OL: 2, DL: 2, LB: 1, CB: 2, S: 1, K: 1 }; // All-Star-Startelf je Conference (14)
 const LG_AW = [['mvp', '🏆 MVP der Liga'], ['opoy', '🏈 Offense-Spieler des Jahres'], ['dpoy', '🛡️ Defense-Spieler des Jahres'], ['roy', '🌱 Rookie des Jahres'], ['cpoy', '💪 Comeback-Spieler des Jahres'], ['coy', '📋 Coach des Jahres'], ['wb', '⭐ Weather-Bowl-MVP']];
 function lgStat(b, f) { const n = v => Math.max(0, Math.round(v * f)); // typische Saisonwerte eines guten Starters (17 Spiele) × Form
   if (b === 'QB') { const att = ri(500, 590); return { att, comp: Math.round(att * Math.min(0.74, 0.6 + (f - 0.9) * 0.14)), pyd: n(3900), ptd: n(26), int: Math.round(11 / Math.max(0.5, f)) }; }
@@ -5035,11 +5085,11 @@ function leagueAwards(champ) {
   const cnt = {}, pb = [0, 1].map(c => Object.keys(LG_POS).flatMap(b => C.filter(x => x.pos === b && divOf(x.t) >> 2 === c).sort((x, y) => y.sc - x.sc).filter(x => x.t === me || (cnt[x.t] || 0) < 3).slice(0, LG_POS[b]).map(x => { cnt[x.t] = (cnt[x.t] || 0) + 1; return { n: x.n, pos: b, t: x.t, id: x.id }; })));
   CAR.lgA = (CAR.lgA || []).concat([{ s: sea, aw, pb }]);
   const mine = LG_AW.filter(([k]) => aw[k] && aw[k].t === me).map(([k, l]) => `${l.replace(/^\S+ /, '')}: ${aw[k].n}`), pbm = pb.flat().filter(x => x.t === me);
-  if (pbm.length) mine.push(`Pro Bowl: ${pbm.map(x => x.n).join(', ')}`); if (mine.length) CAR.log.unshift(`🏆 Saison ${sea}: ${mine.join(' · ')}`);
+  if (pbm.length) mine.push(`All-Star-Team: ${pbm.map(x => x.n).join(', ')}`); if (mine.length) CAR.log.unshift(`🏆 Saison ${sea}: ${mine.join(' · ')}`);
 }
 function lgHtml(L, esc) { const me = CAR.team, pbt = b => b ? ` <span class="pb${isDef(b) ? ' d' : isST(b) ? ' s' : ''}">${b}</span>` : '', n = L.pb.flat().filter(x => x.t === me).length;
   return `<div class="awd">${LG_AW.map(([k, l]) => { const v = L.aw[k]; return v ? `<div class="${v.t === me ? 'me' : ''}"><small>${l}</small><b>${esc(v.n)}${pbt(v.pos)}</b><small>${esc(TEAMS[v.t][0])} · ${esc(v.txt)}</small></div>` : ''; }).join('')}</div>
-    <details class="dbrd"><summary>🌟 Pro Bowl${n ? ` · ${n} von dir dabei` : ''}</summary><div class="pbl">${[0, 1].map(c => `<div><b>${confTag(c)}</b>${L.pb[c].map(x => `<div class="revr${x.t === me ? ' me' : ''}">${pbt(x.pos)} <b>${esc(x.n)}</b> <small>${esc(TEAMS[x.t][0])}</small></div>`).join('')}</div>`).join('')}</div></details>`; }
+    <details class="dbrd"><summary>🌟 All-Star-Team${n ? ` · ${n} von dir dabei` : ''}</summary><div class="pbl">${[0, 1].map(c => `<div><b>${confTag(c)}</b>${L.pb[c].map(x => `<div class="revr${x.t === me ? ' me' : ''}">${pbt(x.pos)} <b>${esc(x.n)}</b> <small>${esc(TEAMS[x.t][0])}</small></div>`).join('')}</div>`).join('')}</div></details>`; }
 const lgOf = s => (CAR.lgA || []).find(x => x.s === s);
 const awHtml = (a, esc) => `<div class="awd">${[['🏅 Team-MVP', a.mvp], ['🌱 Bester Rookie', a.roy], ['🛡️ Beste Defense', a.dpoy]].map(([k, v]) => `<div><small>${k}</small>${v ? `<b>${esc(v.n)} <span class="pb${['DL', 'LB', 'CB', 'S'].includes(v.pos) ? ' d' : ''}">${v.pos}</span></b><small>${esc(v.t)}</small>` : `<b>–</b><small>${k.includes('Rookie') ? 'kein Rookie mit Einsätzen' : 'keine Werte'}</small>`}</div>`).join('')}</div>`;
 // Offseason wie in der NFL: ① Verträge verlängern ② Free Agency ③ Draft (7 Runden) ④ Kader auf 53 reduzieren
@@ -5181,7 +5231,7 @@ function faDetail(esc) { if (!fSel) return ''; const F = fSel, w = F.k === 'wv' 
     <div class="rsb" style="display:flex;gap:6px"><button type="button" class="btn kick" style="flex:1" data-fok="1"${ok ? '' : ' disabled'}>${!ok ? (sal > sp ? 'Zu wenig Cap-Platz' : 'Kader voll') : F.k === 'wv' ? '✓ Claim setzen' : `✓ Für ${money(sal)} Mio. verpflichten`}</button><button type="button" class="tbtn" data-mclose="1">Abbrechen</button></div></div>`; }
 function draftDetail(esc) { const d = CAR.draft, p = d && d.pros[dSel]; if (!p) return ''; const pk = d.picks[d.i], b = p.pos, c = weakStarter(b), df = eO(p) - c.ovr, have = squadAll().filter(x => baseP(x.pos) === b), known = scd(p);
   return `<div class="ppan"><div class="kline"><span><b>${esc(p.n)}</b> <span class="pb${isDef(b) ? ' d' : isST(b) ? ' s' : ''}">${b}</span> · ${POSN[b]} · ${p.age} J.<small>Runde ${pk.r} · Pick Nr. ${pk.no}</small></span><button type="button" class="tbtn" data-mclose="1">✕</button></div>
-    <div class="revg" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"><div><small>Stärke</small><b>${known ? p.ovr : (eO(p) - 3) + '–' + (eO(p) + 3)}</b></div><div><small>Potenzial</small><b>${known ? p.pot : '~' + eP(p)}</b></div><div><small>Sterne</small>${stars({ ...p, ovr: eO(p), pot: eP(p) })}</div></div>${known ? attrHtml(p) : `<p class="pbhow" style="margin:0">Einzelwerte unbekannt – ${d.sp > 0 ? 'scoute ihn, um sicher zu sein.' : 'keine Scouting-Punkte mehr.'}</p><button type="button" class="tbtn" data-scout="${dSel}"${d.sp > 0 ? '' : ' disabled'}>🔍 Scouten (noch ${d.sp || 0})</button>`}${p.ivd ? `<p class="pbhow" style="margin:0">🎤 Gespräch: ${PERSO[persOf(p)][0]} ${PERSO[persOf(p)][1]}</p>` : `<button type="button" class="tbtn" data-hcx="iv:${dSel}"${(d.iv ?? 5) > 0 ? '' : ' disabled'}>🎤 Gespräch führen (noch ${d.iv ?? 5})</button>`}${p.pa ? `<p class="pbhow" style="margin:0">🔭 ${p.pa > 1 ? 'Bei Senior Bowl und Pro Day' : 'Vor dem Draft'} beobachtet – die Schätzung ist genauer.</p>` : ''}
+    <div class="revg" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"><div><small>Stärke</small><b>${known ? p.ovr : (eO(p) - 3) + '–' + (eO(p) + 3)}</b></div><div><small>Potenzial</small><b>${known ? p.pot : '~' + eP(p)}</b></div><div><small>Sterne</small>${stars({ ...p, ovr: eO(p), pot: eP(p) })}</div></div>${known ? attrHtml(p) : `<p class="pbhow" style="margin:0">Einzelwerte unbekannt – ${d.sp > 0 ? 'scoute ihn, um sicher zu sein.' : 'keine Scouting-Punkte mehr.'}</p><button type="button" class="tbtn" data-scout="${dSel}"${d.sp > 0 ? '' : ' disabled'}>🔍 Scouten (noch ${d.sp || 0})</button>`}${p.ivd ? `<p class="pbhow" style="margin:0">🎤 Gespräch: ${PERSO[persOf(p)][0]} ${PERSO[persOf(p)][1]}</p>` : `<button type="button" class="tbtn" data-hcx="iv:${dSel}"${(d.iv ?? 5) > 0 ? '' : ' disabled'}>🎤 Gespräch führen (noch ${d.iv ?? 5})</button>`}${p.pa ? `<p class="pbhow" style="margin:0">🔭 ${p.pa > 1 ? 'Beim College-All-Star-Spiel und Pro Day' : 'Vor dem Draft'} beobachtet – die Schätzung ist genauer.</p>` : ''}
     <p class="pbhow" style="margin:0">Vergleich: schwächster Starter ${esc(c.n)} (${c.ovr}) → <b class="${df > 0 ? 'pos' : 'neg'}">${df > 0 ? '+' + df : df}</b>${df > 0 ? ' – würde sofort spielen' : ' – kommt erst auf die Bank'}. Im Kader: ${have.length} ${b} (üblich ${DEPTH[b]}).</p>
     <p class="pbhow" style="margin:0">Rookie-Vertrag: <b>${money(p.sal)} Mio. $ für 4 Jahre</b> · Ø Starter ${b} in der Liga ${money(posAvg(b))} Mio.</p>${capPrevD(p.sal, 1, 'Vorschau nach dem Pick')}
     <div class="rsb" style="display:flex;gap:6px"><button type="button" class="btn kick" style="flex:1" data-dpick="${dSel}">✓ ${esc(p.n)} draften</button><button type="button" class="tbtn" data-mclose="1">Abbrechen</button></div></div>`; }
@@ -5534,7 +5584,7 @@ function extOffer(id) { const x = squadAll().find(y => y.id === id); if (!x || x
 function careerCard(x, esc) {
   const ss = Object.keys(x.st || {}).map(Number).sort((a, b) => a - b), d = isDef(x.pos);
   const aw = (CAR.awards || []).flatMap(a => [['Team-MVP', a.mvp], ['Bester Rookie im Team', a.roy], ['Beste Defense im Team', a.dpoy]].filter(([, v]) => v && v.n === x.n).map(([k]) => `🏅 ${k} ${a.s}`))
-    .concat((CAR.lgA || []).flatMap(a => LG_AW.filter(([k]) => a.aw[k] && a.aw[k].id === x.id).map(([, l]) => `${l} ${a.s}`).concat(a.pb.flat().some(v => v.id === x.id) ? [`🌟 Pro Bowl ${a.s}`] : [])));
+    .concat((CAR.lgA || []).flatMap(a => LG_AW.filter(([k]) => a.aw[k] && a.aw[k].id === x.id).map(([, l]) => `${l} ${a.s}`).concat(a.pb.flat().some(v => v.id === x.id) ? [`🌟 All-Star ${a.s}`] : [])));
   const rows = ss.map(s0 => { const c = x.st[s0]; return `<tr><td>${s0}</td><td>${c.g || 0}</td><td>${esc(isST(x.pos) || baseP(x.pos) === 'OL' ? '–' : awLine(c, d))}</td></tr>`; }).join('') + (ss.length > 1 ? (() => { const T = {}; ss.forEach(s0 => { for (const k in x.st[s0]) T[k] = (T[k] || 0) + (x.st[s0][k] || 0); }); return `<tr class="me"><td><b>Gesamt</b></td><td>${T.g || 0}</td><td>${esc(isST(x.pos) || baseP(x.pos) === 'OL' ? '–' : awLine(T, d))}</td></tr>`; })() : '');
   const ch = (x.ch || []).slice().reverse().map(c => `<tr><td>${c.s}</td><td>${esc(c.how)}</td><td>${money(c.sal)} · ${c.yrs} J.</td></tr>`).join('');
   return `<details class="dbrd ccard"><summary>📇 Karrierekarte${aw.length ? ' · ' + aw.length + ' 🏅' : ''}</summary>
@@ -6075,7 +6125,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.8.0',N=['Gegner versucht kurz vor Schluss Onside Kicks', 'Gegner kann Fake Punt und Fake Field Goal', 'Zieh deinen Spieler zum Ball'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.9.0',N=['Punt Block für beide Teams', 'Aufstellungen und Routen nach Profi-Regeln', 'Neue Mission: Onside Kick abwehren'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
