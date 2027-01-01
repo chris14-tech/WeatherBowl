@@ -3160,7 +3160,7 @@ function goDown(c, who) { dirtAdd(c); dirtAdd(who); injRoll(c, who); if (who) sf
 const tackler = (c, L) => { const d = L.reduce((m, x) => !m || dist(x, c) < dist(m, c) ? x : m, null); return d && dist(d, c) < 2.2 ? d : null; };
 // Strafe annehmen oder ablehnen: das Spiel wartet, bis du entschieden hast
 let PENCB = null;
-function penChoice(txt, acc, dec, onAcc, onDec) { state = 'dead'; drag = null; pending = 'penpick'; msgTime = 1e9; PENCB = { onAcc, onDec }; $('penTxt').innerHTML = txt; $('penAcc').textContent = acc; $('penDec').textContent = dec; $('penPick').hidden = false; $('chalBtn').hidden = true; }
+function penChoice(txt, acc, dec, onAcc, onDec) { state = 'dead'; drag = null; pending = 'penpick'; msgTime = S.autoSim ? 0.6 : 1e9; PENCB = { onAcc, onDec }; $('penTxt').innerHTML = txt; $('penAcc').textContent = acc; $('penDec').textContent = dec; $('penPick').hidden = !!S.autoSim; $('chalBtn').hidden = true; }
 function penPick(acc) { if (!PENCB) return; const cb = PENCB; PENCB = null; $('penPick').hidden = true; (acc ? cb.onAcc : cb.onDec)(); }
 // ---------- Challenge: 2 pro Spiel (seit 2024 eine 3., sobald eine erfolgreich war), kostet bei Misserfolg ein Timeout; in den letzten 2 Minuten jeder Hälfte und in der Overtime prüft der Replay-Assistent selbst ----
 const chalBooth = () => S.ot || ((S.q === 2 || S.q === 4) && S.clock <= 120);
@@ -3347,7 +3347,8 @@ function planClock(pl, live) { S.toNote = ''; const run = clkRuns(), ask = !S.to
   if (out && ask && S.tol > 0 && (S.q === 2 ? mine : S.score <= S.opp)) { const pd = pending, pt = S.pt, go = to => () => { pending = pd; S.ptLive = true; S.playT = pl; S.pt = to ? base : pt; S.clkRun = !to; S.toDone = 1; if (to) { S.tol--; S.toMine = 1; } afterPlay(); };
     penChoice(`⏱ Noch <b>${mmss(S.clock - base)}</b> – bis zum nächsten Snap läuft die Uhr ab. Timeout nehmen? (noch ${S.tol})`, 'Timeout nehmen', 'Zeit ablaufen lassen', go(true), go(false)); return true; }
   return false; }
-function afterPlay() {
+function afterPlay() { if (pending === 'penpick' && PENCB) return penPick(true); // beim Simulieren entscheidet der Coach selbst
+ 
   const pl0 = S.playT || 0, live0 = S.ptLive;
   S.ptLive = false; S.defHold = false; S.playT = 0; S.chal = null; $('chalBtn').hidden = true;
   if (S.practice) return nextRep(false);
@@ -6264,7 +6265,7 @@ new ResizeObserver(resize).observe(game); resize(); hud(); requestAnimationFrame
 </script>
 <script>/* App-Installation (nur auf GitHub Pages) */(()=>{if(!location.hostname.endsWith('github.io'))return;const h=document.head,L=(r,u)=>{const l=document.createElement('link');l.rel=r;l.href=u;h.append(l)};L('manifest','manifest.webmanifest');L('apple-touch-icon','icon-192.png');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__wbInstall=e});addEventListener('appinstalled',()=>{window.__wbInstall=null;window.__wbInstalled=true})})();</script>
-<script>/* Versionsanzeige */(()=>{const V='6.11.1',N=['Du und Gegner: jetzt gleiche Regeln, Strafen und Tricks', 'Neu: 2-Point-Conversion des Gegners stoppen', 'Keine Wochentage mehr: nur Week 1, Week 2'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
+<script>/* Versionsanzeige */(()=>{const V='6.11.2',N=['Du und Gegner: jetzt gleiche Regeln, Strafen und Tricks', 'Neu: 2-Point-Conversion des Gegners stoppen', 'Keine Wochentage mehr: nur Week 1, Week 2'],K='wb-ver';let o=null;try{o=localStorage.getItem(K);localStorage.setItem(K,V)}catch(_){}
 document.querySelectorAll('.appver,.menuver').forEach(e=>e.textContent='Version '+V);if(o&&o!==V){const t=document.createElement('div');t.setAttribute('role','status');t.className='newsbox';t.innerHTML='<b>Neu in '+V+'</b>'+N.slice(0,3).map(x=>'<span>'+x+'</span>').join('');t.onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),8000)}})();</script>
 <script>/* Update-Hinweis für die installierte App: prüft beim Start und regelmäßig, ob auf dem Server eine neuere Version liegt */
 (()=>{if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('.menuver')||{}).textContent||'';
